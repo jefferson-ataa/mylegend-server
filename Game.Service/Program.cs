@@ -1,1 +1,3 @@
-﻿Console.WriteLine("Hello, World!");
+using Game.Service.Bootstrap;
+
+return await new GameServiceBootstrapper().RunAsync(args);

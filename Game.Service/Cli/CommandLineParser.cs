@@ -1,0 +1,103 @@
+using Game.Service.ServiceControl;
+
+namespace Game.Service.Cli;
+
+internal static class CommandLineParser
+{
+    private static readonly HashSet<string> KnownOptions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "help", "install", "uninstall", "name", "displayName", "description",
+    };
+
+    internal static CommandLineParseResult Parse(string[] args)
+    {
+        var options = Tokenize(args);
+
+        var unknownOptions = options.Keys.Where(key => !KnownOptions.Contains(key)).ToArray();
+        if (unknownOptions.Length > 0)
+        {
+            return CommandLineParseResult.FailureWithHelp(
+                "Unknown option(s): {Options}",
+                string.Join(", ", unknownOptions));
+        }
+
+        if (options.ContainsKey("help"))
+        {
+            return CommandLineParseResult.Success(new CommandLineOptions { Command = ServiceCommand.ShowHelp });
+        }
+
+        var install = options.ContainsKey("install");
+        var uninstall = options.ContainsKey("uninstall");
+
+        if (install && uninstall)
+        {
+            return CommandLineParseResult.Failure("Options --install and --uninstall cannot be used together");
+        }
+
+        if (!install && !uninstall)
+        {
+            return CommandLineParseResult.Success(new CommandLineOptions { Command = ServiceCommand.RunServer });
+        }
+
+        if (options.TryGetValue("name", out var nameValue) && string.IsNullOrWhiteSpace(nameValue))
+        {
+            return CommandLineParseResult.Failure("Option --name requires a non-empty value");
+        }
+
+        var serviceName = nameValue ?? ServiceDefaults.ServiceName;
+
+        if (uninstall)
+        {
+            return CommandLineParseResult.Success(new CommandLineOptions
+            {
+                Command = ServiceCommand.Uninstall,
+                ServiceName = serviceName,
+            });
+        }
+
+        if (options.TryGetValue("displayName", out var displayNameValue) && string.IsNullOrWhiteSpace(displayNameValue))
+        {
+            return CommandLineParseResult.Failure("Option --displayName requires a non-empty value");
+        }
+
+        if (options.TryGetValue("description", out var descriptionValue) && string.IsNullOrWhiteSpace(descriptionValue))
+        {
+            return CommandLineParseResult.Failure("Option --description requires a non-empty value");
+        }
+
+        return CommandLineParseResult.Success(new CommandLineOptions
+        {
+            Command = ServiceCommand.Install,
+            ServiceName = serviceName,
+            DisplayName = displayNameValue ?? ServiceDefaults.DisplayName,
+            Description = descriptionValue,
+        });
+    }
+
+    private static Dictionary<string, string?> Tokenize(string[] args)
+    {
+        var parsed = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var argument in args)
+        {
+            if (!argument.StartsWith("--", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var token = argument[2..];
+            var separatorIndex = token.IndexOf('=');
+
+            if (separatorIndex < 0)
+            {
+                parsed[token] = null;
+            }
+            else
+            {
+                parsed[token[..separatorIndex]] = token[(separatorIndex + 1)..];
+            }
+        }
+
+        return parsed;
+    }
+}
