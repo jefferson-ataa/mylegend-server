@@ -1,4 +1,5 @@
 using Game.Server;
+using Game.Server.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Serilog;
@@ -14,6 +15,7 @@ internal static class ServiceRegistry
                 builder.ClearProviders();
                 builder.AddSerilog(Log.Logger, dispose: false);
             })
+            .AddSingleton(ServerSettings.FromEnvironment())
             .AddSingleton<GameServer>()
             .BuildServiceProvider();
 }

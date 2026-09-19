@@ -16,7 +16,9 @@ internal sealed class ConsoleCommandWatcher(ShutdownSignal shutdown)
                     return;
                 }
 
-                var command = line.Trim();
+                // .NET does not treat U+FEFF as whitespace, so Trim() alone leaves a BOM
+                // from redirected UTF-8 input attached to the first command.
+                var command = line.Trim('﻿').Trim();
 
                 if (string.Equals(command, "/stop", StringComparison.OrdinalIgnoreCase))
                 {

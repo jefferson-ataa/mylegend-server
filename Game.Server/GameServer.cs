@@ -1,22 +1,24 @@
+using Game.Network;
+using Game.Server.Infrastructure;
 using Microsoft.Extensions.Logging;
 
 namespace Game.Server;
 
-public sealed class GameServer(ILogger<GameServer> logger)
+public sealed class GameServer(ILogger<GameServer> logger, ServerSettings settings) : BaseServer
 {
-    public Task StartAsync(CancellationToken cancellationToken)
+    public override async Task StartAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        logger.LogInformation("Game server started");
+        await base.StartAsync(cancellationToken);
 
-        return Task.CompletedTask;
+        logger.LogInformation("Game server started on {Address}:{Port}", settings.Address, settings.Port);
     }
 
-    public Task StopAsync(CancellationToken cancellationToken)
+    public override async Task StopAsync(CancellationToken cancellationToken)
     {
-        logger.LogInformation("Game server stopped");
+        await base.StopAsync(cancellationToken);
 
-        return Task.CompletedTask;
+        logger.LogInformation("Game server stopped");
     }
 }

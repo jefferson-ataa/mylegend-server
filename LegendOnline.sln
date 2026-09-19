@@ -4,6 +4,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Game.Service", "Game.Servic
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Game.Server", "Game.Server\Game.Server.csproj", "{3FCE70E0-E490-4AAE-A09E-7B2160F54C65}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Game.Network", "Game.Network\Game.Network.csproj", "{CA92327C-A892-40F1-B0E3-9D969D63DB8D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +20,9 @@ Global
 		{3FCE70E0-E490-4AAE-A09E-7B2160F54C65}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3FCE70E0-E490-4AAE-A09E-7B2160F54C65}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3FCE70E0-E490-4AAE-A09E-7B2160F54C65}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CA92327C-A892-40F1-B0E3-9D969D63DB8D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CA92327C-A892-40F1-B0E3-9D969D63DB8D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CA92327C-A892-40F1-B0E3-9D969D63DB8D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CA92327C-A892-40F1-B0E3-9D969D63DB8D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
