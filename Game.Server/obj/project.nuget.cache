@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "CuRZjRNQDEE=",
+  "success": true,
+  "projectFilePath": "C:\\LegendOnline\\Workspace\\Server\\LegendOnline\\Game.Server\\Game.Server.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Jefferson\\.nuget\\packages\\serilog\\4.4.1-dev-02447\\serilog.4.4.1-dev-02447.nupkg.sha512"
+  ],
+  "logs": []
+}
