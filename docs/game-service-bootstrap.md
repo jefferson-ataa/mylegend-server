@@ -134,7 +134,7 @@ Dois detalhes de implementação que importam:
 | Variável | Default | Validação |
 | --- | --- | --- |
 | `GAME_SERVER_ADDRESS` | `0.0.0.0` (`IPAddress.Any`) | `IPAddress.TryParse`; valor malformado lança `InvalidOperationException` |
-| `GAME_SERVER_PORT` | `7777` | inteiro em 1–65535; fora da faixa lança `InvalidOperationException` |
+| `GAME_SERVER_PORT` | `5004` | inteiro em 1–65535; fora da faixa lança `InvalidOperationException` |
 
   Variável ausente cai no default; variável presente e inválida aborta a inicialização. A exceção sobe até o `try/catch` do bootstrapper, que registra `Fatal` e retorna 1.
 

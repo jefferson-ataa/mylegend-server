@@ -1,3 +1,6 @@
+using System.Net.Sockets;
+using Game.Network.Clients;
+using Game.Network.Processing;
 using Game.Network.Server;
 using Game.Server.Infrastructure;
 using Microsoft.Extensions.Logging;
@@ -27,4 +30,12 @@ public sealed class GameServer(ILogger<GameServer> logger, ILoggerFactory logger
 
         logger.LogInformation("Game server stopped");
     }
+
+    protected override BaseClient GetNewClient(TcpClient client, ClientDataProcessor processor) =>
+        new GameClient(
+            this,
+            client,
+            TransportBufferSize,
+            LoggerFactory.CreateLogger<GameClient>(),
+            processor);
 }

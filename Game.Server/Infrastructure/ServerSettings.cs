@@ -9,7 +9,7 @@ public sealed class ServerSettings
     private const string TransportBufferSizeVariable = "TRANSPORT_BUFFER_SIZE";
     private const string MaxConnectedClientsVariable = "MAX_CONNECTED_CLIENTS";
 
-    private const int DefaultPort = 7777;
+    private const int DefaultPort = 5004;
     private const int DefaultTransportBufferSize = 4096;
     private const int DefaultMaxConnectedClients = 1000;
 

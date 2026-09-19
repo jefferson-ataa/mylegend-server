@@ -24,9 +24,6 @@ public class BaseServer(
 
     protected ILoggerFactory LoggerFactory { get; } = loggerFactory;
 
-    protected ClientDataProcessor DataProcessor { get; } =
-        new(loggerFactory.CreateLogger<ClientDataProcessor>());
-
     public virtual Task StartAsync(CancellationToken cancellationToken)
     {
         _listener.Start();
@@ -43,8 +40,14 @@ public class BaseServer(
         return Task.CompletedTask;
     }
 
-    protected virtual BaseClient GetNewClient(TcpClient client) =>
-        new(this, client, TransportBufferSize, LoggerFactory.CreateLogger<BaseClient>(), DataProcessor);
+    // The processor is a parameter rather than something this method builds, so that an override
+    // cannot accidentally share one instance across connections - it holds per-connection
+    // accumulation and key state.
+    protected virtual BaseClient GetNewClient(TcpClient client, ClientDataProcessor processor) =>
+        new(this, client, TransportBufferSize, LoggerFactory.CreateLogger<BaseClient>(), processor);
+
+    protected virtual ClientDataProcessor GetNewDataProcessor() =>
+        new(LoggerFactory.CreateLogger<ClientDataProcessor>(), TransportBufferSize);
 
     private async Task AcceptConnectionsAsync(CancellationToken cancellationToken)
     {
@@ -69,7 +72,7 @@ public class BaseServer(
     {
         var connectedClient = _clientPool.TryAdd(() =>
         {
-            var created = GetNewClient(client);
+            var created = GetNewClient(client, GetNewDataProcessor());
 
             created.OnDisconnected += HandleClientDisconnected;
 
