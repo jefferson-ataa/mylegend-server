@@ -1,0 +1,68 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.reward;
+
+option java_package = "com.road.yishi.proto.reward";
+message RewardAddedMsg {
+  optional int32 reward_id = 1;
+}
+
+message RewardArrestMsg {
+  optional int32 param1 = 1;
+  optional int32 condiction_type = 2;
+}
+
+message RewardFinishedReqMsg {
+  optional int32 template_id = 1;
+  optional int32 reward_item_id = 2;
+  optional bool is_pass = 3;
+}
+
+message RewardFinishedRspMsg {
+  optional int32 template_id = 1;
+}
+
+message RewardFreshReqMsg {
+  optional bool isButton = 1;
+  optional int32 pay_type = 2;
+}
+
+message RewardFreshRspMsg {
+  repeated int32 template_id = 1;   // nome inferido
+  optional string reward_lastdate = 2;
+  repeated int32 is_is_valid = 3;   // nome inferido
+  repeated int32 qualitys = 4;   // nome inferido
+  optional int32 reward_times = 5;
+  optional int32 free_times = 6;
+}
+
+message RewardInfo {
+  optional int32 template_id = 1;
+  optional bool is_complete = 2;
+  optional int32 condition_1 = 3;
+  optional int32 condition_2 = 4;
+  optional int32 condition_3 = 5;
+  optional int32 condition_4 = 6;
+  optional string completed_date = 7;
+  optional int32 repeat_finish = 8;
+  optional bool is_accept = 9;
+  optional bool is_select = 10;
+  optional int32 quality = 11;
+}
+
+message RewardRemovedMsg {
+  optional int32 template_id = 1;
+}
+
+message RewardUpdatedRspMsg {
+  repeated RewardInfo reward = 1;   // nome inferido
+  optional int32 states_length = 2;
+  optional bytes states = 3;
+}

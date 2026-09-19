@@ -1,0 +1,61 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.rebate;
+
+option java_package = "com.road.yishi.proto.rebate";
+message PackageInfoMsg {
+  optional string packageId = 1;
+  optional int32 order = 2;
+  optional int32 point = 3;
+  optional int32 price = 4;
+  optional int32 itemid1 = 5;
+  optional int32 count1 = 6;
+  optional int32 itemid2 = 7;
+  optional int32 count2 = 8;
+  optional int32 itemid3 = 9;
+  optional int32 count3 = 10;
+  optional int32 itemid4 = 11;
+  optional int32 count4 = 12;
+  optional int32 itemid5 = 13;
+  optional int32 count5 = 14;
+  optional int32 itemid6 = 15;
+  optional int32 count6 = 16;
+  optional int32 itemid7 = 17;
+  optional int32 count7 = 18;
+  optional int32 count8 = 20;
+  optional int32 itemid8 = 29;
+}
+
+message PackageStateMsg {
+  optional string id = 1;
+  optional bool isget = 2;
+}
+
+message RebateInfoMsg {
+  optional string id = 1;
+  optional string begin_date = 2;
+  optional string end_date = 3;
+  optional int32 type = 4;
+  repeated PackageInfoMsg packages = 5;   // nome inferido
+}
+
+message RebateOpMsg {
+  optional string id = 1;
+  optional string packageid = 2;
+  optional int32 op = 3;
+}
+
+message UserRebateMsg {
+  optional string id = 1;
+  optional int32 userid = 2;
+  optional int32 point = 3;
+  optional int32 type = 4;
+  repeated PackageStateMsg packagestates = 5;   // nome inferido
+}

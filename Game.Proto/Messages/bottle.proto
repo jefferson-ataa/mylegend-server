@@ -1,0 +1,30 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.bottle;
+
+option java_package = "com.road.yishi.proto.bottle";
+message BottleMsg {
+  repeated PlayerBottleMsg player_bottle = 1;   // nome inferido
+  optional int32 total = 2;
+}
+
+message BottleScoreMsg {
+  optional string tree_status = 1;
+  optional int32 count = 2;
+  optional bool open_view = 3;
+  optional bool alter_bottle = 4;
+}
+
+message PlayerBottleMsg {
+  optional int32 userId = 1;
+  optional string nickName = 2;
+  optional bool isVip = 3;
+  optional int32 state = 4;
+}

@@ -1,0 +1,297 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.consortia;
+
+option java_package = "com.road.yishi.proto.consortia";
+message ConsortiaAltarOpenReqMsg {
+  optional int32 altar_type = 1;
+  optional int32 wave_num = 2;
+}
+
+message ConsortiaAltarOpenRspMsg {
+  optional int32 consortia_id = 1;
+  optional int32 chairman_id = 2;
+  optional string chairman_name = 3;
+  optional int32 result = 4;
+  optional string altar_date = 5;
+  optional bool pop = 6;
+}
+
+message ConsortiaBoxInfoMsg {
+  optional int32 template_id = 1;
+  optional int32 consortia_id = 2;
+  optional int32 count = 3;
+  optional bytes add_time = 4;
+  optional bytes remove_time = 5;
+}
+
+message ConsortiaContributeMsg {
+  optional string nick_name = 1;
+  optional int32 total_offer = 2;
+  optional int32 today_offer = 3;
+}
+
+message ConsortiaContributeRspMsg {
+  optional int32 total_rows = 1;
+  repeated ConsortiaContributeMsg contribute_info = 2;   // nome inferido
+  optional ConsortiaContributeMsg self_info = 3;
+  optional int32 self_order = 4;
+}
+
+message ConsortiaDutyInfoMsg {
+  optional int32 levels = 1;
+  optional string duty_name = 2;
+  optional bytes rights = 3;
+}
+
+message ConsortiaDutyListRspMsg {
+  repeated ConsortiaDutyInfoMsg duty_info = 1;   // nome inferido
+}
+
+message ConsortiaEventInfoMsg {
+  optional int32 id = 1;
+  optional int32 consortia_id = 2;
+  optional string remark = 3;
+  optional string create_date = 4;
+  optional int32 type = 5;
+  optional bool is_exist = 6;
+}
+
+message ConsortiaEventListRspMsg {
+  repeated ConsortiaEventInfoMsg event_info = 1;   // nome inferido
+}
+
+message ConsortiaInfoMsg {
+  optional int32 consortia_id = 1;
+  optional int32 creator_id = 2;
+  optional int32 chairman_id = 3;
+  optional int32 levels = 4;
+  optional int32 add_count = 5;
+  optional int32 current_count = 6;
+  optional int32 kick_count = 7;
+  optional int32 shop_level = 8;
+  optional int32 store_level = 9;
+  optional int32 altar_level = 10;
+  optional int32 school_level = 11;
+  optional int32 attack_level = 12;
+  optional int32 defence_level = 13;
+  optional int32 agility_level = 14;
+  optional int32 ability_level = 15;
+  optional int32 captain_level = 16;
+  optional int32 gold_level = 17;
+  optional int32 fight_power = 18;
+  optional int32 own_wildlands = 19;
+  optional int32 offer = 20;
+  optional int32 honor = 21;
+  optional int32 bless_temp_id = 22;
+  optional int32 bless_count = 23;
+  optional int32 code_type = 24;
+  optional int32 total_offer = 25;
+  optional int32 op = 26;
+  optional string placard = 27;
+  optional string description = 28;
+  optional string consortia_name = 29;
+  optional string creator_name = 30;
+  optional string chairman_name = 31;
+  optional string renames = 32;
+  optional string quit_result = 33;
+  optional bool open_app = 34;
+  optional bool is_exist = 35;
+  optional string create_date = 36;
+  optional string kick_date = 37;
+  optional string deduct_date = 38;
+  optional string warn_date = 39;
+  optional string quit_date = 40;
+  optional string code_begin_date = 41;
+  optional string current_date = 42;
+  optional int32 code_need_date = 43;
+  optional ConsortiaOrderInfoMsg orderInfo = 44;
+  optional int32 physique_level = 45;
+  optional bool is_robot = 46;
+  repeated int32 site = 47;   // nome inferido
+  optional int32 speak_times = 48;
+  optional string votingDate = 49;
+  optional int32 votingStatic = 50;
+  optional int32 votingId = 51;
+  optional int32 activeData = 52;
+  optional string group_placard = 53;
+  optional string altar_date = 54;
+  optional int32 altar_state = 55;
+  optional int32 max_mave = 56;
+}
+
+message ConsortiaLinkReqMsg {
+  optional int32 consortia_id = 1;
+}
+
+message ConsortiaLinkRspMsg {
+  optional int32 consortia_id = 1;
+  optional string consortia_name = 2;
+  optional string creator_name = 3;
+  optional int32 levels = 4;
+  optional int32 Offer = 5;
+  optional int32 current_count = 6;
+  optional int32 honor = 7;
+  optional string description = 8;
+}
+
+message ConsortiaMembersInfoMsg {
+  optional int32 job = 1;
+  optional string nick_name = 2;
+  optional int32 level = 3;
+  optional int32 fight_capacity = 4;
+  optional int32 user_id = 5;
+  optional int32 count = 6;
+  optional bool is_received = 7;
+}
+
+message ConsortiaMsg {
+  optional int32 consortia_id = 1;
+  optional int32 apply_id = 2;
+  optional int32 other_id = 3;
+  optional int32 contribute_gold = 4;
+  optional int32 upgrade_type = 5;
+  optional int32 study_skill = 6;
+  optional int32 position_id = 7;
+  optional int32 bless_site = 8;
+  optional int32 bless_temp_id = 9;
+  optional int32 bless_count = 10;
+  optional string placard = 11;
+  optional string description = 12;
+  optional string consortia_name = 13;
+  optional bool result = 14;
+  optional int32 bless_left_time = 15;
+  optional bool return_item = 16;
+  optional bool is_pay = 17;
+  optional string group_placard = 18;
+  optional int32 pay_type = 19;
+}
+
+message ConsortiaOfferReqMsg {
+  optional int32 page_index = 1;
+  optional bool is_history = 2;
+}
+
+message ConsortiaOrderInfoMsg {
+  optional int32 consortia_id = 1;
+  optional int32 grade_order = 2;
+  optional int32 fight_power_order = 3;
+  optional int32 last_day_offer = 4;
+  optional int32 last_day_order = 5;
+  optional int32 last_week_offer = 6;
+  optional int32 last_week_order = 7;
+  optional int32 offer = 8;
+  optional string last_day_date = 9;
+  optional string last_week_date = 10;
+}
+
+message ConsortiaQuitReqMsg {
+  optional int32 clear_CD_type = 1;
+  optional int32 pay_type = 2;
+}
+
+message ConsortiaRenameReqMsg {
+  optional bool same = 1;
+  optional string newName = 2;
+  optional int32 pay_type = 3;
+}
+
+message ConsortiaRenameRspMsg {
+  optional bool result = 1;
+}
+
+message ConsortiaSearchRspMsg {
+  optional int32 total_rows = 1;
+  repeated ConsortiaInfoMsg consortia_info = 2;   // nome inferido
+  optional bool is_reset = 3;
+}
+
+message ConsortiaStorageInfoMsg {
+  repeated ConsortiaBoxInfoMsg storage_info = 1;   // nome inferido
+}
+
+message ConsortiaTreasureBoxMsg {
+  optional int32 consortia_id = 1;
+  optional int32 chairman_id = 2;
+  optional int32 template_id = 3;
+  optional int32 count = 4;
+  repeated ConsortiaMembersInfoMsg player_info = 6;   // nome inferido
+}
+
+message ConsortiaUserInviteInfoListRspMsg {
+  repeated ConsortiaUserInviteInfoMsg invite_info = 1;   // nome inferido
+}
+
+message ConsortiaUserInviteInfoMsg {
+  optional int32 id = 1;
+  optional int32 consortia_id = 2;
+  optional string consortia_name = 3;
+  optional string create_date = 4;
+  optional int32 user_id = 5;
+  optional string user_nickname = 6;
+  optional int32 invite_id = 7;
+  optional string invite_nickname = 8;
+  optional string chairman_nickname = 9;
+  optional string invite_date = 10;
+  optional bool from_type = 11;
+  optional bool isexist = 12;
+}
+
+message ConsortiaUserOfferReqMsg {
+  optional int32 offer_gold = 1;
+  optional int32 offer_point = 2;
+  optional int32 pay_type = 3;
+}
+
+message ConsortiaVotingRspMsg {
+  optional bool result = 1;
+}
+
+message ConsortiaVotingUserMsg {
+  optional int32 user_id = 1;
+  optional string nick_name = 2;
+  optional int32 voting_id = 3;
+  optional bool is_votingman = 4;
+  optional int32 votingTime = 5;
+  optional int32 votingData = 6;
+}
+
+message ConsortiaVotingUsersMsg {
+  repeated ConsortiaVotingUserMsg info = 1;   // nome inferido
+}
+
+message FamInfoMsg {
+  optional int32 consortiaId = 1;
+  optional int32 tree_grades = 2;
+  optional int32 tree_gp = 3;
+  optional int32 tree_waterCount = 4;
+  optional int32 tree_state = 5;
+  optional int32 person_num = 6;
+  optional float rate = 7;
+  optional int32 opreate = 8;
+  repeated int32 user_id = 9;   // nome inferido
+  optional string pick_time = 10;
+}
+
+message FamLordsInfoMsg {
+  optional bool isCanCall = 1;
+  optional int32 order = 2;
+  optional string expairtDate = 3;
+  optional bool isOpenLordsNode = 4;
+  optional int32 currentTurns = 5;
+  optional int32 leftTime = 6;
+  repeated int32 user_ids = 7;   // nome inferido
+}
+
+message SearchConditionMsg {
+  optional int32 page_index = 1;
+  optional string consortia_name = 2;
+  optional bool is_newOpen = 3;
+}

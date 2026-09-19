@@ -1,0 +1,23 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.switches;
+
+option java_package = "com.road.yishi.proto.switches";
+message SwitchInfoListMsg {
+  repeated SwitchInfoMsg switches = 1;   // nome inferido
+}
+
+message SwitchInfoMsg {
+  optional int32 switch_id = 1;
+  optional int32 switch_type = 2;
+  optional bool is_open = 3;
+  optional string begin_date = 4;
+  optional string end_date = 5;
+}

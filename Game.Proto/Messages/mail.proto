@@ -1,0 +1,87 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.mail;
+
+option java_package = "com.road.yishi.proto.mail";
+message MailDelReqMsg {
+  repeated int32 del_list = 1;   // nome inferido
+}
+
+message MailInfoMsg {
+  optional int32 id = 1;
+  optional int32 mailType = 2;
+  optional int32 sendId = 3;
+  optional string sendNickName = 4;
+  optional int32 receiveId = 5;
+  optional string receiveNickName = 6;
+  optional string sendDate = 7;
+  optional string readDate = 8;
+  optional string title = 9;
+  optional string contents = 10;
+  optional string removeDate = 11;
+  optional int32 validityDate = 12;
+  optional int32 annex1 = 13;
+  optional int32 annex1Name = 14;
+  optional int32 annex1Count = 15;
+  optional bool isAnnex1 = 16;
+  optional int32 annex2 = 17;
+  optional int32 annex2Name = 18;
+  optional int32 annex2Count = 19;
+  optional bool isAnnex2 = 20;
+  optional int32 annex3 = 21;
+  optional int32 annex3Name = 22;
+  optional int32 annex3Count = 23;
+  optional bool isAnnex3 = 24;
+  optional int32 annex4 = 25;
+  optional int32 annex4Name = 26;
+  optional int32 annex4Count = 27;
+  optional bool isAnnex4 = 28;
+  optional int32 annex5 = 29;
+  optional int32 annex5Name = 30;
+  optional int32 annex5Count = 31;
+  optional bool isAnnex5 = 32;
+  optional bool isExist = 33;
+  optional int32 sendType = 34;
+  optional int32 sendPlayerGrades = 35;
+}
+
+message MailListReqMsg {
+  optional int32 mail_id = 1;
+  optional int32 req_type = 2;
+}
+
+message MailMsg {
+  optional int32 player_id = 1;
+  optional int32 mail_id = 2;
+  repeated int32 position = 3;   // nome inferido
+  repeated int32 mails_id_array = 4;   // nome inferido
+}
+
+message MailPickupRspMsg {
+  repeated PickupResult pickup_result = 1;   // nome inferido
+}
+
+message MailSendReqMsg {
+  repeated int32 receiver_user_id = 1;   // nome inferido
+  optional string title = 2;
+  optional string contents = 3;
+  optional int32 send_type = 4;
+  optional int32 pay_type = 5;
+}
+
+message PickupResult {
+  optional int32 mail_id = 1;
+  optional int32 attach_index = 2;
+  optional bool result = 3;
+}
+
+message ReceiveMailMsg {
+  repeated MailInfoMsg mail_infos = 1;   // nome inferido
+}

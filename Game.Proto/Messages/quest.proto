@@ -1,0 +1,49 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.quest;
+
+option java_package = "com.road.yishi.proto.quest";
+message QuestAddedMsg {
+  repeated int32 quest_id = 1;   // nome inferido
+}
+
+message QuestFinishedReqMsg {
+  optional int32 template_id = 1;
+  optional int32 reward_item_id = 2;
+  optional bool is_pass = 3;
+}
+
+message QuestFinishedRspMsg {
+  optional int32 template_id = 1;
+}
+
+message QuestInfo {
+  optional int32 template_id = 1;
+  optional bool is_complete = 2;
+  optional int32 condition_1 = 3;
+  optional int32 condition_2 = 4;
+  optional int32 condition_3 = 5;
+  optional int32 condition_4 = 6;
+  optional string completed_date = 7;
+  optional int32 repeat_finish = 8;
+  optional bool is_accept = 9;
+  optional bool is_select = 10;
+  optional string add_date = 11;
+}
+
+message QuestRemovedMsg {
+  repeated int32 template_id = 1;   // nome inferido
+}
+
+message QuestUpdatedRspMsg {
+  repeated QuestInfo quest = 1;   // nome inferido
+  optional int32 states_length = 2;
+  optional bytes states = 3;
+}

@@ -1,0 +1,74 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.lucky;
+
+option java_package = "com.road.yishi.proto.lucky";
+message LordsBaseInfoMsg {
+  optional int32 userId = 1;
+  optional string serverName = 2;
+  optional string nickName = 3;
+  optional string userKeys = 4;
+  optional int32 job = 5;
+  optional int32 sexJob = 6;
+  optional int32 grades = 7;
+  optional string fashionArm = 8;
+  optional string fashionWing = 9;
+  optional string fashionCloth = 10;
+  optional string fashionHair = 11;
+  optional string fashionHat = 12;
+  optional string arm = 13;
+  optional bool isVip = 14;
+  optional int32 fightPower = 15;
+  optional int32 readyScore = 16;
+  optional int32 readyOrder = 17;
+  optional int32 readyRewad = 18;
+  optional int32 finalScore = 19;
+  optional int32 finalOrder = 20;
+  optional int32 finalRewad = 21;
+  optional int32 readyTurn = 22;
+  optional int32 finalTurn = 23;
+  optional int32 readyWinCount = 24;
+  optional int32 finalWinCount = 25;
+  optional bool isExist = 26;
+  optional string property1 = 27;
+  optional string property2 = 28;
+  optional int32 battle_result = 29;
+  optional int32 bet_Index = 30;
+  optional int32 fightPowerOrder = 31;
+}
+
+message LordsOrderListMsg {
+  optional int32 leftTime = 1;
+  optional int32 maxTurn = 2;
+  optional int32 currTurn = 3;
+  optional int32 myOrder = 4;
+  optional int32 winCount = 5;
+  optional int32 score = 6;
+  repeated LordsBaseInfoMsg lords_info = 7;   // nome inferido
+  optional int32 param1 = 8;
+  optional int32 param2 = 9;
+  optional string param3 = 10;
+  optional string param4 = 11;
+}
+
+message PlayerLuckyMsg {
+  optional int32 luckyCount = 1;
+  optional int32 remainCount = 2;
+  optional bytes lastReceive = 3;
+  optional int32 point = 4;
+  optional int32 gold = 5;
+}
+
+message PlayerRefiningSoulMsg {
+  optional int32 count = 1;
+  optional int32 remainCount = 2;
+  optional int32 point = 3;
+  optional int32 soul = 4;
+}

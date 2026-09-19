@@ -1,0 +1,20 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.novice;
+
+option java_package = "com.road.yishi.proto.novice";
+message NoviceReqMsgMsg {
+  optional int32 novice_process = 1;
+  optional int32 army_id = 2;
+  optional int32 type = 3;
+  optional int32 arms_id = 4;
+  optional int32 goods_id = 5;
+  optional string grade_process = 6;
+}

@@ -1,0 +1,66 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.building;
+
+option java_package = "com.road.yishi.proto.building";
+message BuildingInfoListMsg {
+  optional bool result = 1;
+  repeated BuildingInfoMsg building = 2;   // nome inferido
+}
+
+message BuildingInfoMsg {
+  optional int32 user_id = 1;
+  optional int32 building_id = 2;
+  optional int32 castle_id = 3;
+  optional string created_date = 4;
+  optional bool is_exist = 5;
+  optional int32 template_id = 6;
+  optional int32 son_type = 7;
+  optional int32 propterty1 = 8;
+  optional int32 propterty2 = 9;
+}
+
+message BuildingOptionReqMsg {
+  optional int32 building_id = 1;
+  optional int32 son_type = 2;
+}
+
+message BuildingReqMsg {
+  optional int32 order_id = 1;
+  optional string position = 2;
+  optional int32 index = 3;
+  optional int32 user_id = 4;
+}
+
+message BuildOrderList {
+  repeated OrderInfoMsg build_order = 1;   // nome inferido
+}
+
+message GiveupWildLandMsg {
+  optional string wild_land_pos = 1;
+}
+
+message OrderInfoMsg {
+  optional int32 order_id = 1;
+  optional int32 order_type = 2;
+  optional int32 remain_time = 3;
+  optional int32 user_id = 4;
+  optional string begin_time = 5;
+  optional int32 need_time = 6;
+}
+
+message OrderQuickRspMsg {
+  repeated OrderInfoMsg order_info = 1;   // nome inferido
+}
+
+message TransInfoMsg {
+  optional int32 current_energy = 1;
+  optional int32 remain_time = 2;
+}

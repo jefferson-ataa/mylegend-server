@@ -1,0 +1,87 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.minigame;
+
+option java_package = "com.road.yishi.proto.minigame";
+message GemInfoMsg {
+  optional int32 mark = 1;
+  optional int32 color = 2;
+}
+
+message GemInfoUpdateMsg {
+  repeated GemInfoMsg gem_del = 1;   // nome inferido
+  repeated GemInfoMsg gem_add = 2;   // nome inferido
+  repeated int32 score = 4;   // nome inferido
+  optional int32 curExp = 5;
+  optional int32 maxExp = 6;
+  optional int32 gemLevel = 7;
+  optional int32 scoreOrder = 8;
+  repeated RewardInfoMsg reward_info = 9;   // nome inferido
+}
+
+message GemInviteOpMsg {
+  optional int32 playerId = 1;
+  optional int32 opCode = 2;
+}
+
+message GemMazeBuyTimesMsg {
+  optional int32 buyTypes = 1;
+}
+
+message GemMazeBuyTimesRspMsg {
+  optional int32 moveTimesLeft = 1;
+}
+
+message GemMazeInfoMsg {
+  repeated GemInfoMsg all_gems = 1;   // nome inferido
+  optional int32 score = 2;
+  optional int32 weekScore = 3;
+  optional int32 timesLeft = 4;
+  optional int32 buyTimesLeft = 5;
+  optional int32 helpTimesLeft = 6;
+  optional int32 gemLevel = 7;
+  optional int32 curExp = 8;
+  optional int32 maxExp = 9;
+  optional int32 boxMark = 10;
+  optional int32 scoreOrder = 11;
+  repeated int32 boxes_id = 12;   // nome inferido
+}
+
+message GemMazeOpRstMsg {
+  optional int32 rstCode = 1;
+}
+
+message GemMoveInviteMsg {
+  optional int32 playerIdInvited = 1;
+}
+
+message GemMoveInviteReqMsg {
+  optional int32 friendId = 1;
+  optional int32 inviteTimes = 2;
+  optional int32 helpNums = 3;
+}
+
+message GemMoveMsg {
+  optional int32 beginMark = 1;
+  optional int32 endMark = 2;
+}
+
+message GetRewardBoxMsg {
+  optional int32 boxId = 1;
+}
+
+message GetRewardBoxRspMsg {
+  optional int32 boxGetMark = 1;
+  repeated RewardInfoMsg reward_info = 2;   // nome inferido
+}
+
+message RewardInfoMsg {
+  optional int32 rewardId = 1;
+}

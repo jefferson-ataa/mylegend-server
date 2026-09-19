@@ -1,0 +1,29 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.timer;
+
+option java_package = "com.road.yishi.proto.timer";
+message TimerInfoListMsg {
+  repeated TimerInfoMsg timer_info = 1;   // nome inferido
+}
+
+message TimerInfoMsg {
+  optional int32 type = 1;
+  optional int32 index = 2;
+  optional string name = 3;
+  optional string readyOpen = 4;
+  optional string readyStop = 5;
+  optional string finalOpen = 6;
+  optional string finalStop = 7;
+  optional string param1 = 8;
+  optional string param2 = 9;
+  optional string param3 = 10;
+  optional string signupTime = 11;
+}

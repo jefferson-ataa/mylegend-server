@@ -1,0 +1,456 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.battle;
+
+option java_package = "com.road.yishi.proto.battle";
+message ArmyMsg {
+  optional int32 id = 1;
+  optional int32 user_id = 2;
+  optional string name = 3;
+  optional int32 type = 4;
+  optional int32 side = 5;
+  optional int32 formation = 6;
+  repeated HeroMsg hero = 7;   // nome inferido
+  repeated SoldierMsg soldier = 8;   // nome inferido
+  optional int32 result = 9;
+  optional bool is_join = 10;
+  optional int32 army_type = 11;
+  optional bool is_robot = 12;
+  optional int32 failed_count = 13;
+  optional string server_name = 14;
+  optional ArmyPlayerInfoMsg army_player_info = 15;
+  optional int32 curWave = 16;
+  repeated HeroMsg pet = 17;   // nome inferido
+}
+
+message ArmyPlayerInfoMsg {
+  optional float aas_factor = 1;
+  optional bool is_vip = 2;
+  optional int32 vip_type = 3;
+  optional int32 geste_dec_count = 4;
+  optional int32 consortia_id = 5;
+  optional string consortia_name = 6;
+  optional int32 change_shapeId = 7;
+  optional string arm = 8;
+  optional int32 geste = 9;
+  optional int32 mount_temp_id = 10;
+  optional int32 mount_grade = 11;
+  optional string wing = 12;
+  optional string hat = 13;
+  optional string fashion_arm = 14;
+  optional string fashion_cloth = 15;
+  optional bool hide = 16;
+  optional bool is_max_count = 17;
+  optional int32 vip_grade = 18;
+  optional string fate_skills = 19;
+  optional int32 pet_temp_id = 20;
+}
+
+message ArmyResMsg {
+  repeated PreLoadResMsg load_res = 1;   // nome inferido
+  optional int32 reinforce_count = 2;
+  optional int32 reinforce_type = 3;
+}
+
+message AttackModeMsg {
+  optional int32 userId = 1;
+  optional string battle_id = 2;
+  optional string server_name = 3;
+  optional int32 army_id = 4;
+  optional int32 mode = 5;
+  optional int32 fm_turn = 6;
+  optional int32 hero_sp = 7;
+}
+
+message AttackOrderMsg {
+  optional string battle_id = 1;
+  optional int32 frame = 2;
+  optional int32 order_id = 3;
+  optional bool is_passive = 4;
+  optional int32 living_id = 5;
+  optional int32 sp = 6;
+  optional int32 sp_added = 7;
+  repeated DamageMsg damages = 8;   // nome inferido
+  optional int32 exec_frame = 9;
+  optional int32 frame_num = 10;
+  optional string attack_millis = 11;
+  repeated BufferMsg buffers = 12;   // nome inferido
+  repeated SoldierMsg awaken_soldiers = 13;   // nome inferido
+  optional int32 attackOrderSeq = 14;
+  optional int32 cdTime = 15;
+  optional int32 awake = 16;
+  optional int32 awake_add = 17;
+}
+
+message AwakeInfoMsg {
+  optional int32 living_id = 1;
+  optional int32 awake = 2;
+}
+
+message AwakeMsg {
+  repeated AwakeInfoMsg awake = 1;   // nome inferido
+}
+
+message BaseItemMsg {
+  optional int32 template_id = 1;
+  optional int32 count = 2;
+}
+
+message BattleCreateMsg {
+  optional int32 map_temp_id = 1;
+  optional string proxy_id = 2;
+  optional int32 type = 3;
+  optional int32 attacker_num = 4;
+  optional int32 user_side = 5;
+  repeated ArmyMsg army = 6;   // nome inferido
+  optional int32 reinforceCount = 7;
+  optional int32 campaign_id = 8;
+  optional int32 capity = 9;
+  optional int32 last_wound = 10;
+  optional int32 node_id = 11;
+  optional int32 castleRoomId = 12;
+  optional string serverName = 13;
+}
+
+message BattleItemMsg {
+  optional int32 userId = 1;
+  optional string battleId = 2;
+  optional string server_name = 3;
+  optional int32 uItemId = 4;
+  optional int32 count = 5;
+  optional int32 tempId = 6;
+  optional int32 bagPos = 7;
+  optional int32 skillTempId = 8;
+  optional int32 sonType = 9;
+}
+
+message BattleNoticeMsg {
+  optional string battle_id = 1;
+  optional int32 count_down = 2;
+  optional int32 damage_improve = 3;
+}
+
+message BattlePrepareMsg {
+  optional string battle_id = 1;
+  optional int32 battle_type = 2;
+  optional int32 map_temp_id = 3;
+  optional bool need_animation = 4;
+  optional int32 side = 5;
+  optional bool has_assault = 6;
+  optional int32 use_way = 7;
+  optional int32 attack_model = 8;
+  optional int32 reinforceCount = 9;
+  optional int32 currentReinforce = 10;
+  optional int32 battle_capity = 11;
+  optional int32 count_down = 12;
+  optional int32 damage_improve = 13;
+  repeated SoldierMsg soldiers = 14;   // nome inferido
+  repeated HeroMsg heros = 15;   // nome inferido
+  repeated int32 soldier_templated = 16;   // nome inferido
+  repeated CoolDownMsg cool_down = 17;   // nome inferido
+  optional int32 currentWave = 18;
+  repeated HeroMsg pets = 19;   // nome inferido
+}
+
+message BattleReportMsg {
+  optional int32 battle_result = 1;
+  optional int32 strategy_bonus = 2;
+  optional int32 gp_bonus = 3;
+  optional int32 pos_x = 4;
+  optional int32 pos_y = 5;
+  optional string sign_id = 6;
+  repeated BaseItemMsg base_item = 7;   // nome inferido
+  optional int32 battle_scene = 8;
+  optional int32 fail_count = 9;
+  optional int32 gold_bonus = 10;
+  optional int32 pet_gp_bonus = 11;
+  optional int32 param1 = 12;
+  optional int32 param2 = 13;
+}
+
+message BattleReqMsg {
+  optional int32 userId = 1;
+  optional string battleId = 2;
+  optional int32 armyId = 3;
+  optional int32 otherObj = 4;
+}
+
+message BattleStartMsg {
+  optional int32 frame = 1;
+  optional int32 mainType = 2;
+  optional int32 count_down = 3;
+}
+
+message BossHpMsg {
+  optional int32 campaign_id = 1;
+  optional int32 value = 2;
+  optional int32 node_id = 3;
+  optional int32 living_id = 4;
+}
+
+message BufferMsg {
+  optional int32 buffer_id = 1;
+  optional int32 template_id = 2;
+  optional int32 source_id = 3;
+  optional int32 target_id = 4;
+  optional int32 cur_turn = 5;
+  optional int32 exec_frame = 7;
+  optional int32 see_type = 8;
+  optional int32 exe_way = 9;
+  optional int32 pressed_num = 10;
+  repeated DamageMsg damage = 11;   // nome inferido
+  optional int32 max_turn = 12;
+  repeated int32 un_skill_ids = 13;   // nome inferido
+}
+
+message CoolDownMsg {
+  optional int32 templated_id = 1;
+  optional int32 cool_down = 2;
+  optional int32 cool_type = 3;
+  optional int32 appear_cool_down = 4;
+}
+
+message DamageMsg {
+  optional int32 living_id = 1;
+  optional int32 damage_type = 2;
+  optional bool has_icon = 3;
+  optional bool is_harmful = 4;
+  optional int32 damage_value = 5;
+  optional int32 left_value = 6;
+  optional int32 extra_data = 7;
+  optional bool parry = 8;
+  repeated DropInfoMsg drop_infos = 9;   // nome inferido
+  optional int32 order = 10;
+  optional int32 hp_limit = 11;
+  optional int32 resist_value = 12;
+  optional int32 resist_type = 13;
+}
+
+message DropInfoMsg {
+  optional int32 drop_id = 1;
+  optional int32 drop_count = 2;
+  repeated int32 winner_ids = 3;   // nome inferido
+  optional int32 param1 = 4;
+  optional int32 param2 = 5;
+}
+
+message HeroMsg {
+  optional int32 hero_id = 1;
+  optional int32 living_id = 2;
+  optional int32 user_id = 3;
+  optional int32 user_pics = 4;
+  optional int32 temp_id = 5;
+  optional int32 type = 6;
+  optional string nick_name = 7;
+  optional int32 grade = 8;
+  optional int32 side = 9;
+  optional int32 pos = 10;
+  optional int32 max_hp = 11;
+  optional int32 init_hp = 12;
+  optional int32 hp = 13;
+  optional int32 init_hp2 = 14;
+  optional int32 hp2 = 15;
+  optional int32 sp = 16;
+  optional string slot_avata = 17;
+  optional string cloth_avate = 18;
+  optional string cloak_path = 19;
+  optional string hair_path = 20;
+  optional int32 captain = 21;
+  optional string res = 22;
+  optional int32 qte_time = 23;
+  optional int32 cast_time = 24;
+  optional int32 pics = 25;
+  optional int32 job = 26;
+  optional int32 phy_attack = 27;
+  optional int32 phy_defence = 28;
+  optional int32 mag_attack = 29;
+  optional int32 mag_defence = 30;
+  optional int32 force_hit = 31;
+  optional int32 parry = 32;
+  optional int32 sites = 33;
+  optional string skill_script = 34;
+  optional int32 pawn_temp_id = 35;
+  repeated int32 skill_id = 36;   // nome inferido
+  optional int32 attack_wound = 37;
+  optional int32 hit_wound = 38;
+  optional int32 attack_model = 39;
+  repeated StarBufferMsg star_buffer = 40;   // nome inferido
+  repeated BattleItemMsg item = 41;   // nome inferido
+  optional int32 head_id = 42;
+  repeated BufferMsg buffers = 43;   // nome inferido
+  optional bool is_show = 44;
+  optional string server_name = 45;
+  optional string wing_avata = 46;
+  repeated TrialInfoMsg trials = 47;   // nome inferido
+  repeated BaseItemMsg battle_drop = 48;   // nome inferido
+  optional string hat_avata = 49;
+  optional string fashion_arm_avata = 50;
+  optional string fashion_cloth_avata = 51;
+  optional bool hide = 52;
+  optional int32 appell_id = 53;
+  optional int32 fireResi = 54;
+  optional int32 waterResi = 55;
+  optional int32 electResi = 56;
+  optional int32 windResi = 57;
+  optional int32 darkResi = 58;
+  optional int32 lightResi = 59;
+  optional string followSkills = 60;
+  optional string changeSkills = 61;
+  optional string defaultSkills = 62;
+  optional int32 awake = 63;
+  optional int32 living_id2 = 64;
+  repeated int32 change_skill_id = 65;   // nome inferido
+  optional string fate_skillTempIds = 66;
+  optional bool is_change = 67;
+  optional int32 pet_quality = 68;
+  optional int32 fight_capacity = 69;
+  optional int32 reduce_resi = 70;
+  optional int32 strength = 71;
+  optional int32 tenacity = 72;
+  optional bool has_shadow = 73;
+}
+
+message HeroOrderMsg {
+  optional string battle_id = 1;
+  optional int32 hero_index_id = 2;
+  optional int32 skill_id = 3;
+  optional int32 result = 4;
+  optional int32 cast_time = 5;
+  optional int32 qte_time = 6;
+  repeated int32 target_indexs = 7;   // nome inferido
+}
+
+message ItemUseResultMsg {
+  optional int32 uItemId = 1;
+  optional int32 bagPos = 2;
+  optional int32 count = 3;
+  optional int32 result = 4;
+  optional int32 living_id = 5;
+  optional int32 temp_id = 6;
+  optional int32 type = 7;
+}
+
+message LoadOverMsg {
+  optional int32 army_id = 1;
+  optional string battle_id = 2;
+  optional string server_name = 3;
+}
+
+message PlayerInfoNoticeMsg {
+  optional int32 affect_geste = 1;
+  optional int32 score = 2;
+  optional bool is_add = 3;
+  optional int32 player_state = 4;
+  optional bool is_tips = 5;
+  optional string server_name = 6;
+  optional bool manual_exit = 7;
+  optional int32 mount_template_id = 8;
+  optional int32 mount_grade = 9;
+  optional string wing = 10;
+  optional string arm = 11;
+  optional string cloth = 12;
+  optional int32 change_shape_id = 13;
+  optional string hat = 14;
+  optional string fashion_arm = 15;
+  optional string fashion_cloth = 16;
+  optional bool hide = 17;
+  optional int32 cross_score = 18;
+  optional int32 geste_join = 19;
+  optional int32 appell_id = 20;
+  optional int32 pet_template_id = 21;
+  optional string pet_name = 22;
+  optional int32 pet_quality = 23;
+  optional int32 geste_powcard_join = 24;
+}
+
+message PlayerTrialMsg {
+  optional int32 userId = 1;
+  repeated TrialInfoMsg trial_infos = 2;   // nome inferido
+  optional int32 param1 = 3;
+  optional int32 param2 = 4;
+  optional int32 param3 = 5;
+  optional int32 param4 = 6;
+}
+
+message PreLoadResMsg {
+  optional int32 army_id = 1;
+  repeated int32 hero_skill = 2;   // nome inferido
+  repeated int32 soldier_temp_id = 3;   // nome inferido
+  repeated int32 soldier_skill = 4;   // nome inferido
+}
+
+message PrepareOverLivingMsg {
+  optional int32 calc_type = 1;
+  optional int32 living_id = 2;
+  optional int32 sp = 3;
+}
+
+message PrepareOverMsg {
+  optional int32 frame = 1;
+  repeated PrepareOverLivingMsg prepare_over_livings = 2;   // nome inferido
+}
+
+message ReinforceMsg {
+  optional int32 side = 1;
+  repeated HeroMsg hero = 2;   // nome inferido
+  repeated SoldierMsg soldiers = 3;   // nome inferido
+  optional int32 reinforceWave = 4;
+  repeated HeroMsg pets = 5;   // nome inferido
+}
+
+message SoldierMsg {
+  optional int32 living_id = 1;
+  optional int32 temp_id = 2;
+  optional int32 type = 3;
+  optional int32 side = 4;
+  optional int32 pos = 5;
+  optional int32 init_hp = 6;
+  optional int32 hp = 7;
+  optional int32 qte_time = 8;
+  optional int32 cast_time = 9;
+  optional int32 army_pawn_id = 10;
+  optional int32 grade = 11;
+  optional int32 phy_attack = 12;
+  optional int32 phy_defence = 13;
+  optional int32 mag_attack = 14;
+  optional int32 mag_defence = 15;
+  optional int32 force_hit = 16;
+  optional int32 parry = 17;
+  optional int32 sites = 18;
+  repeated int32 skill_id = 19;   // nome inferido
+  optional int32 attack_wound = 20;
+  optional int32 hit_wound = 21;
+}
+
+message StarBufferMsg {
+  optional int32 skill_id = 1;
+  optional int32 level = 2;
+}
+
+message TrialInfoMsg {
+  optional int32 index = 1;
+  optional int32 skillId = 2;
+  optional int32 count = 3;
+  optional int32 param1 = 4;
+  optional int32 param2 = 5;
+  optional int32 param3 = 6;
+  optional int32 param4 = 7;
+}
+
+message UserStopMsg {
+  optional int32 type = 1;
+  optional int32 order = 2;
+}
+
+message UseSkillMsg {
+  optional string battle_id = 1;
+  optional int32 hero_id = 2;
+  optional int32 skill_id = 3;
+}

@@ -1,0 +1,54 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.questionnarie;
+
+option java_package = "com.road.yishi.proto.questionnarie";
+message QuestionDataRspInfo {
+  optional int32 questId = 1;
+  optional string answer = 2;
+}
+
+message QuestionDataRspMsg {
+  optional int32 isFirst = 1;
+  optional int32 id = 2;
+  repeated QuestionDataRspInfo infolist = 3;   // nome inferido
+}
+
+message QuestionInfoMsg {
+  optional int32 id = 1;
+  optional string title = 2;
+  optional int32 type = 3;
+  optional int32 contenType = 4;
+  optional string a = 5;
+  optional string b = 6;
+  optional string c = 7;
+  optional string d = 8;
+  optional string e = 9;
+  optional string f = 10;
+  optional string g = 11;
+  optional string h = 12;
+  optional string i = 13;
+  optional string j = 14;
+}
+
+message QuestionnarieInfoMsg {
+  optional int32 id = 1;
+  optional string title = 2;
+  optional string content = 3;
+  optional int32 itemId1 = 4;
+  optional int32 count1 = 5;
+  optional int32 itemId2 = 6;
+  optional int32 count2 = 7;
+  optional int32 itemId3 = 8;
+  optional int32 count3 = 9;
+  optional int32 itemId4 = 10;
+  optional int32 count4 = 11;
+  repeated QuestionInfoMsg questiones = 12;   // nome inferido
+}

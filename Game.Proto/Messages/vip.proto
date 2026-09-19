@@ -1,0 +1,55 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.vip;
+
+option java_package = "com.road.yishi.proto.vip";
+message VipBoxDropMsg {
+  optional bytes week_gift_date = 1;
+}
+
+message VipInfoMsg {
+  optional bool is_vip = 1;
+  optional int32 vip_gp = 2;
+  optional int32 vip_grade = 3;
+  optional string expirt_date = 4;
+  optional bool is_takeGift = 5;
+  optional int32 vip_type = 6;
+  optional bool is_expirt = 7;
+  optional string take_giftDate = 8;
+}
+
+message VipItemInfoMsg {
+  optional int32 temp_id = 1;
+  optional int32 count = 2;
+}
+
+message VipOpenInfoMsg {
+  optional bool is_friend = 1;
+  optional int32 friend_id = 2;
+  optional string friend_nick_name = 3;
+  optional int32 days = 4;
+}
+
+message VipRouletteMsg {
+  optional int32 left_count = 1;
+  optional int32 need_vipItem = 2;
+  repeated int32 open_index = 3;   // nome inferido
+  repeated VipItemInfoMsg left_item = 4;   // nome inferido
+  repeated VipItemInfoMsg take_item = 5;   // nome inferido
+  optional bool is_start = 6;
+  optional int32 op_type = 7;
+}
+
+message VipToConsortiaMsg {
+  optional int32 userid = 1;
+  optional bool is_vip = 2;
+  optional int32 vip_type = 3;
+  optional int32 consortia_id = 4;
+}

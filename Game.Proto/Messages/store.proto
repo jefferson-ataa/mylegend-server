@@ -1,0 +1,68 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.store;
+
+option java_package = "com.road.yishi.proto.store";
+message RefreshPropertyRepMsg {
+  repeated int32 random_skill = 1;   // nome inferido
+  repeated bool lock_pos = 2;   // nome inferido
+  optional int32 result = 3;
+}
+
+message RefreshPropertyReqMsg {
+  optional int32 item_id = 2;
+}
+
+message SmithFreshReplaceRspMsg {
+  optional bool result = 1;
+}
+
+message SmithFreshReqMsg {
+  repeated bool lock = 1;   // nome inferido
+  optional int32 bind_type = 2;
+  optional int32 pay_type = 3;
+}
+
+message SmithFreshRspMsg {
+  repeated int32 random_skill = 1;   // nome inferido
+}
+
+message SmithResolveRspMsg {
+  optional bool result = 1;
+}
+
+message SmithTransformRspMsg {
+  optional bool result = 1;
+}
+
+message StoreReqMsg {
+  optional int32 hole_pos = 1;
+  optional bool operate = 2;
+  optional int32 bag_type = 3;
+  optional int32 bag_pos = 4;
+  optional int32 mount_pos = 5;
+  optional int32 compose_id = 6;
+  optional int32 compose_num = 7;
+  optional bool auto_buy = 8;
+  optional int32 src_itemid = 9;
+  optional int32 des_itemid = 10;
+  optional int32 count = 11;
+  optional int32 pay_type = 12;
+}
+
+message StoreRspMsg {
+  optional bool compose_result = 1;
+  optional int32 compose_templateId = 2;
+  optional bool streng_result = 3;
+  optional int32 strengthenGrade = 4;
+  optional int32 pos = 5;
+  optional int32 objectId = 6;
+  optional int32 bagType = 7;
+}

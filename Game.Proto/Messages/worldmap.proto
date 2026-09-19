@@ -1,0 +1,43 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.worldmap;
+
+option java_package = "com.road.yishi.proto.worldmap";
+message PosMoveMsg {
+  optional int32 map_id = 1;
+  optional int32 army_id = 2;
+  repeated RouteMsg routes = 3;   // nome inferido
+  optional string grid_str = 4;
+  repeated int32 user_id = 5;   // nome inferido
+  optional string server_name = 6;
+  repeated RouteStateMsg user_states = 7;   // nome inferido
+  optional int32 army_state = 8;
+}
+
+message RouteMsg {
+  optional int32 x = 1;
+  optional int32 y = 2;
+  optional int32 param1 = 3;
+}
+
+message RouteStateMsg {
+  optional int32 user_id = 1;
+  optional int32 user_state = 2;
+  repeated RouteMsg path = 3;   // nome inferido
+}
+
+message WorldBossMsg {
+  optional int32 army_id = 1;
+  optional int32 map_id = 2;
+  optional int32 param1 = 3;
+  optional int32 param2 = 4;
+  optional string param3 = 5;
+  optional string param4 = 6;
+}

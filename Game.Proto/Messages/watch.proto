@@ -1,0 +1,33 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.watch;
+
+option java_package = "com.road.yishi.proto.watch";
+message HeroWatchMsg {
+  optional int32 user_id = 1;
+  repeated WatchInfoMsg watch_info = 2;   // nome inferido
+}
+
+message HeroWatchOpMsg {
+  optional int32 op_type = 1;
+  optional int32 grid_type = 2;
+  optional int32 grid_pos = 3;
+  optional int32 jion_pos = 4;
+  optional int32 item_pos = 5;
+}
+
+message WatchInfoMsg {
+  optional int32 grid_type = 1;
+  optional int32 grid_pos = 2;
+  optional int32 jion1 = 3;
+  optional int32 jion2 = 4;
+  optional int32 jion3 = 5;
+  optional int32 jion4 = 6;
+}

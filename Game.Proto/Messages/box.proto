@@ -1,0 +1,18 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.box;
+
+option java_package = "com.road.yishi.proto.box";
+message BoxMsg {
+  optional int32 time = 1;
+  optional int32 grade = 2;
+  optional bool operate = 3;
+  optional int32 timerun = 4;
+}

@@ -1,0 +1,411 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.army;
+
+option java_package = "com.road.yishi.proto.army";
+message ArmyBufferListMsg {
+  repeated ArmyBufferMsg army_buffer = 1;   // nome inferido
+}
+
+message ArmyBufferMsg {
+  optional int32 user_id = 1;
+  optional int32 buffer_tempId = 2;
+}
+
+message ArmyChangeSharpMsg {
+  optional int32 army_id = 1;
+  optional int32 change_sharpId = 2;
+  optional string server_name = 3;
+}
+
+message ArmyEditRspMsg {
+  repeated ArmyPawnInfoMsg army_pawn = 1;   // nome inferido
+}
+
+message ArmyFightPosEditListMsg {
+  repeated ArmyFightPosEditMsg army_fight_pos = 1;   // nome inferido
+}
+
+message ArmyFightPosEditMsg {
+  optional int32 user_id = 1;
+  optional int32 hero_pos = 2;
+  optional int32 pawn_pos = 3;
+}
+
+message ArmyListRspMsg {
+  repeated ArmyMsg army_list = 1;   // nome inferido
+}
+
+message ArmyMsg {
+  optional int32 army_id = 1;
+  optional int32 player_id = 2;
+  optional string nick_name = 3;
+  optional int32 map_id = 4;
+  optional int32 cur_pos_x = 5;
+  optional int32 cur_pos_y = 6;
+  optional int32 state = 7;
+  optional int32 type = 8;
+  repeated ArmyPawnInfoMsg army_pawn = 9;   // nome inferido
+  optional SimpleHeroInfoMsg simple_hero_info = 10;
+  optional int32 consortia_id = 11;
+  optional string consortia_name = 12;
+  optional int32 fightingCapacity = 13;
+  optional int32 gpOrder = 14;
+  optional int32 grades = 15;
+  optional string arm = 16;
+  optional string cloth = 17;
+  optional int32 job = 18;
+  optional int32 change_sharp = 19;
+  optional int32 hero_tempId = 20;
+  repeated int32 user_ids = 21;   // nome inferido
+  optional int32 geste = 22;
+  optional bool is_vip = 23;
+  optional int32 vip_type = 24;
+  optional int32 mount_tempId = 25;
+  optional int32 mount_grade = 26;
+  optional string wing = 27;
+  optional string server_name = 28;
+  optional string hat = 29;
+  optional string fashion_arm = 30;
+  optional string fashion_cloth = 31;
+  optional bool hide = 32;
+  optional int32 appellid = 33;
+  optional string fate_skills = 34;
+  optional int32 pet_tempId = 35;
+  optional int32 pet_quqlity = 36;
+  optional string pet_name = 37;
+}
+
+message ArmyPawnInfoMsg {
+  optional int32 id = 1;
+  optional int32 army_id = 2;
+  optional int32 sites = 3;
+  optional int32 son_type = 4;
+  optional int32 tempate_id = 5;
+  optional int32 own_pawns = 6;
+  repeated PropertyMsg pawn_live = 7;   // nome inferido
+  optional int32 fight_pos = 8;
+  optional string special_tempIds = 9;
+  optional string comprehedn_tempIds = 10;
+  optional int32 bless_num = 11;
+}
+
+message ArmyPawnUpdatedMsg {
+  repeated ArmyPawnInfoMsg army_pawn = 1;   // nome inferido
+}
+
+message ArmyPositionMsg {
+  optional int32 pos_x = 1;
+  optional int32 pos_y = 2;
+  optional int32 map_id = 3;
+  optional int32 pay_type = 4;
+  optional int32 left_energy = 5;
+}
+
+message ArmyPosUpdatedMsg {
+  optional int32 army_id = 1;
+  optional int32 cur_pos_x = 2;
+  optional int32 cur_pos_y = 3;
+  optional int32 end_pos_x = 4;
+  optional int32 end_pos_y = 5;
+  repeated int32 user_ids = 6;   // nome inferido
+  optional string server_name = 7;
+}
+
+message ArmyRemoveMsg {
+  optional int32 army_id = 1;
+}
+
+message ArmyUpdatedGridMsg {
+  repeated ArmyMsg updated_army = 1;   // nome inferido
+}
+
+message BaseCastleMsg {
+  optional int32 id = 1;
+  optional int32 map_id = 2;
+  optional int32 pos_x = 3;
+  optional int32 pos_y = 4;
+  optional int32 template_id = 5;
+  optional int32 type = 6;
+  optional int32 occupy_player_id = 7;
+  optional string occupy_player_name = 8;
+  optional string occupy_league_name = 9;
+  optional int32 state = 10;
+  optional int32 defence_lefttime = 11;
+  optional string castle_name = 12;
+  optional int32 left_energy = 13;
+  optional int32 grade = 14;
+  optional bool is_defenceBuffer = 15;
+  optional int32 vip_castleView = 16;
+  optional int32 vip_type = 17;
+}
+
+message BossArmyListMsg {
+  optional int32 left_fight_time = 1;
+  optional string boss_name = 2;
+  optional int32 level = 3;
+  optional int32 boss_template_id = 4;
+  repeated FightPlayerMsg fight_player = 5;   // nome inferido
+}
+
+message BossMsg {
+  optional string bossName = 1;
+  optional int32 grade = 2;
+  optional int32 type = 3;
+}
+
+message BoxMsg {
+  optional string boxId = 1;
+  optional int32 userId = 2;
+  optional int32 grade = 3;
+  optional int32 mapId = 4;
+  optional int32 x = 5;
+  optional int32 y = 6;
+  optional int32 type = 7;
+}
+
+message ComprehendMsg {
+  optional int32 template_id = 1;
+}
+
+message FightPlayerMsg {
+  optional int32 player_id = 1;
+  optional string nick_name = 2;
+  optional int32 pic = 3;
+}
+
+message HeroAddPointReqMsg {
+  optional int32 power_point = 1;
+  optional int32 agility_point = 2;
+  optional int32 intellect_point = 3;
+  optional int32 captain_point = 4;
+  optional int32 physique_point = 5;
+  optional int32 skill_temp_id = 6;
+  optional int32 type = 7;
+}
+
+message HeroEquUpdatedMsg {
+  optional int32 player_id = 1;
+  optional string arm_str = 2;
+  optional string cloth_str = 3;
+  optional string wing = 4;
+  optional string hat = 5;
+  optional string fashion_arm = 6;
+  optional string fashion_cloth = 7;
+  optional bool hide = 8;
+  optional int32 appellId = 9;
+}
+
+message HeroFastKeyMsg {
+  optional string fast_key = 1;
+  optional bool set_result = 2;
+}
+
+message HeroHideFashionReqMsg {
+  optional int32 hide = 1;
+}
+
+message HeroRuneInfoMsg {
+  optional int32 rune_id = 1;
+  optional int32 rune_gp = 2;
+  optional int32 swallowCount = 3;
+}
+
+message HeroRuneMsg {
+  optional int32 user_id = 1;
+  repeated HeroRuneInfoMsg runeinfo = 2;   // nome inferido
+  optional string runeKey = 3;
+}
+
+message HeroRuneOpMsg {
+  optional int32 user_id = 1;
+  optional int32 runeId = 2;
+  optional string runeKey = 3;
+  optional int32 learn_runePos = 4;
+  optional int32 learn_runeCount = 5;
+  optional int32 opType = 6;
+  optional bool opResult = 7;
+  optional HeroRuneMsg runeInfo = 8;
+  optional int32 count = 9;
+}
+
+message HeroSkillChangeMsg {
+  optional int32 index = 1;
+  optional int32 pay_type = 2;
+  optional bool result = 3;
+}
+
+message HeroSkillInfoMsg {
+  optional int32 skill_point = 1;
+  optional string skill_script = 2;
+  repeated int32 skill_set = 3;   // nome inferido
+}
+
+message HeroSkillResetMsg {
+  optional int32 pay_type = 1;
+}
+
+message HeroTalentMsg {
+  optional int32 user_id = 1;
+  optional int32 talent_point = 2;
+  optional int32 talent_grade = 3;
+}
+
+message MapBossMsg {
+  optional int32 count1 = 1;
+  optional int32 count2 = 2;
+  optional int32 count3 = 3;
+  repeated BossMsg bosslist = 4;   // nome inferido
+  optional int32 leftBossTime = 5;
+  optional int32 leftFogTime = 6;
+}
+
+message MapBossQuestMsg {
+  optional int32 mapId = 1;
+}
+
+message MapBoxMsg {
+  repeated BoxMsg boxlist = 1;   // nome inferido
+}
+
+message MapUpdatedMsg {
+  optional int32 updated_type = 1;
+  optional ArmyMsg army = 2;
+  optional WildLandMsg wild_land = 3;
+  optional BaseCastleMsg base_castle = 4;
+}
+
+message PawnChangeMsg {
+  optional int32 cur_pawnTempId = 1;
+  optional int32 tar_pawnTempId = 2;
+  optional int32 pay_type = 3;
+}
+
+message PropertyMsg {
+  optional int32 temp_data = 1;
+  optional int32 effect_Per = 2;
+  optional int32 effect_Data = 3;
+  optional int32 bag_Per = 4;
+  optional int32 bag_Data = 5;
+  optional int32 star_Per = 6;
+  optional int32 star_Data = 7;
+  optional int32 powcard_Per = 8;
+  optional int32 powcard_Data = 9;
+  optional int32 skill_Per = 10;
+  optional int32 skill_Data = 11;
+  optional int32 base_Join = 12;
+}
+
+message SimpleHeroInfoMsg {
+  optional int32 hero_id = 1;
+  optional string nick_name = 2;
+  optional int32 tempate_id = 3;
+  optional int32 player_id = 4;
+  optional int32 remain_point = 5;
+  optional int32 skill_point = 6;
+  optional string skill_script = 7;
+  optional string fast_key = 8;
+  optional int32 hp = 9;
+  optional int32 blood = 10;
+  optional int32 blood_id = 11;
+  optional int32 total_power = 12;
+  optional int32 total_agility = 13;
+  optional int32 total_intellect = 14;
+  optional int32 total_captain = 15;
+  optional int32 total_physique = 16;
+  optional int32 total_phy_attack = 17;
+  optional int32 total_phy_defence = 18;
+  optional int32 total_magic_attack = 19;
+  optional int32 total_magic_defence = 20;
+  optional int32 total_force_hit = 21;
+  optional int32 total_parry = 22;
+  optional int32 total_conat_army = 23;
+  optional int32 total_live = 24;
+  optional int32 base_power = 25;
+  optional int32 base_agility = 26;
+  optional int32 base_intellect = 27;
+  optional int32 base_captain = 28;
+  optional int32 base_physique = 29;
+  optional int32 base_phy_attack = 30;
+  optional int32 base_phy_defence = 31;
+  optional int32 base_magic_attack = 32;
+  optional int32 base_magic_defence = 33;
+  optional int32 base_force_hit = 34;
+  optional int32 base_parry = 35;
+  optional int32 base_conat_army = 36;
+  optional int32 base_live = 37;
+  optional int32 power_point = 38;
+  optional int32 agility_point = 39;
+  optional int32 intellect_point = 40;
+  optional int32 captain_point = 41;
+  optional int32 physique_point = 42;
+  optional int32 fight_pos = 43;
+  optional int32 skill_index = 44;
+  optional bool is_activeSecond = 45;
+  optional int32 head_id = 46;
+  optional int32 talent_point = 47;
+  optional int32 talent_grade = 48;
+  optional string talent_skill = 49;
+  optional int32 grade = 50;
+  optional string arm = 51;
+  optional string cloth = 52;
+  optional string wing = 53;
+  optional int32 fighting_capacity = 54;
+  optional string server_name = 55;
+  optional string hat = 56;
+  optional string fashion_arm = 57;
+  optional string fashion_cloth = 58;
+  optional bool hide = 59;
+  optional HeroRuneMsg rune = 60;
+  optional int32 fireResi = 61;
+  optional int32 waterResi = 62;
+  optional int32 electResi = 63;
+  optional int32 windResi = 64;
+  optional int32 darkResi = 65;
+  optional int32 lightResi = 66;
+  optional int32 reduce_resi = 67;
+  optional int32 total_strength = 68;
+  optional int32 base_strength = 69;
+  optional int32 total_tenacity = 70;
+  optional int32 base_tenacity = 71;
+}
+
+message TalentUpGradeMsg {
+  optional bool upresult = 1;
+}
+
+message UpdatedSkillMsg {
+  optional int32 template_id = 1;
+  optional int32 index = 2;
+  optional bool reset_result = 3;
+  optional int32 type = 4;
+}
+
+message WildLandMsg {
+  optional int32 id = 1;
+  optional int32 map_id = 2;
+  optional int32 pos_x = 3;
+  optional int32 pos_y = 4;
+  optional int32 template_id = 5;
+  optional int32 type = 6;
+  optional int32 occupy_player_id = 7;
+  optional string occupy_player_name = 8;
+  optional string occupy_league_name = 9;
+  optional int32 level = 10;
+  optional int32 refresh_time = 11;
+  optional int32 state = 12;
+  optional string create_date = 13;
+  optional SimpleHeroInfoMsg simple_hero_info = 14;
+  repeated ArmyPawnInfoMsg army_pawn = 15;   // nome inferido
+  repeated int32 cur_army_id = 16;   // nome inferido
+  optional int32 fight_capaity = 17;
+  optional int32 BossType = 18;
+  optional int32 size = 19;
+}

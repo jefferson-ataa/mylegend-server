@@ -1,0 +1,130 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.chat;
+
+option java_package = "com.road.yishi.proto.chat";
+message ChatChannelMsg {
+  optional int32 channel = 1;
+  optional int32 type = 2;
+  optional string encode_msg = 3;
+  optional int32 other_id = 4;
+  optional string name = 5;
+  repeated int32 team = 6;   // nome inferido
+  optional int32 consortia_id = 7;
+  optional string consortia_name = 8;
+  optional int32 user_type = 9;
+  optional int32 limit_grade = 10;
+  optional int32 max_grade = 11;
+  optional bool is_centerTip = 12;
+  optional bool is_bigTip = 13;
+  optional int32 vip_grade = 14;
+  repeated int32 exp_user_ids = 15;   // nome inferido
+  optional int32 bigBugleType = 16;
+  repeated ChatItemInfoMsg items = 17;   // nome inferido
+  repeated ChatStarInfoMsg stars = 18;   // nome inferido
+  repeated ChatPowCardInfoMsg powcards = 19;   // nome inferido
+  optional string server_name = 20;
+  optional string battle_id = 21;
+  optional bool is_important = 22;
+  optional int32 appellid = 23;
+  optional int32 job = 24;
+  optional string receive_name = 25;
+  optional int32 vipType = 26;   // DIVERGENCIA: o writeToBuffer usa 24 aqui
+}
+
+message ChatFriendMsg {
+  optional int32 from_id = 1;
+  optional string from_nick = 2;
+  optional int32 to_id = 3;
+  optional string encode_msg = 4;
+  optional string send_date = 5;
+  optional int32 result = 6;
+}
+
+message ChatItemInfoMsg {
+  optional int32 id = 1;
+  optional int32 template_id = 2;
+  optional int32 pos = 3;
+  optional bool exist = 4;
+  optional int32 object_id = 5;
+  optional int32 bag_type = 6;
+  optional bool bind = 7;
+  optional bool used = 8;
+  optional int32 valid_date = 9;
+  optional bytes begin_date = 10;
+  optional int32 count = 11;
+  optional int32 attack = 12;
+  optional int32 defence = 13;
+  optional int32 agility = 14;
+  optional int32 ability = 15;
+  optional int32 captain = 16;
+  optional int32 strengthen_grade = 17;
+  optional int32 join_1 = 18;
+  optional int32 join_2 = 19;
+  optional int32 join_3 = 20;
+  optional int32 random_skill_1 = 21;
+  optional int32 random_skill_2 = 22;
+  optional int32 random_skill_3 = 23;
+  optional int32 random_skill_4 = 24;
+  optional int32 random_skill_5 = 25;
+  optional bool is_new = 26;
+  optional int32 user_id = 27;
+  optional string item_name = 28;
+  optional int32 join_4 = 29;
+  optional string property1 = 30;
+  optional int32 appraisal_skill = 31;
+}
+
+message ChatPowCardInfoMsg {
+  optional int32 id = 1;
+  optional int32 template_id = 2;
+  optional int32 user_id = 3;
+  optional int32 object_id = 4;
+  optional int32 pos = 5;
+  optional bool exist = 6;
+  optional int32 bag_type = 7;
+  optional int32 grade = 8;
+  optional int32 gp = 9;
+  optional bool is_lock = 10;
+  optional string powcard_name = 11;
+  optional int32 buffId = 12;
+  optional int32 sonType = 13;
+  optional int32 fixValue = 14;
+  optional int32 percent = 15;
+}
+
+message ChatStarInfoMsg {
+  optional int32 id = 1;
+  optional int32 template_id = 2;
+  optional int32 user_id = 3;
+  optional int32 object_id = 4;
+  optional int32 pos = 5;
+  optional bool exist = 6;
+  optional int32 bag_type = 7;
+  optional int32 grade = 8;
+  optional int32 gp = 9;
+  optional bool is_lock = 10;
+  optional string star_name = 11;
+}
+
+message ChatStateListRspMsg {
+  repeated ChatStateMsg chat_state = 1;   // nome inferido
+}
+
+message ChatStateMsg {
+  optional int32 user_id = 1;
+  optional int32 chat_state = 2;
+  optional int32 result = 3;
+  optional string replay_str = 4;
+}
+
+message RecentContractsStateReqMsg {
+  repeated int32 user_id = 1;   // nome inferido
+}

@@ -1,0 +1,33 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.universalActive;
+
+option java_package = "com.road.yishi.proto.universalActive";
+message ExchangeActive {
+  optional string start_time = 1;
+  optional string end_time = 2;
+  optional int32 bag_id = 3;
+  optional string bag_name = 4;
+  repeated ExchangeItemInfo reward_item = 5;   // nome inferido
+  repeated ExchangeItemInfo need_item = 6;   // nome inferido
+}
+
+message ExchangeItemInfo {
+  optional int32 template_id = 1;
+  optional int32 count = 2;
+}
+
+message ExchangeMsg {
+  repeated ExchangeActive active_info = 1;   // nome inferido
+}
+
+message ExchangeReq {
+  optional int32 bag_id = 1;
+}

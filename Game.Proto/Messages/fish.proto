@@ -1,0 +1,74 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.fish;
+
+option java_package = "com.road.yishi.proto.fish";
+message CrazyFishInfoMsg {
+  optional int32 fishId = 1;
+  optional int64 angle = 2;
+  optional int32 frame = 3;
+}
+
+message FishInfo {
+  optional int32 fishId = 1;
+  optional int32 templateId = 2;
+  optional bool point = 3;
+  optional int64 beginTime = 4;
+  optional int32 channelId = 5;
+  optional int32 state = 6;
+  optional int64 now = 7;
+}
+
+message FishInfosMsg {
+  optional int32 userId = 1;
+  repeated FishInfo fishs = 2;   // nome inferido
+}
+
+message FishPlayer {
+  optional int32 helpId = 1;
+  optional string nickName = 2;
+}
+
+message FishPoolMsg {
+  optional int32 userId = 1;
+  optional int32 level = 2;
+  optional int32 gp = 3;
+  optional int32 score = 4;
+  optional int64 cd = 5;
+  optional int32 count = 6;
+  optional int32 maxCount = 7;
+  optional int32 tool1 = 8;
+  optional int32 tool2 = 9;
+  optional int32 tool3 = 10;
+  optional int32 tool4 = 11;
+  optional int32 hookState = 12;
+  optional int32 order = 13;
+  repeated FishPlayer fishplayers = 14;   // nome inferido
+}
+
+message FishResultMsg {
+  optional int32 userId = 1;
+  repeated Result results = 2;   // nome inferido
+}
+
+message FreshPoolMsg {
+  optional int32 op = 1;
+  repeated int32 paras = 2;   // nome inferido
+}
+
+message HelpOverMsg {
+  optional bool result = 1;
+}
+
+message Result {
+  optional int32 fishId = 1;
+  optional int32 state = 2;
+  optional int32 tool = 3;
+}

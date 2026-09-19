@@ -1,0 +1,56 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.powcard;
+
+option java_package = "com.road.yishi.proto.powcard";
+message PowCardBufListMsg {
+  repeated PowCardBufMsg buf_infos = 1;   // nome inferido
+}
+
+message PowCardBufMsg {
+  optional int32 sonType = 1;
+  optional int32 bufId = 2;
+  optional int32 fixValue = 3;
+  optional int32 percent = 4;
+}
+
+message PowcardFightAddMsg {
+  repeated Singlefightadd singlefightadd = 1;   // nome inferido
+}
+
+message PowCardInfoMsg {
+  optional int32 tempId = 1;
+  optional int32 grade = 2;
+  optional int32 gp = 3;
+  optional PowCardBufMsg buf = 4;
+  optional int32 isActive = 5;
+}
+
+message PowCardReqMsg {
+  optional int32 op = 1;
+  optional int32 cardId = 2;
+}
+
+message PowCardSuiteListMsg {
+  repeated PowCardSuiteMsg suites = 1;   // nome inferido
+}
+
+message PowCardSuiteMsg {
+  optional int32 suiteId = 1;
+  repeated PowCardBufMsg buf_infos = 2;   // nome inferido
+  repeated PowCardInfoMsg card_infos = 3;   // nome inferido
+}
+
+message Singlefightadd {
+  optional int32 op = 1;
+  optional int32 userid = 2;
+  optional int32 CampType = 3;
+  optional int32 add = 4;
+}

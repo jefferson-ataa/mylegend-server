@@ -1,0 +1,58 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.answerquestion;
+
+option java_package = "com.road.yishi.proto.answerquestion";
+message answerquestionorderMsg {
+  optional int32 userId = 1;
+  optional string nickName = 2;
+  optional int32 curOrder = 3;
+  optional int32 currentScore = 4;
+}
+
+message AnswerquestionReqMsg {
+  optional int32 type = 1;
+  optional int32 count = 2;
+}
+
+message playeranswerquestionMsg {
+  optional int32 user_id = 1;
+  optional int32 curOrder = 2;
+  optional int32 currentScore = 3;
+  optional int32 getEXP = 4;
+  optional int32 playerAnswerSucCount = 5;
+  optional int32 doubleBlessCount = 6;
+  optional int32 wisdomHeartCount = 7;
+  optional int32 choiceEyesCount = 8;
+  optional int32 extraEXP = 9;
+  optional string go_date = 10;
+}
+
+message singleranswerquestionMsg {
+  optional int32 id = 1;
+  optional string question = 2;
+  optional string option1 = 3;
+  optional string option2 = 4;
+  optional string option3 = 5;
+  optional string option4 = 6;
+  optional int32 answer = 7;
+}
+
+message SysAnswerQuestionStateMsg {
+  optional int32 sysState = 1;
+  optional int32 sysAnswerCount = 2;
+  optional int32 left_count = 3;
+  optional string begin_date = 4;
+  optional string last_date = 5;
+}
+
+message TenAnswerQuestionOrderMsg {
+  repeated answerquestionorderMsg ten_aq_info = 1;   // nome inferido
+}

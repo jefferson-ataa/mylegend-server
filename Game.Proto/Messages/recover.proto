@@ -1,0 +1,30 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.recover;
+
+option java_package = "com.road.yishi.proto.recover";
+message RecoverInfo {
+  optional int32 son_type = 1;
+  optional int32 num = 2;
+  optional int32 item_cost = 3;
+  optional int32 item_reward = 4;
+  optional int32 gold_cost = 5;
+  optional int32 gold_reward = 6;
+}
+
+message RecoverInfosMsg {
+  repeated RecoverInfo recover_infos = 1;   // nome inferido
+}
+
+message RecoverReqMsg {
+  optional int32 type = 1;
+  optional int32 count = 2;
+  optional int32 way = 3;
+}

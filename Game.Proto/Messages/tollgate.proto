@@ -1,0 +1,80 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.tollgate;
+
+option java_package = "com.road.yishi.proto.tollgate";
+message ChallengeMsg {
+  optional int32 tollgate_id = 1;
+  optional int32 attack_userid = 2;
+  optional string attack_name = 3;
+  optional string attack_time = 4;
+  optional int32 remain_time = 5;
+  optional int32 last_hp = 6;
+}
+
+message ChallengeRewardMsg {
+  optional int32 user_id = 1;
+  optional string message = 2;
+  optional string items = 3;
+}
+
+message ChallengeScoreMsg {
+  optional int32 user_id = 1;
+  optional int32 tollgate_id = 2;
+  optional int32 score = 3;
+  optional int32 order = 4;
+  optional bool is_lucky = 5;
+  optional string nick_name = 6;
+  optional bool is_vip = 7;
+  optional int32 grade = 8;
+  optional string consortia_name = 9;
+  optional int32 fight_capacity = 10;
+}
+
+message RankInfoMsg {
+  optional int32 index = 1;
+  optional int32 rank = 2;
+}
+
+message SinglePassMsg {
+  optional int32 user_id = 1;
+  optional int32 area = 2;
+  optional int32 max_index = 3;
+  optional string area_reward = 4;
+  repeated RankInfoMsg rank_info = 5;   // nome inferido
+  optional int32 count = 6;
+  optional int32 item_count = 7;
+}
+
+message TollgateMsg {
+  optional int32 type = 1;
+  optional int32 user_id = 2;
+  optional string end_time = 3;
+  optional int32 order = 4;
+  optional int32 score = 5;
+  optional int32 remain_count = 6;
+  optional int32 remain_time = 7;
+  repeated ChallengeMsg challenge_info = 8;   // nome inferido
+  repeated ChallengeScoreMsg score_info = 9;   // nome inferido
+  optional bool isOpen = 10;
+  optional int32 cur_tollgate_id = 11;
+  optional string lucky_reward = 12;
+  optional int32 remain_buy_count = 13;
+  optional string start_time = 14;
+  optional int32 add_time_count = 15;
+}
+
+message TollgateRewardMsg {
+  optional int32 user_id = 1;
+  optional int32 score = 2;
+  optional int32 order = 3;
+  optional string score_items = 4;
+  optional string lucky_items = 5;
+}

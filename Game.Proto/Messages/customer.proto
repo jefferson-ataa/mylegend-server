@@ -1,0 +1,32 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.customer;
+
+option java_package = "com.road.yishi.proto.customer";
+message FastOpenCustomerMsg {
+  optional int32 can_open = 1;
+}
+
+message QuestionReplayMsg {
+  optional string question_id = 1;
+  optional int32 type = 2;
+  optional int32 user_id = 3;
+  optional string title = 4;
+  optional string content = 5;
+  optional string replay_content = 6;
+  optional bytes commit_time = 7;
+  optional string replay_user_name = 8;
+  optional int32 employ = 9;
+  optional int32 stop_reply = 10;
+}
+
+message ReplayListMsg {
+  repeated QuestionReplayMsg question_infos = 1;   // nome inferido
+}

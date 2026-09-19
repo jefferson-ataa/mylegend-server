@@ -1,0 +1,148 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.farm;
+
+option java_package = "com.road.yishi.proto.farm";
+message FarmInfoRspMsg {
+  optional int32 user_id = 1;
+  optional string nick_name = 2;
+  optional int32 grades = 3;
+  optional int32 land_grades = 4;
+  optional int32 gp = 5;
+  optional int32 total_gp = 6;
+  optional int32 today_from_friend_gp = 7;
+  repeated FarmLandInfoMsg farm_land_info = 8;   // nome inferido
+  optional TreeInfoMsg tree_info = 9;
+  optional int32 today_stolen_count = 10;
+  repeated FarmPetInfoMsg pet_info = 11;   // nome inferido
+  optional FarmPetInfoMsg guard_pet_info = 12;
+}
+
+message FarmLandInfoMsg {
+  optional int32 user_id = 1;
+  optional int32 type = 2;
+  optional int32 pos = 3;
+  optional int32 item_template_id = 4;
+  optional string planting_time = 5;
+  optional string mature_time = 6;
+  optional int32 crop_state = 7;
+  optional int32 accelerate_count = 8;
+  optional int32 stolen_count = 9;
+  optional bool is_worm_param1 = 10;
+  optional bool is_worm_param2 = 11;
+  optional bool is_grass_param1 = 12;
+  optional bool is_grass_param2 = 13;
+  repeated int32 stolen_users = 14;   // nome inferido
+  optional int32 reward_count = 15;
+  optional int32 op_type = 16;
+  optional int32 result = 17;
+  optional string param1 = 18;
+  optional string param2 = 19;
+}
+
+message FarmLogReq {
+  optional int32 player_id = 1;
+  optional int32 oper_user_id = 2;
+  optional string oper_nick_name = 3;
+  optional string desc = 4;
+  optional bytes oper_date = 5;
+  optional int32 oper_count = 6;
+  optional bool isAddFavGp = 7;
+}
+
+message FarmLogRsp {
+  optional int32 player_id = 1;
+  optional int32 oper_user_id = 2;
+  optional string oper_nick_name = 3;
+  optional string desc = 4;
+  optional string oper_date = 5;
+  optional int32 oper_count = 6;
+  optional bool isAddFavGp = 7;
+  optional int32 type = 8;
+}
+
+message FarmOperReqMsg {
+  optional int32 user_id = 1;
+  optional int32 friend_id = 2;
+  optional int32 op_type = 3;
+  optional int32 pos = 4;
+  optional int32 template_id = 5;
+  optional int32 pay_type = 6;
+  optional int32 bag_pos = 7;
+}
+
+message FarmPetInfoMsg {
+  optional int32 user_id = 1;
+  optional int32 pet_id = 2;
+  optional int32 pos = 3;
+  optional string begin_time = 4;
+  optional string end_time = 5;
+  optional int32 pet_template_id = 6;
+  optional int32 state = 7;
+  optional string pet_name = 8;
+  optional int32 quality = 9;
+}
+
+message FarmRepMsg {
+  optional FarmLandInfoMsg farm_land_info = 1;
+  repeated FarmPetInfoMsg pet_info = 2;   // nome inferido
+}
+
+message FriendFarmStateMsg {
+  optional int32 user_id = 1;
+  optional bool is_reap = 2;
+  optional bool is_charge_energy = 3;
+  optional bool is_revive = 4;
+  optional bool is_worm = 5;
+  optional bool isGrass = 6;
+  optional bool isFeed = 7;
+}
+
+message FriendTreeReq {
+  repeated int32 friend_id = 1;   // nome inferido
+}
+
+message FriendTreeRsp {
+  repeated TreeInfoMsg tree_info = 1;   // nome inferido
+}
+
+message FriendUserIdsMsg {
+  repeated int32 friend_id = 1;   // nome inferido
+}
+
+message LoadFarmRsp {
+  repeated FriendFarmStateMsg friend_farm_state = 1;   // nome inferido
+  optional FarmInfoRspMsg farm = 2;
+  repeated FarmLogRsp farm_log = 3;   // nome inferido
+}
+
+message TreeInfoMsg {
+  optional int32 userId = 1;
+  optional string nickName = 2;
+  optional int32 waterCount = 3;
+  optional int32 fruitCount = 4;
+  optional bool isFirstFruit = 5;
+  optional string nextPickTime = 6;
+  optional int32 property1 = 7;
+  optional int32 property2 = 8;
+  optional string lastWaterTime = 9;
+  optional int32 left_time = 10;
+  optional int32 left_pickTime = 11;
+}
+
+message TreeUpdateReq {
+}
+
+message TreeUpdateRsp {
+  repeated TreeInfoMsg tree = 1;   // nome inferido
+  repeated string harvest_msg = 2;   // nome inferido
+  repeated string pick_msg = 3;   // nome inferido
+  optional bool isUpGrade = 4;
+}

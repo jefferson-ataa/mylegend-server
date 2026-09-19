@@ -1,0 +1,77 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.team;
+
+option java_package = "com.road.yishi.proto.team";
+message InviteTeamMsg {
+  optional int32 team_id = 1;
+  optional int32 inviter_id = 2;
+  optional string inviter_name = 3;
+}
+
+message MemberFightPos {
+  optional int32 member_id = 1;
+  optional int32 pos = 2;
+}
+
+message MemberFightPosListMsg {
+  optional bool is_get = 1;
+  repeated MemberFightPos member_pos = 2;   // nome inferido
+}
+
+message TeamInfoMsg {
+  optional int32 team_id = 1;
+  repeated int32 member_id = 2;   // nome inferido
+  optional int32 captain_id = 3;
+  repeated TeamPlayerInfoMsg member_detail = 4;   // nome inferido
+}
+
+message TeamPlayerInfoMsg {
+  optional int32 count = 2;
+  optional bool hasLeftForNow = 4;
+  optional int32 hero_id = 5;
+  optional int32 player_id = 6;
+  optional int32 grades = 7;
+  optional string nick_name = 8;
+  optional int32 sex = 9;
+  optional int32 template_id = 10;
+  optional string arm = 11;
+  optional string cloth = 12;
+  optional int32 army_id = 13;
+  optional int32 fighting_capacity = 14;
+  optional int32 cur_pos_x = 15;
+  optional int32 cur_pos_y = 16;
+  optional int32 campaign_id = 17;
+  optional bool online_state = 18;
+  optional int32 consortia_id = 19;
+  optional string consortia_name = 20;
+  optional int32 change_shapeId = 21;
+  optional int32 army_state = 22;
+  optional int32 team_id = 23;
+  optional int32 buffer_tempId = 24;
+  optional int32 geste = 25;
+  optional int32 head_id = 26;
+  optional bool is_vip = 27;
+  optional int32 vip_type = 28;
+  optional int32 mount_tempId = 29;
+  optional int32 mount_grade = 30;
+  optional string wing = 31;
+  optional string server_name = 32;
+  optional string hat = 33;
+  optional string fashion_arm = 34;
+  optional string fashion_cloth = 35;
+  optional bool hide = 36;
+  optional int32 appellid = 37;
+  optional int32 vehicleTemplateId = 38;
+  optional string fate_skills = 39;
+  optional int32 petTemplateId = 40;
+  optional int32 pet_quqlity = 41;
+  optional string pet_name = 42;
+}

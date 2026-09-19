@@ -1,0 +1,515 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.simple;
+
+option java_package = "com.road.yishi.proto.simple";
+message AuctionItemRspMsg {
+  optional int32 result = 1;
+  optional MallItemBuyMsg item_buy = 2;
+}
+
+message AuctionItemsMsg {
+  optional int32 page_idx = 1;
+  optional int32 page_count = 2;
+  repeated MallItemBuyMsg item_buy = 3;   // nome inferido
+  repeated MallItemMsg sell_item = 4;   // nome inferido
+}
+
+message AvaterMsg {
+  optional int32 user_id = 1;
+  optional int32 arm_tempId = 2;
+  optional int32 cloth_tempId = 3;
+  optional int32 fashion_armTempId = 4;
+  optional int32 fashion_clothTempId = 5;
+  optional int32 fashion_wingTempId = 6;
+  optional int32 fashion_headTempId = 7;
+}
+
+message CanceltemRspMsg {
+  optional int32 result = 1;
+  optional int32 id = 2;
+  optional MallItemMsg item = 3;
+}
+
+message ChallengeInfoMsg {
+  optional int32 last_winCount = 1;
+  optional int32 challengeCount = 2;
+  optional int32 cur_rank = 3;
+  repeated SimplePlayerInfoMsg simple_player = 4;   // nome inferido
+  repeated ChallengeLogMsg challenge_log = 5;   // nome inferido
+  optional string notic_msg = 6;
+  repeated AvaterMsg avater = 7;   // nome inferido
+  optional int32 left_day = 8;
+  optional int32 total_count = 9;
+  optional int32 total_buyCount = 10;
+}
+
+message ChallengeLogMsg {
+  optional int32 userId = 1;
+  optional int32 result = 2;
+  optional int32 tarUserId = 3;
+  optional string tarNickName = 4;
+  optional bool isAttack = 5;
+  optional string logDate = 6;
+  optional int32 curRankResult = 7;
+  optional int32 grades = 8;
+  optional int32 gp_order = 9;
+  optional int32 gp = 10;
+  optional int32 job = 11;
+  optional int32 forward = 12;
+}
+
+message CheckImageMsg {
+  optional int32 left_count = 1;
+  optional int32 left_time = 2;
+  optional bytes images1 = 3;
+  optional bytes images2 = 4;
+  optional bytes images3 = 5;
+  optional bytes images4 = 6;
+  optional string result = 7;
+  optional string property1 = 8;
+  optional string property2 = 9;
+}
+
+message DetailReqMsg {
+  optional int32 user_id = 1;
+  optional string server_name = 2;
+  optional int32 other_id = 3;
+  optional string other_name = 4;
+  optional bool item_info = 5;
+  optional bool army_info = 6;
+  optional bool hero_info = 7;
+  optional bool pawn_info = 8;
+}
+
+message DetailRspMsg {
+  optional int32 other_id = 1;
+  optional string server_name = 2;
+  repeated SimpleItemInfoMsg item = 3;   // nome inferido
+  optional SimpleArmyMsg army = 4;
+  repeated SimpleStarInfoMsg star = 5;   // nome inferido
+  optional bool hide_fashion = 6;
+  repeated SimpleWatchMsg watch = 7;   // nome inferido
+  repeated SimplePowCardFightInfoMsg powcardfight = 8;   // nome inferido
+}
+
+message FightOverMoiveMsg {
+  optional int32 gp = 1;
+  optional int32 gold = 2;
+  optional int32 strategy = 3;
+}
+
+message FriendGroupMsg {
+  optional int32 group_id = 1;
+  optional string group_name = 2;
+  optional int32 result = 3;
+}
+
+message FriendInfoMsg {
+  optional int32 user_id = 1;
+  optional int32 relation = 2;
+  optional int32 sex = 3;
+  optional int32 pic = 4;
+  optional int32 grades = 5;
+  optional string nick_name = 6;
+  optional int32 online_state = 7;
+  optional int32 relation_grade = 8;
+  optional int32 relation_gp = 9;
+  optional int32 consortia_id = 10;
+  optional string consortia_name = 11;
+  optional bool result = 12;
+  optional string add_msg = 13;
+  optional int32 fight_capacity = 14;
+  optional int32 job = 15;
+  optional int32 group_id = 16;
+  optional int32 exp_added = 17;
+  optional SNSInfoMsg sns_info = 18;
+  optional int32 chat_state = 19;
+  optional int32 vip_type = 20;
+  optional bool is_vip = 21;
+}
+
+message FriendRelationList {
+  repeated RelationPlayerMsg relation_list = 1;   // nome inferido
+  repeated FriendGroupMsg group = 2;   // nome inferido
+  optional int32 max_page = 3;
+  optional int32 cur_page = 4;
+}
+
+message FriendSearchConditionReqMsg {
+  optional int32 page_index = 1;
+  optional int32 sex = 2;
+  optional int32 birth_month = 3;
+  optional int32 birth_day = 4;
+  optional int32 star_id = 5;
+  optional int32 blood_type = 6;
+  optional int32 country = 7;
+  optional int32 province = 8;
+  optional int32 city = 9;
+}
+
+message FriendSearchRspMsg {
+  optional int32 total_rows = 1;
+  repeated SNSInfoMsg sns_info = 2;   // nome inferido
+}
+
+message GoldImposeMsg {
+  optional int32 left_impose = 1;
+  optional int32 max_impose = 2;
+}
+
+message InfoReqMsg {
+  optional int32 other_id = 1;
+  optional int32 from = 2;
+}
+
+message InfoRspMsg {
+  optional SimplePlayerInfoMsg info = 1;
+  optional int32 from = 2;
+}
+
+message MallItemBuyMsg {
+  optional int32 id = 1;
+  optional int32 user_id = 2;
+  optional MallItemMsg mall_item = 3;
+  optional int32 bidup_point = 4;
+  optional string buy_time = 5;
+}
+
+message MallItemMsg {
+  optional int32 id = 1;
+  optional int32 template_id = 2;
+  optional int32 user_id = 3;
+  optional string nick_name = 4;
+  optional int32 point = 5;
+  optional int32 fix_point = 6;
+  optional int32 hour = 7;
+  optional int32 item_from = 8;
+  optional string start_time = 9;
+  optional int32 max_auction_id = 10;
+  optional SimpleItemInfoMsg item_info = 11;
+}
+
+message PlayerStateListMsg {
+  repeated WorldBossPlayerStateMsg player_state = 1;   // nome inferido
+  repeated int32 user_id = 2;   // nome inferido
+}
+
+message PropertyMsg {
+  optional int32 param1 = 1;
+  optional int32 param2 = 2;
+  optional int32 param3 = 3;
+  optional string param4 = 4;
+  optional string param5 = 5;
+  optional string param6 = 6;
+  optional bool param7 = 7;
+  optional bool param8 = 8;
+  optional bool param9 = 9;
+}
+
+message RelationPlayerMsg {
+  optional int32 relation = 1;
+  optional int32 friend_rp = 2;
+  optional int32 friend_grade = 3;
+  optional int32 group_id = 4;
+  optional SimplePlayerInfoMsg player = 5;
+  optional SNSInfoMsg sns_info = 6;
+  optional int32 from = 7;
+  optional int32 is_vip = 8;
+}
+
+message SellItemRspMsg {
+  optional int32 result = 1;
+  optional MallItemMsg item = 2;
+}
+
+message SimpleArmyMsg {
+  optional int32 army_id = 1;
+  optional int32 player_id = 2;
+  optional string nick_name = 3;
+  optional int32 map_id = 4;
+  optional int32 start_pos_x = 5;
+  optional int32 start_pos_y = 6;
+  optional int32 cur_pos_x = 7;
+  optional int32 cur_pos_y = 8;
+  optional int32 end_pos_x = 9;
+  optional int32 end_pos_y = 10;
+  optional int32 state = 11;
+  optional int32 velocity = 12;
+  optional int32 cost_time = 13;
+  optional string departure = 14;
+  optional string destination = 15;
+  optional int32 command = 16;
+  repeated string route_key = 17;   // nome inferido
+  optional int32 type = 18;
+  repeated SimpleArmyPawnMsg army_pawn = 19;   // nome inferido
+  optional int32 consortia_id = 20;
+  optional string consortia_name = 21;
+  optional SimpleHeroMsg simple_hero = 22;
+  optional int32 temp_time = 23;
+  optional bool is_vip = 24;
+  optional int32 vip_type = 25;
+  optional int32 store_grade = 26;
+  optional int32 appellid = 27;
+  optional int32 fateTotalGp = 28;
+  optional string fateGrades = 29;
+}
+
+message SimpleArmyPawnMsg {
+  optional int32 id = 1;
+  optional int32 army_id = 2;
+  optional int32 sites = 3;
+  optional int32 son_type = 4;
+  optional int32 tempate_id = 5;
+  optional int32 own_pawns = 6;
+  optional int32 live = 7;
+  optional int32 attack = 8;
+  optional int32 defence = 9;
+  optional int32 magic_attack = 10;
+  optional int32 magic_defence = 11;
+  optional int32 skill = 12;
+  optional int32 forceHit = 13;
+  optional int32 parry = 14;
+}
+
+message SimpleHeroMsg {
+  optional int32 hero_id = 1;
+  optional string nick_name = 2;
+  optional int32 tempate_id = 3;
+  optional int32 player_id = 4;
+  optional int32 total_power = 5;
+  optional int32 total_agility = 6;
+  optional int32 total_intellect = 7;
+  optional int32 total_captain = 8;
+  optional int32 total_physique = 9;
+  optional int32 total_phy_attack = 10;
+  optional int32 total_phy_defence = 11;
+  optional int32 total_magic_attack = 12;
+  optional int32 total_magic_defence = 13;
+  optional int32 total_force_hit = 14;
+  optional int32 total_parry = 15;
+  optional int32 total_conat_army = 16;
+  optional int32 total_live = 17;
+  optional int32 remain_point = 18;
+  optional int32 skill_point = 19;
+  optional string skill_script = 20;
+  optional string bag_join = 21;
+  optional string consortia_join = 22;
+  optional string fast_key = 23;
+  optional int32 hp = 24;
+  optional int32 blood = 25;
+  optional int32 blood_id = 26;
+  optional int32 base_power = 27;
+  optional int32 base_agility = 28;
+  optional int32 base_intellect = 29;
+  optional int32 base_captain = 30;
+  optional int32 base_physique = 31;
+  optional int32 base_phy_attack = 32;
+  optional int32 base_phy_defence = 33;
+  optional int32 base_magic_attack = 34;
+  optional int32 base_magic_defence = 35;
+  optional int32 base_force_hit = 36;
+  optional int32 base_parry = 37;
+  optional int32 base_conat_army = 38;
+  optional int32 base_live = 39;
+  optional int32 power_point = 40;
+  optional int32 agility_point = 41;
+  optional int32 intellect_point = 42;
+  optional int32 captain_point = 43;
+  optional int32 physique_point = 44;
+  optional int32 skill_index = 45;
+  optional bool is_activeSecond = 46;
+  optional int32 head_id = 47;
+  optional int32 total_geste = 48;
+  optional int32 total_charm = 49;
+  optional int32 fireResi = 50;
+  optional int32 waterResi = 51;
+  optional int32 electResi = 52;
+  optional int32 windResi = 53;
+  optional int32 darkResi = 54;
+  optional int32 lightResi = 55;
+  optional int32 reduce_resi = 56;
+  optional int32 total_strength = 57;
+  optional int32 base_strength = 58;
+  optional int32 total_tenacity = 59;
+  optional int32 base_tenacity = 60;
+  optional int32 fashion_add_power = 61;
+  optional int32 fashion_add_armor = 62;
+  optional int32 fashion_add_intellect = 63;
+  optional int32 fashion_add_life = 64;
+}
+
+message SimpleItemInfoMsg {
+  optional int32 id = 1;
+  optional int32 template_id = 2;
+  optional int32 pos = 3;
+  optional bool exist = 4;
+  optional int32 object_id = 5;
+  optional int32 bag_type = 6;
+  optional bool bind = 7;
+  optional bool used = 8;
+  optional int32 valid_date = 9;
+  optional string begin_date = 10;
+  optional int32 count = 11;
+  optional int32 attack = 12;
+  optional int32 defence = 13;
+  optional int32 agility = 14;
+  optional int32 ability = 15;
+  optional int32 captain = 16;
+  optional int32 strengthen_grade = 17;
+  optional int32 join_1 = 18;
+  optional int32 join_2 = 19;
+  optional int32 join_3 = 20;
+  optional int32 join_4 = 21;
+  optional int32 random_skill_1 = 22;
+  optional int32 random_skill_2 = 23;
+  optional int32 random_skill_3 = 24;
+  optional int32 random_skill_4 = 25;
+  optional int32 random_skill_5 = 26;
+  optional bool is_new = 27;
+  optional int32 user_id = 28;
+  optional bool is_show = 29;
+  optional bool is_new_items = 30;
+  optional string property1 = 31;
+  optional int32 strength = 32;
+  optional int32 tenacity = 33;
+  optional int32 appraisal_skill = 34;
+  optional bool is_locked = 35;
+}
+
+message SimplePlayerInfoMsg {
+  optional int32 userId = 1;
+  optional string nickName = 2;
+  optional int32 isExist = 3;
+  optional int32 sexs = 4;
+  optional int32 pics = 5;
+  optional int32 camp = 6;
+  optional int32 state = 7;
+  optional int32 consortiaID = 8;
+  optional int64 strategy = 9;
+  optional string consortiaName = 10;
+  optional int32 consortiaOffer = 11;
+  optional int32 claimId = 12;
+  optional string claimName = 13;
+  optional int32 grades = 14;
+  optional int32 gp = 15;
+  optional int32 repute = 16;
+  optional string logOutTime = 17;
+  optional int32 dutyId = 18;
+  optional int32 parameter1 = 19;
+  optional int32 gpOrder = 20;
+  optional int32 fightingCapacity = 21;
+  optional int32 matchWin = 22;
+  optional int32 matchFailed = 23;
+  optional int32 right = 24;
+  optional int32 challenge_rank = 25;
+  optional int32 job = 26;
+  optional int32 consortiaTotalOffer = 27;
+  optional int32 storeGrade = 28;
+  optional int32 storeGp = 29;
+  optional bool is_teamPlayer = 30;
+  optional int32 role = 31;
+  optional bool is_vip = 32;
+  optional int32 vip_type = 33;
+  optional int32 is_inwar = 34;
+  optional int32 head_id = 35;
+}
+
+message SimplePlayerListRspMsg {
+  optional int32 total_rows = 1;
+  repeated SimplePlayerInfoMsg player_info = 2;   // nome inferido
+  optional string uuid = 3;
+}
+
+message SimplePlayerSearchReqMsg {
+  optional string other_nickname = 1;
+}
+
+message SimplePlayerSearchRspMsg {
+  optional SimplePlayerInfoMsg info = 1;
+}
+
+message SimplePowCardFightInfoMsg {
+  optional int32 op = 1;
+  optional int32 userid = 2;
+  optional int32 CampType = 3;
+  optional int32 add = 4;
+}
+
+message SimpleStarInfoMsg {
+  optional int32 id = 1;
+  optional int32 template_id = 2;
+  optional int32 object_id = 3;
+  optional int32 pos = 4;
+  optional int32 bag_type = 5;
+  optional int32 grade = 6;
+  optional int32 gp = 7;
+}
+
+message SimpleWatchMsg {
+  optional int32 grid_type = 1;
+  optional int32 grid_pos = 2;
+  optional int32 jion1 = 3;
+  optional int32 jion2 = 4;
+  optional int32 jion3 = 5;
+  optional int32 jion4 = 6;
+}
+
+message SNSInfoMsg {
+  optional int32 id = 1;
+  optional int32 user_id = 2;
+  optional string nickname = 3;
+  optional string sign_desc = 4;
+  optional int32 sex = 5;
+  optional int32 birthday_type = 6;
+  optional int32 birth_year = 7;
+  optional int32 birth_month = 8;
+  optional int32 birth_day = 9;
+  optional int32 star_id = 10;
+  optional int32 blood_type = 11;
+  optional int32 country = 12;
+  optional int32 province = 13;
+  optional int32 city = 14;
+  optional int32 head_id = 15;
+  optional int32 job = 16;
+}
+
+message SNSUpdatedMsg {
+  optional SNSInfoMsg sns_info = 1;
+  optional int32 result = 2;
+}
+
+message WorldBossInfoMsg {
+  optional int32 cur_hp = 1;
+  optional int32 total_num = 2;
+  optional int32 campaign_id = 3;
+  repeated WoundInfoMsg wound_info = 4;   // nome inferido
+  optional int32 total_hp = 5;
+  optional int32 my_wound = 6;
+  optional int32 grades = 7;
+  optional int64 current_millis = 8;
+  repeated WoundInfoMsg castle_wound = 9;   // nome inferido
+  optional int32 buffer_grade = 10;
+}
+
+message WorldBossPlayerStateMsg {
+  optional int32 army_id = 1;
+  optional int32 state = 2;
+  optional int32 left_time = 3;
+  optional string server_name = 4;
+}
+
+message WoundInfoMsg {
+  optional int32 user_id = 1;
+  optional string nick_name = 2;
+  optional int32 wound = 3;
+  optional int32 woundAddation = 4;
+  optional int32 job = 5;
+}

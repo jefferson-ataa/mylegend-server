@@ -1,0 +1,77 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.star;
+
+option java_package = "com.road.yishi.proto.star";
+message StarComposeReqMsg {
+  optional int32 pos = 1;
+  optional int32 bag_type = 2;
+}
+
+message StarInfoMsg {
+  optional int32 id = 1;
+  optional int32 template_id = 2;
+  optional int32 user_id = 3;
+  optional int32 object_id = 4;
+  optional int32 pos = 5;
+  optional bool exist = 6;
+  optional int32 bag_type = 7;
+  optional int32 grade = 8;
+  optional int32 gp = 9;
+  optional bool is_lock = 10;
+}
+
+message StarLockReqMsg {
+  optional int32 star_type = 1;
+  optional int32 pos = 2;
+}
+
+message StarMoveMsg {
+  optional int32 change_type = 1;
+  optional int32 change_pos = 2;
+  optional StarInfoMsg star_Info = 3;
+}
+
+message StarMoveReqMsg {
+  optional int32 begin_star_type = 1;
+  optional int32 begin_pos = 2;
+  optional int32 end_star_type = 3;
+  optional int32 end_pos = 4;
+  optional int32 count = 5;
+  optional bool eat = 6;
+}
+
+message StarMoveRspMsg {
+  repeated StarMoveMsg move = 1;   // nome inferido
+}
+
+message StarPickReqMsg {
+  optional int32 dropsite = 1;
+  optional int32 way = 2;
+}
+
+message StarRandMsg {
+  optional int32 dropSite = 1;
+  optional StarInfoMsg starInfo = 2;
+}
+
+message StarRandReqMsg {
+  optional int32 site = 1;
+}
+
+message StarRandRspMsg {
+  repeated StarRandMsg star_rand = 1;   // nome inferido
+  repeated int32 site = 3;   // nome inferido
+}
+
+message StarShopMsg {
+  optional int32 good_id = 1;
+  optional int32 result = 2;
+}

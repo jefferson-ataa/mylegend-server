@@ -1,0 +1,427 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.player;
+
+option java_package = "com.road.yishi.proto.player";
+message AdditionMsg {
+  optional int32 master_type = 1;
+  optional int32 power = 2;
+  optional int32 agility = 3;
+  optional int32 intellect = 4;
+  optional int32 physique = 5;
+  optional string create_date = 6;
+  optional string expirt_date = 7;
+  optional string description = 8;
+  optional bool is_exist = 9;
+}
+
+message AppellExchangeMsg {
+  optional int32 appellId = 1;
+  optional bool look = 2;
+}
+
+message AppellInfoMsg {
+  optional int32 appellId = 1;
+  optional bool isGet = 2;
+  optional string value = 3;
+  optional string validDate = 4;
+}
+
+message AppellsMsg {
+  repeated AppellInfoMsg appells = 1;   // nome inferido
+}
+
+message BlessingMsg {
+  optional int32 increase = 1;
+  optional int32 used_count = 2;
+  optional int32 max_count = 3;
+}
+
+message ChallengeCoolTimeMsg {
+  optional int32 left_time = 1;
+  optional int32 challenge_count = 2;
+  optional int32 total_count = 3;
+  optional int32 type = 4;
+  optional int32 total_buyCount = 5;
+}
+
+message ChallengeMsg {
+  optional int32 tar_userId = 1;
+  optional int32 tar_armyId = 2;
+  optional int32 pay_type = 3;
+  optional int32 type = 4;
+}
+
+message ChallengeRankRewardMsg {
+  optional bool is_take = 1;
+  optional int32 param1 = 2;
+  optional int32 param2 = 3;
+  optional int32 param3 = 4;
+  optional int32 param4 = 5;
+}
+
+message CheckNickMsg {
+  optional int32 player_id = 1;
+  optional string nick_name = 2;
+}
+
+message CheckSend {
+  optional int32 can_send = 1;
+}
+
+message CollectCampaignNodeMsg {
+  optional int32 mast_type = 1;
+  optional int32 item = 2;
+  optional int32 campaignDataId = 3;
+  optional int32 son_type = 4;
+  optional string name = 5;
+}
+
+message DataResetMsg {
+  optional int32 weary = 1;
+  optional int32 hangup_count = 2;
+  optional int32 trans_energy = 3;
+  optional int32 attack_count = 4;
+  optional int32 challenge_count = 5;
+  optional int32 left_hangupWeary = 6;
+  optional int32 tower1_enterCount = 7;
+  optional int32 tower2_enterCount = 8;
+  optional int32 blessing_count = 9;
+  optional int32 blessing_buff = 10;
+  optional int32 buy_count = 11;
+  optional bool king_Buff = 12;
+  optional string server_name = 13;
+  optional int32 UpRuneByPointTimes = 14;
+}
+
+message EffectRemoveReqMsg {
+  optional int32 templateId = 1;
+}
+
+message KingContractBuyMsg {
+  repeated int32 ids = 1;   // nome inferido
+  optional bool use = 2;
+  optional int32 friendId = 3;
+  optional string friendname = 4;
+}
+
+message KingContractInfoMsg {
+  optional int32 contractId = 1;
+  optional string endData = 2;
+}
+
+message KingContractMsg {
+  repeated KingContractInfoMsg king_contract_infos = 1;   // nome inferido
+}
+
+message LockAndUnlockMsg {
+  optional int32 op_type = 1;
+  optional int32 item_pos = 2;
+  optional int32 pet_id = 3;
+}
+
+message LoginReqMsg {
+  optional int32 player_id = 1;
+  optional string key = 2;
+  repeated int32 ekeys = 3;   // nome inferido
+}
+
+message LoginStateMsg {
+  optional int32 player_id = 1;
+  optional int32 state = 2;
+}
+
+message MailCheckMsg {
+  optional int32 op = 1;
+  optional int32 state = 2;
+  optional int32 pin = 3;
+  optional string mail = 4;
+}
+
+message MultiCampaignEnterCountMsg {
+  optional int32 campaign_count = 1;
+  optional int32 campaign_maxcount = 2;
+}
+
+message OfflineRewardMsg {
+  optional int32 offline_time = 1;
+  optional int32 gp_count = 2;
+  optional int32 rate_count = 3;
+  optional int32 pay_type = 4;
+}
+
+message PayTypeMsg {
+  optional int32 pay_type = 1;
+  optional int32 property1 = 2;
+  optional int32 property2 = 3;
+  optional int32 type = 4;
+}
+
+message PlayerAASRefreshMsg {
+  optional int32 aasOnlineTime = 1;
+  optional bool isCloseAAS = 2;
+  optional bool sysSwitch = 3;
+}
+
+message PlayerAASReqMsg {
+  optional string card_name = 1;
+  optional string card_id = 2;
+}
+
+message PlayerAASRspMsg {
+  optional bool result = 1;
+  optional int32 age = 2;
+  optional string card_id = 3;
+}
+
+message PlayerActiveReqMsg {
+  optional string key = 1;
+  optional string activeId = 2;
+}
+
+message PlayerActiveRspMsg {
+  optional int32 result = 1;
+  optional string activeid = 2;
+}
+
+message PlayerDataMsg {
+  optional bool user = 1;
+  optional bool castle = 2;
+  optional bool army = 3;
+  optional bool quest = 4;
+  optional bool build = 5;
+  optional bool tree = 6;
+  optional bool aas = 7;
+  optional bool smith = 8;
+  optional bool bag = 9;
+  optional bool leed = 10;
+  optional bool star = 11;
+  optional bool friend = 12;
+  optional bool effect = 13;
+  optional bool sys = 14;
+  optional bool offline = 15;
+  optional bool reward = 16;
+  optional bool tower = 17;
+  optional bool shop = 18;
+  optional bool chall_reward = 19;
+  optional bool sns_req = 20;
+  optional bool active = 21;
+  optional bool switches = 22;
+  optional bool sweep = 23;
+  optional bool questionnarie = 24;
+  optional bool king_contract = 25;
+  optional bool rebate_charge = 26;
+  optional bool rebate_consum = 27;
+  optional bool sum_active = 28;
+  optional bool cross_score_reward = 29;
+  optional bool appell = 30;
+  optional bool bottle = 31;
+  optional bool pet_challenge_reward = 32;
+  optional bool powcard_info = 33;
+}
+
+message PlayerMoveCameraMsg {
+  optional string scene = 1;
+  optional int32 target_x = 2;
+  optional int32 target_y = 3;
+  optional int32 delay = 4;
+}
+
+message PlayerMovieMsg {
+  optional int32 movie_target_type = 1;
+  optional int32 target_id = 2;
+  optional string movie_type = 3;
+  optional int32 delay = 4;
+  optional int32 map_id = 5;
+}
+
+message PlayerMsg {
+  optional int32 player_id = 1;
+  optional string nick_name = 2;
+  optional int32 sex = 3;
+  optional int32 pic = 4;
+  optional int32 camp = 5;
+  optional int32 point = 6;
+  optional int32 gift_token = 7;
+  optional int32 state = 8;
+  optional string last_award = 9;
+  optional int32 quest_site_len = 10;
+  optional bytes quest_site = 11;
+  optional int32 consortia_id = 12;
+  optional string consortia_name = 13;
+  optional int32 claim_id = 14;
+  optional string claim_name = 15;
+  optional int32 grades = 16;
+  optional int32 gp = 17;
+  optional int32 repute = 18;
+  optional int32 consortia_offer = 19;
+  optional int64 strategy = 20;
+  optional int32 weary = 21;
+  optional int32 attack_left_count = 22;
+  optional int32 novice_process = 23;
+  optional int32 consortia_attack = 24;
+  optional int32 consortia_defence = 25;
+  optional int32 consortia_agility = 26;
+  optional int32 consortia_ability = 27;
+  optional int32 consortia_captain = 28;
+  optional int32 gp_order = 29;
+  optional int32 fighting_capacity = 30;
+  optional string grade_process = 31;
+  optional int32 time_process = 32;
+  optional bool time_get = 33;
+  optional string campaign_site = 34;
+  optional int32 bag_count = 35;
+  optional int32 match_win = 36;
+  optional int32 match_failed = 37;
+  optional int32 consortia_gold = 38;
+  optional int32 consortia_physique = 39;
+  optional int32 right = 40;
+  optional int32 job = 41;
+  optional int32 leed_process = 42;
+  optional int32 star_count = 43;
+  optional string signDate = 44;
+  optional int32 signTimes = 45;
+  optional int32 signSite = 46;
+  optional PlayerOrderMsg order = 47;
+  optional int32 startFree = 48;
+  optional int64 totalGp = 49;
+  optional bool refuseFriend = 50;
+  optional bool refuseInvite = 51;
+  optional int32 consortia_totaloffer = 52;
+  optional bool show_version = 53;
+  optional int32 campaign_count = 54;
+  optional int32 time_run = 55;
+  optional int32 qte_guide = 56;
+  optional int32 starpoint = 57;
+  optional bool is_auto = 58;
+  optional string lastOutConsortia = 59;
+  optional int32 geste = 60;
+  optional int32 storeGrade = 61;
+  optional int32 storeGp = 62;
+  optional int32 relogin_process = 63;
+  optional int32 relogin_count = 64;
+  optional int32 blessingCount = 65;
+  optional int32 blessingBuff = 66;
+  optional int32 blessingMaxCount = 67;
+  optional bool first_charge = 68;
+  optional int32 charm = 69;
+  optional int32 match_room_count = 70;
+  optional bool king_buff = 71;
+  optional int32 leave_gp = 72;
+  optional int32 altar_consortiaId = 73;
+  optional string server_name = 74;
+  optional int32 reward_times = 75;
+  optional int32 war_field_count = 76;
+  optional int32 trial_count = 77;
+  optional int32 appell_id = 78;
+  optional int32 cross_score = 79;
+  optional int32 trial_max_count = 80;
+  optional int32 weary_limit = 81;
+  optional int32 lords_score = 82;
+  optional bool is_received = 83;
+  optional int32 mine_score = 84;
+  optional bool is_back_player = 85;
+  optional bool refuseTeamInvite = 86;
+  optional int32 campaign_maxcount = 87;
+  optional int32 hasVicePassword = 88;
+  optional int32 isDuringToResetTime = 89;
+}
+
+message PlayerOrderMsg {
+  optional int32 player_id = 1;
+  optional int32 fight_capacity_order = 2;
+  optional int32 geste_Order = 3;
+  optional int32 charm_Order = 4;
+  optional int32 soul_score_Order = 5;
+}
+
+message PlayerRenameReqMsg {
+  optional string nick_name = 1;
+  optional int32 type = 2;
+  optional int32 pos = 3;
+}
+
+message PlayerRenameRspMsg {
+  optional bool result = 1;
+}
+
+message PlayerSignRspMsg {
+  optional string signDate = 1;
+  optional int32 signTimes = 2;
+  optional int32 signSite = 4;
+}
+
+message PropertyUpdatedMsg {
+  optional int32 property_type = 1;
+  optional int32 value = 2;
+}
+
+message QueryCollectCampaignNodeRspMsg {
+  repeated CollectCampaignNodeMsg collect_campaign_node = 1;   // nome inferido
+}
+
+message RateUpdateReqMsg {
+  optional int32 rate = 1;
+  optional int32 begin_time = 2;
+  optional int32 end_time = 3;
+  optional string beginDay = 4;
+  optional string endDay = 5;
+  optional int32 buffer_type = 6;
+  optional string param1 = 7;
+  optional string param2 = 8;
+  optional string rate_name = 9;
+  optional string rate_desc = 10;
+}
+
+message RefuseFriendRspMsg {
+  optional bool result = 1;
+}
+
+message RewardCountUpdateRspMsg {
+  optional int32 reward_count = 1;
+}
+
+message SnsRspMsg {
+  optional int32 type = 1;
+  optional string data = 2;
+  optional string md5 = 3;
+}
+
+message SynchronizedTimeMsg {
+  optional string sys_curtime = 1;
+}
+
+message SystemPropertyMsg {
+  optional string sys_curtime = 1;
+  optional string sys_starTime = 2;
+}
+
+message TakeLoginReward {
+  optional int32 index = 1;
+}
+
+message UserPin {
+  optional int32 pin = 1;
+}
+
+message VersionMsg {
+  optional bool open_version = 1;
+  optional int32 version_id = 2;
+  optional bool open_story = 3;
+  optional int32 module = 4;
+}
+
+message VicePasswordMsg {
+  optional int32 op_type = 1;
+  optional string input_pass = 2;
+  optional string pre_pass = 3;
+  optional string new_pass = 4;
+  optional int32 result = 5;
+}

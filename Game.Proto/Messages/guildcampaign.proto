@@ -1,0 +1,136 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.guildcampaign;
+
+option java_package = "com.road.yishi.proto.guildcampaign";
+message ChallengeGuildMsg {
+  optional int32 give_offer = 1;
+  optional int32 tar_guildId = 2;
+}
+
+message GuildBufferListMsg {
+  optional int32 consortia_id = 1;
+  repeated GuildBufferMsg buffers = 2;   // nome inferido
+}
+
+message GuildBufferMsg {
+  optional int32 template_id = 1;
+  optional int32 consortia_id = 2;
+  optional string buffer_name = 3;
+  optional int32 curre_count = 4;
+  optional int32 maxCd_timer = 5;
+  optional int32 object_data = 6;
+  optional int32 need_pay = 7;
+  optional string descr = 8;
+  optional string param1 = 9;
+}
+
+message GuildChallengeInfoMsg {
+  optional bool is_exist = 1;
+  optional string start_time = 2;
+  optional string end_time = 3;
+  optional int32 attack_guildId = 4;
+  optional int32 defenc_guildId = 5;
+  optional string attack_name = 6;
+  optional string defenc_name = 7;
+}
+
+message GuildChallengeOrderListMsg {
+  repeated GuildOrderInfoMsg info = 1;   // nome inferido
+  optional string guild_name = 2;
+  optional int32 guild_grade = 3;
+  optional int32 guild_offer = 4;
+  optional int32 guild_order = 5;
+  optional int32 guild_fighPower = 6;
+  repeated GuildChallengeInfoMsg challenge = 7;   // nome inferido
+}
+
+message GuildGroupListMsg {
+  repeated GuildGroupMsg group = 1;   // nome inferido
+  optional string order_time = 2;
+  optional bool is_guildSize = 3;
+}
+
+message GuildGroupMsg {
+  optional int32 consortia_id = 1;
+  optional string consortia_name = 2;
+  optional int32 group1 = 3;
+  optional int32 group2 = 4;
+  optional int32 group3 = 5;
+  optional int32 group4 = 6;
+  optional int32 result1 = 7;
+  optional int32 result2 = 8;
+  optional int32 result3 = 9;
+  optional int32 result4 = 10;
+  optional int32 score = 11;
+  optional int32 order = 12;
+  optional int32 fight_power = 13;
+}
+
+message GuildJoinPlayerInfoMsg {
+  optional int32 red_consortia_id = 1;
+  optional int32 red_count = 2;
+  optional int32 blue_consortia_id = 3;
+  optional int32 blue_count = 4;
+}
+
+message GuildMsg {
+  optional int32 param1 = 1;
+  optional int32 param2 = 2;
+  optional string param3 = 3;
+  optional string param4 = 4;
+  optional bool param5 = 5;
+  optional bool param6 = 6;
+}
+
+message GuildOrderInfoMsg {
+  optional int32 order = 1;
+  optional int32 id = 2;
+  optional string name = 3;
+  optional int32 count = 4;
+  optional int32 power = 5;
+  optional string chairman_name = 6;
+}
+
+message GuildWarInfoListMsg {
+  repeated GuildWarInfoMsg guild_war_infos = 1;   // nome inferido
+  repeated int32 user_ids = 2;   // nome inferido
+}
+
+message GuildWarInfoMsg {
+  optional int32 consortia_id = 1;
+  optional string consrotia_name = 2;
+  optional int32 novice_count = 3;
+  optional int32 score = 4;
+  optional int32 fight_power = 5;
+  optional int32 param1 = 6;
+  optional int32 param2 = 7;
+}
+
+message NodeHpListMsg {
+  optional int32 campaign_id = 1;
+  optional int32 campaign_type = 2;
+  repeated NodeHpMsg node_hp = 3;   // nome inferido
+  repeated int32 user_id = 4;   // nome inferido
+}
+
+message NodeHpMsg {
+  optional int32 node_id = 1;
+  optional int32 current_hp = 2;
+  optional int32 total_hp = 3;
+  optional int32 param1 = 4;
+}
+
+message TeamEditMsg {
+  optional int32 user_id = 1;
+  optional int32 op = 2;
+  optional int32 param1 = 3;
+  optional int32 param2 = 4;
+}

@@ -1,0 +1,36 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.seek;
+
+option java_package = "com.road.yishi.proto.seek";
+message MessageForSeekMsg {
+  optional string info = 1;
+}
+
+message PlayerSeekInfoMsg {
+  optional int32 seekCount = 1;
+  optional int64 nextAddTime = 2;
+  optional int32 state = 3;
+  optional string eventDesc = 4;
+  optional int32 curNodeId = 5;
+  optional int32 op = 6;
+  optional SeekNodeListMsg seekNodeList = 7;
+}
+
+message SeekNodeListMsg {
+  repeated SeekNodeListMsg.SeekNodeMsg seek_node = 1;   // nome inferido
+
+  message SeekNodeMsg {
+    optional int32 nodeId = 1;
+    optional string nodeName = 2;
+    optional int32 pointX = 3;
+    optional int32 pointY = 4;
+  }
+}

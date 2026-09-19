@@ -1,0 +1,20 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.privilege;
+
+option java_package = "com.road.yishi.proto.privilege";
+message PrivilegeMsg {
+  optional bool is_privilege = 1;
+  repeated int32 list = 2;   // nome inferido
+  optional string user_name = 3;
+  optional int32 index = 4;
+  optional string param1 = 5;
+  optional string param2 = 6;
+}

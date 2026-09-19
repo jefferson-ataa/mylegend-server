@@ -1,0 +1,108 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.shop;
+
+option java_package = "com.road.yishi.proto.shop";
+message BuyInfo {
+  optional bool is_discount = 1;
+  optional int32 good_id = 2;
+  optional int32 count = 3;
+  optional int32 receive_id = 4;
+  optional int32 result = 5;
+  optional int32 type = 6;
+}
+
+message FashionShopMsg {
+  repeated BuyInfo buy_infos = 1;   // nome inferido
+  optional bool result = 2;
+  optional int32 pay_type = 3;
+}
+
+message HasDataInfo {
+  optional int32 user_id = 1;
+  optional int32 item_id = 2;
+  optional int32 counts = 3;
+  optional string buy_date = 4;
+  optional bool is_discount = 5;
+}
+
+message MainDiscountInfo {
+  optional int32 id = 1;
+  optional int32 site = 2;
+  optional int32 shopId = 3;
+  optional int32 templateId = 4;
+  optional int32 counts = 5;
+  optional int32 shopId1 = 6;
+  optional int32 templateId1 = 7;
+  optional int32 count1 = 8;
+  optional int32 shopId2 = 9;
+  optional int32 templateId2 = 10;
+  optional int32 count2 = 11;
+  optional int32 shopId3 = 12;
+  optional int32 templateId3 = 13;
+  optional int32 count3 = 14;
+  optional int32 shopId4 = 15;
+  optional int32 templateId4 = 16;
+  optional int32 count4 = 17;
+  optional int32 shopId5 = 18;
+  optional int32 templateId5 = 19;
+  optional int32 count5 = 20;
+  optional int32 shopId6 = 21;
+  optional int32 templateId6 = 22;
+  optional int32 count6 = 23;
+  optional int32 shopId7 = 24;
+  optional int32 templateId7 = 25;
+  optional int32 count7 = 26;
+  optional int32 shopId8 = 27;
+  optional int32 templateId8 = 28;
+  optional int32 count8 = 29;
+  optional int32 sortId = 30;
+  optional int32 discount = 31;
+  optional string beginDate = 32;
+  optional string endDate = 33;
+  optional int32 oneDayCount = 34;
+  optional int32 maxCount = 35;
+  optional int32 currentCount = 36;
+  optional string maxCurrentDate = 37;
+  optional bool isGift = 38;
+  optional string url = 39;
+  optional string names = 40;
+  optional int32 price = 41;
+  optional int32 type = 42;
+  optional int32 limitCount = 43;
+  optional int32 vip = 44;
+}
+
+message MainGoodInfo {
+  optional int32 id = 1;
+  optional int32 shopId = 2;
+  optional int32 templateId = 3;
+  optional int32 sortId = 4;
+  optional int32 types = 5;
+}
+
+message MainUrlInfo {
+  optional int32 id = 1;
+  optional string url = 2;
+  optional int32 site = 3;
+}
+
+message ShopMainRspMsg {
+  repeated MainUrlInfo url_info = 1;   // nome inferido
+  repeated MainGoodInfo good_info = 2;   // nome inferido
+  repeated MainDiscountInfo discount_info = 3;   // nome inferido
+}
+
+message ShopMsg {
+  optional BuyInfo buyInfo = 1;
+  repeated HasDataInfo has_data_info = 2;   // nome inferido
+  optional string refresh_date = 3;
+  optional int32 pay_type = 4;
+}

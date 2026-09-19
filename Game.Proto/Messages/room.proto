@@ -1,0 +1,187 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.room;
+
+option java_package = "com.road.yishi.proto.room";
+message ChangeMasterRspMsg {
+  optional int32 room_id = 1;
+  optional int32 master_id = 2;
+}
+
+message EditRoomRspMsg {
+  optional int32 room_id = 1;
+  optional int32 start_campaign_id = 2;
+  optional int32 master_id = 3;
+  optional int32 count = 4;
+  optional int32 capacity = 5;
+  optional string pass_word = 6;
+  optional string room_name = 7;
+}
+
+message KillPlayerRspMsg {
+  optional int32 room_id = 1;
+  optional int32 killed_player_id = 2;
+}
+
+message MatchStateMsg {
+  optional bool match_state = 1;
+  optional string param1 = 2;
+  optional string param2 = 3;
+}
+
+message PlaceStateRspMsg {
+  repeated int32 place_state = 1;   // nome inferido
+}
+
+message PlayerReady {
+  optional int32 player_id = 1;
+  optional int32 ready_state = 2;
+}
+
+message PlayerReadyRspMsg {
+  repeated PlayerReadyRspMsg.PlayerReady ready_state = 1;   // nome inferido
+
+  message PlayerReady {
+    optional int32 player_id = 1;
+    optional int32 ready_state = 2;
+  }
+}
+
+message RoomCreatedMsg {
+  optional int32 created_type = 1;
+  optional RoomMsg room = 2;
+  optional bool is_cross = 3;
+}
+
+message RoomEnterMsg {
+  optional int32 result = 1;
+  repeated RoomPlayerMsg player = 2;   // nome inferido
+}
+
+message RoomExitMsg {
+  optional string msg = 1;
+}
+
+message RoomExitRspMsg {
+  optional int32 player_id = 1;
+  optional int32 exit_type = 2;
+  optional int32 param1 = 3;
+}
+
+message RoomInviteMsg {
+  optional int32 room_id = 1;
+  optional int32 player_id = 2;
+  optional string nick_name = 3;
+  optional string name = 4;
+  optional string sign_str = 5;
+  optional int32 room_type = 6;
+  optional int32 temp_id = 7;
+  optional int32 position = 8;
+}
+
+message RoomListRspMsg {
+  repeated RoomMsg room = 1;   // nome inferido
+}
+
+message RoomMsg {
+  optional int32 room_id = 1;
+  optional int32 campaignId = 2;
+  optional int32 master_id = 3;
+  optional string name = 4;
+  optional int32 count = 5;
+  optional int32 capacity = 6;
+  optional int32 room_state = 7;
+  optional int32 room_type = 8;
+  optional bool is_set_password = 9;
+}
+
+message RoomPlayerListMsg {
+  optional int32 state = 1;
+  repeated RoomPlayerMsg room_player = 2;   // nome inferido
+}
+
+message RoomPlayerMsg {
+  optional int32 room_id = 1;
+  optional int32 count = 2;
+  optional int32 current_room_index = 3;
+  optional int32 player_state = 4;
+  optional int32 hero_id = 5;
+  optional int32 player_id = 6;
+  optional int32 grades = 7;
+  optional string nick_name = 8;
+  optional int32 sex = 9;
+  optional int32 template_id = 10;
+  optional string arm = 11;
+  optional string cloth = 12;
+  optional int32 army_id = 13;
+  optional int32 fighting_capacity = 14;
+  optional int32 cur_pos_x = 15;
+  optional int32 cur_pos_y = 16;
+  optional int32 campaign_id = 17;
+  optional bool online_state = 18;
+  optional int32 consortia_id = 19;
+  optional string consortia_name = 20;
+  optional int32 change_shapeId = 21;
+  optional int32 army_state = 22;
+  optional int32 team_id = 23;
+  optional int32 buffer_tempId = 24;
+  optional int32 geste = 25;
+  optional int32 head_id = 26;
+  optional bool is_vip = 27;
+  optional int32 vip_type = 28;
+  optional int32 mount_tempId = 29;
+  optional int32 mount_grade = 30;
+  optional string wing = 31;
+  optional string server_name = 32;
+  optional string hat = 33;
+  optional string fashion_arm = 34;
+  optional string fashion_cloth = 35;
+  optional bool hide = 36;
+  optional int32 appellid = 37;
+  optional int32 vehicleTemplateId = 38;
+  optional string fate_skills = 39;
+  optional int32 petTemplateId = 40;
+  optional int32 pet_quqlity = 41;
+  optional string pet_name = 42;
+  optional bool isNoGet = 43;
+  optional string dragon_grade = 44;
+  optional int32 transfer_grade = 45;
+}
+
+message RoomReqMsg {
+  optional int32 room_id = 1;
+  optional int32 dungeon_id = 2;
+  optional int32 campaign_id = 3;
+  optional int32 army_id = 4;
+  optional int32 user_id = 5;
+  optional int32 state = 6;
+  optional int32 index = 7;
+  optional bool open = 8;
+  optional int32 room_type = 9;
+  optional string name_key = 10;
+  optional string password = 11;
+  optional bool is_invite = 12;
+  optional int32 capacity = 13;
+  optional bool is_get = 14;
+}
+
+message RoomStateRspMsg {
+  optional int32 room_state = 1;
+}
+
+message SmallMapFogListMsg {
+  repeated int32 fog = 1;   // nome inferido
+}
+
+message VehicleSkillListMsg {
+  optional int32 skillId = 1;
+  optional int32 state = 2;
+  optional int32 curSum = 3;
+}

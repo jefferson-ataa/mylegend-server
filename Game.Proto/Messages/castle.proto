@@ -1,0 +1,45 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.castle;
+
+option java_package = "com.road.yishi.proto.castle";
+message CastleReqMsg {
+  optional int32 mag_id = 1;
+  optional int32 pos_x = 2;
+  optional int32 pos_y = 3;
+  optional int32 left_time = 4;
+  optional int32 left_energy = 5;
+  optional int32 pay_type = 6;
+}
+
+message CastleYieldMsg {
+  optional int32 gold_yield = 1;
+  optional int32 gold_wild_land_yield = 2;
+  optional int32 gold_technology = 3;
+  optional int32 gold_wonder = 4;
+  optional int32 gold_dower = 5;
+  optional int32 gold_total_count = 6;
+  optional int32 gold_max = 7;
+  optional int32 cur_population = 8;
+  optional int32 max_population = 9;
+  repeated CastleYieldMsg.WildYieldMsg wild_yield = 10;   // nome inferido
+  optional int32 crystals_count = 11;
+
+  message WildYieldMsg {
+    optional string wild_pox_name = 1;
+    optional string wild_pox = 2;
+    optional int32 wild_grade = 3;
+    optional string wild_name = 4;
+    optional int32 wild_yield = 5;
+    optional int32 wild_refresh_time = 6;
+    optional int32 map_id = 7;
+    optional string create_time = 8;
+  }
+}

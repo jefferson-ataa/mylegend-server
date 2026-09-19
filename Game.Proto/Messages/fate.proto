@@ -1,0 +1,38 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.fate;
+
+option java_package = "com.road.yishi.proto.fate";
+message FateEditMsg {
+  optional int32 skill_sonType = 1;
+  optional int32 use_itemCount = 2;
+  optional bool is_disable = 3;
+  optional int32 turn_num = 4;
+  optional string param1 = 5;
+  optional string param2 = 6;
+  optional bool is_success = 7;
+  optional int32 curr_count = 8;
+  repeated int32 count = 9;   // nome inferido
+  optional int32 pay_type = 10;
+}
+
+message FateInfoMsg {
+  optional int32 template_id = 1;
+  optional int32 fate_types = 2;
+  optional int32 total_gp = 3;
+  optional int32 grades = 4;
+  optional string property1 = 5;
+  optional string property2 = 6;
+  optional int32 turn_count = 7;
+}
+
+message FateListMsg {
+  repeated FateInfoMsg fate_info = 1;   // nome inferido
+}

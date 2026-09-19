@@ -1,0 +1,248 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.active;
+
+option java_package = "com.road.yishi.proto.active";
+message ActiveData {
+  repeated PackageData packdata = 1;   // nome inferido
+  optional int32 value = 2;
+  optional string activeId = 3;
+  optional bool is_show = 4;
+  optional int32 type = 5;
+  optional int32 activeCharge = 6;
+}
+
+message ActiveParamMsg {
+  optional int32 level = 1;
+  optional int32 costDiamond = 2;
+  optional int32 costContract = 3;
+  optional int32 getBindingDia = 4;
+  optional int32 harvestCount = 5;
+  repeated GItemInfoMsg item_infos = 6;   // nome inferido
+  repeated GetItemInfosMsg get_infos = 7;   // nome inferido
+}
+
+message ActiveRspInfo {
+  optional string activeId = 1;
+  optional string title = 2;
+  optional string contents = 3;
+  optional string awardContent = 4;
+  optional string description = 5;
+  optional string actionTimeContent = 6;
+  optional int32 consortia = 7;
+  optional int32 grades = 8;
+  optional int32 sort = 9;
+  optional string endDate = 10;
+  optional string startDate = 11;
+}
+
+message ActiveRspMsg {
+  repeated ActiveRspInfo active_rsp_info = 1;   // nome inferido
+}
+
+message DayActiveRspInfo {
+  optional string activeId = 1;
+  optional string title = 2;
+  optional string description = 3;
+  optional string contents = 4;
+  optional string awardContent = 5;
+  optional string startDate = 6;
+  optional string endDate = 7;
+  optional string actionTimeContent = 8;
+  optional int32 sort = 9;
+}
+
+message DayActiveRspMsg {
+  repeated DayActiveRspInfo day_active_rsp_info = 1;   // nome inferido
+}
+
+message DepositActiveMsg {
+  optional string activeId = 1;
+  optional string title = 2;
+  optional string contents = 3;
+  optional int32 activeType = 4;
+  optional string description = 5;
+  optional int64 actionTimeContent = 6;
+  optional int32 consortia = 7;
+  optional int32 grades = 8;
+  optional int64 setStartDate = 9;
+  optional int64 setEndDate = 10;
+  optional int64 getStartDate = 11;
+  optional int64 getEndDate = 12;
+  optional int32 depositLevel = 13;
+  optional int64 depositTime = 14;
+  optional int32 opType = 15;
+  optional int32 opParam = 16;
+  repeated GItemInfoMsg harvested_infos = 17;   // nome inferido
+  repeated ActiveParamMsg active_params = 18;   // nome inferido
+  repeated GetLogMsg logs = 19;   // nome inferido
+}
+
+message GameStoryMsg {
+  optional bool is_access = 1;
+  optional int32 index = 2;
+  optional bool is_drop = 3;
+}
+
+message GetItemInfosMsg {
+  optional int32 interval = 1;
+  optional int32 times = 2;
+  repeated GItemInfoMsg item_info = 3;   // nome inferido
+}
+
+message GetLogMsg {
+  optional int32 type = 1;
+  optional int64 time = 2;
+}
+
+message GItemInfoMsg {
+  optional int32 templateId = 1;
+  optional int32 count = 2;
+}
+
+message LuckExchangeInfoListMsg {
+  repeated LuckExchangeInfoMsg luck_exchange_info = 1;   // nome inferido
+}
+
+message LuckExchangeInfoMsg {
+  optional string exchange_id = 1;
+  optional int32 current_luck_value = 2;
+}
+
+message LuckExchangeItemTempMsg {
+  optional int32 item_id = 1;
+  optional int32 item_count = 2;
+  optional bool rare = 3;
+  optional int32 drop_type = 4;
+}
+
+message LuckExchangeOpMsg {
+  optional string exchange_id = 1;
+  optional int32 exchange_count = 2;
+}
+
+message LuckExchangeTempListMsg {
+  repeated LuckExchangeTempMsg luck_exchange = 1;   // nome inferido
+}
+
+message LuckExchangeTempMsg {
+  optional string id = 1;
+  optional string name = 2;
+  optional int32 consume_item_id = 3;
+  optional int32 consume_item_count = 4;
+  optional int32 luck_value = 5;
+  optional string start_time = 6;
+  optional string end_time = 7;
+  repeated LuckExchangeItemTempMsg drop_items = 8;   // nome inferido
+}
+
+message PackageConditionMsg {
+  optional int32 condition_id = 1;
+  optional int32 condition_value = 2;
+  optional int32 condition_bak = 3;
+  optional int32 condition_bak2 = 4;
+  optional int32 condition_bak3 = 5;
+  optional int32 condition_bak4 = 6;
+}
+
+message PackageData {
+  optional string packId = 1;
+  optional int32 status = 2;
+  optional int32 countDown = 3;
+  optional bool is_show = 4;
+}
+
+message SlotActiveMsg {
+  required bool open = 1;   // nome inferido
+  required int32 op = 2;   // nome inferido
+  optional int32 status = 3;
+  optional string slot = 4;
+  optional int32 type = 5;
+  optional int32 rewarditemtemplateid = 6;
+  optional int32 findcost = 7;
+}
+
+message SlotActiveRequest {
+  required int32 op = 1;   // nome inferido
+}
+
+message SumActiveDataMsg {
+  repeated ActiveData datas = 1;   // nome inferido
+}
+
+message SumActiveGetPackageMsg {
+  optional string activeId = 1;
+  optional string packageId = 2;
+  optional int32 type = 3;
+}
+
+message SumActiveinfoMsg {
+  optional string active_id = 1;
+  optional string begin_date = 2;
+  optional string end_date = 3;
+  optional string title = 4;
+  optional string detail = 5;
+  optional string condition_detail = 6;
+  optional int32 getway = 7;
+  repeated SumActivePackageMsg packages = 8;   // nome inferido
+  optional int32 active_type = 9;
+  optional string start_time = 10;
+  optional string stop_time = 11;
+  optional int32 order = 12;
+  optional string appendParam = 13;
+}
+
+message SumActiveItemInfoMsg {
+  optional int32 template_id = 1;
+  optional int32 template_type = 2;
+  optional int32 count = 3;
+  optional bool isbind = 4;
+  optional int32 length = 5;
+  optional int32 job = 6;
+}
+
+message SumActivePackageMsg {
+  optional string packageId = 1;
+  optional int32 order = 2;
+  repeated SumActiveItemInfoMsg items = 3;   // nome inferido
+  repeated PackageConditionMsg conditions = 4;   // nome inferido
+}
+
+message SumActivesMsg {
+  repeated SumActiveinfoMsg actives = 1;   // nome inferido
+  required int32 data_stamp = 2;   // nome inferido
+  required int32 cur_page = 3;   // nome inferido
+  required int32 max_page = 4;   // nome inferido
+}
+
+message SuperSigninCardReqMsg {
+  optional int32 opType = 1;
+  optional int32 date = 2;
+}
+
+message SuperSigninCardRespMsg {
+  repeated SuperSigninDetailMsg details = 1;   // nome inferido
+}
+
+message SuperSigninDetailMsg {
+  optional int32 date = 1;
+  optional int32 state = 2;
+}
+
+message SuperSigninRewardMsg {
+  optional int32 CardPrice = 1;
+  optional int32 ReSigninPrice = 2;
+  repeated SuperSigninTempMsg temp = 3;   // nome inferido
+}
+
+message SuperSigninTempMsg {
+  optional int32 date = 1;
+  optional string itemMsg = 2;
+}

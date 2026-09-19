@@ -1,0 +1,1 @@
+com.road.yishi.proto.chat.ChatChannelMsg.vipType  escritor=24  leitor=26  (usado: 26)

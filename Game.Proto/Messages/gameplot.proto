@@ -1,0 +1,28 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.gameplot;
+
+option java_package = "com.road.yishi.proto.gameplot";
+message PlotInfoMsg {
+  optional int32 index = 1;
+  optional int32 direction = 2;
+  optional int32 role_id = 3;
+  optional string role_name = 4;
+  optional string event = 5;
+  optional string param = 6;
+  optional string text = 7;
+  optional int32 delayTime = 8;
+}
+
+message PlotMsg {
+  optional bool loop = 1;
+  optional int32 scene_type = 2;
+  repeated PlotInfoMsg info = 3;   // nome inferido
+}

@@ -1,0 +1,26 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.lottery;
+
+option java_package = "com.road.yishi.proto.lottery";
+message LotteryMsg {
+  optional int32 payedPoint = 1;
+  optional int32 totalCount = 2;
+  optional int32 leftCount = 3;
+  optional int32 dayMaxCount = 4;
+  optional int32 onceNeedPoint = 5;
+  optional int64 leftMillis = 6;
+  optional bool isOpen = 7;
+  optional string property1 = 8;
+  optional string property2 = 9;
+  repeated string property3 = 10;   // nome inferido
+  repeated string property4 = 11;   // nome inferido
+  optional int32 dayAddCount = 13;
+}

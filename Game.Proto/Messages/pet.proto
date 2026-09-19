@@ -1,0 +1,111 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.pet;
+
+option java_package = "com.road.yishi.proto.pet";
+message ChallengeRequestMsg {
+  optional int32 type = 1;
+}
+
+message PetChallengeInfoMsg {
+  optional PetChallengePlayerMsg player_info = 1;
+  repeated PlayerPetMsg player_pets = 2;   // nome inferido
+  repeated PetChallengeLogMsg challenge_log = 3;   // nome inferido
+}
+
+message PetChallengeLogMsg {
+  optional int32 userId = 1;
+  optional int32 tarUserId = 2;
+  optional string tarNickName = 3;
+  optional int32 result = 4;
+  optional bool isAttack = 5;
+  optional string logDate = 6;
+  optional int32 score = 7;
+  optional PlayerPetMsg tar_pets = 8;
+}
+
+message PetChallengePlayerMsg {
+  optional int32 left_time = 1;
+  optional int32 challenge_count = 2;
+  optional int32 total_count = 3;
+  optional int32 score = 4;
+  optional int32 order = 5;
+}
+
+message PetInfoMsg {
+  optional int32 pet_id = 1;
+  optional int32 template_id = 2;
+  optional string pet_name = 3;
+  optional int32 cur_gp = 4;
+  optional int32 cur_grade = 5;
+  optional int32 power = 6;
+  optional int32 intel = 7;
+  optional int32 physi = 8;
+  optional int32 armor = 9;
+  optional int32 remainPoints = 10;
+  optional int32 initPowerApti = 11;
+  optional int32 initIntelApti = 12;
+  optional int32 initPhysiApti = 13;
+  optional int32 initArmorApti = 14;
+  optional int32 powerApti = 15;
+  optional int32 intelApti = 16;
+  optional int32 physiApti = 17;
+  optional int32 armorApti = 18;
+  optional int32 curQualityGp = 19;
+  optional int32 growthRate = 20;
+  optional int32 maxHp = 21;
+  optional int32 fireResi = 22;
+  optional int32 waterResi = 23;
+  optional int32 electResi = 24;
+  optional int32 windResi = 25;
+  optional int32 darkResi = 26;
+  optional int32 lightResi = 27;
+  optional string followSkills = 28;
+  optional string changeSkills = 29;
+  optional bool isFight = 30;
+  optional bool isPractice = 31;
+  optional bool isBind = 32;
+  optional int64 total_gp = 33;
+  optional int32 fightingCapacity = 34;
+  optional bool isDel = 35;
+  optional int32 quality = 36;
+  optional bool isGuard = 37;
+  optional string cha_skill_indexs = 38;
+  optional string fast_key = 39;
+  optional int32 init_quality = 40;
+  optional bool is_locked = 41;
+}
+
+message PlayerPetMsg {
+  optional int32 user_id = 1;
+  repeated PetInfoMsg pet_info = 2;   // nome inferido
+  optional string nick_name = 3;
+  optional int32 order = 4;
+  optional string cha_pos = 5;
+  optional int32 score = 6;
+  optional int32 pet_count = 7;
+}
+
+message PlayerPetOpMsg {
+  optional int32 pet_id = 1;
+  optional int32 op_type = 2;
+  optional string pet_name = 3;
+  repeated int32 attributes = 4;   // nome inferido
+  optional int32 value = 5;
+  optional int32 item_pos = 6;
+  optional int32 pay_type = 7;
+}
+
+message RankRewardMsg {
+  optional int32 type = 1;
+  optional int32 status = 2;
+  optional int32 rank = 3;
+  optional int32 opType = 4;
+}

@@ -1,0 +1,40 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.vehicle;
+
+option java_package = "com.road.yishi.proto.vehicle";
+message PlayerVehicleListMsg {
+  repeated PlayerVehicleMsg vehicles = 1;   // nome inferido
+}
+
+message PlayerVehicleMsg {
+  optional int32 id = 1;
+  optional int32 templateId = 2;
+  optional int32 hp = 3;
+  optional int32 team = 4;
+  repeated int32 buff_state = 5;   // nome inferido
+  optional int32 grade = 6;
+  optional string name = 7;
+  optional int32 head = 8;
+  optional int32 x = 9;
+  optional int32 y = 10;
+  optional int32 playerId = 11;
+  optional string consortia = 12;
+  optional int32 vip = 13;
+  optional int32 appellId = 14;
+  optional int32 rebornTime = 15;
+  optional int32 vipType = 16;
+}
+
+message PlayerVehicleProfileMsg {
+  optional int32 exp = 1;
+  optional int32 score = 2;
+  optional int32 defaultVehicle = 3;
+}

@@ -1,0 +1,74 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.leed;
+
+option java_package = "com.road.yishi.proto.leed";
+message ClickDataRspMsg {
+  optional string keys = 1;
+  optional int32 keyData = 2;
+  optional string changeTime = 3;
+}
+
+message ClickDatasRspMsg {
+  repeated ClickDataRspMsg info = 1;   // nome inferido
+}
+
+message ClientReqMsg {
+  optional int32 template_id = 1;
+}
+
+message FinishedReqMsg {
+  optional int32 template_id = 1;
+}
+
+message GetRewardMsg {
+  optional int32 day = 1;
+}
+
+message LeedData {
+  optional int32 template_id = 1;
+  optional int32 user_id = 2;
+  optional int32 current_count = 3;
+  optional string begin_date = 4;
+  optional bool is_complete = 5;
+}
+
+message LeedFinishedReqMsg {
+  optional int32 site = 1;
+}
+
+message LeedFinishedRspMsg {
+  optional bool result = 1;
+  optional int32 site = 2;
+  optional int32 leedProcess = 3;
+}
+
+message LeedUpdatedRspMsg {
+  repeated LeedData leed = 1;   // nome inferido
+  optional int32 leedProcess = 2;
+  optional int32 totalNum = 3;
+}
+
+message ServenDayLeadMsg {
+  optional string beginTime = 1;
+  optional int32 statu = 2;
+  repeated SingleDayMsg single_day = 3;   // nome inferido
+}
+
+message SimpleTaskMsg {
+  optional int32 taskId = 1;
+  optional int32 isComplete = 2;
+}
+
+message SingleDayMsg {
+  optional int32 day = 1;
+  optional int32 getReward = 2;
+  repeated SimpleTaskMsg simple_task = 3;   // nome inferido
+}

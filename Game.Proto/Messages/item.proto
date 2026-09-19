@@ -1,0 +1,195 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.item;
+
+option java_package = "com.road.yishi.proto.item";
+message ArrangeInfo {
+  optional int32 oldplace = 1;
+  optional int32 newplace = 2;
+}
+
+message ArrangeReq {
+  optional bool isStackItem = 1;
+  optional int32 bagType = 2;
+  repeated ArrangeInfo arrange_info = 3;   // nome inferido
+}
+
+message BottleDropListMsg {
+  repeated BottleItemInfoMsg drop_item = 1;   // nome inferido
+  repeated BottlePackage score = 2;   // nome inferido
+  repeated BottlePackage storey = 3;   // nome inferido
+  optional bool open = 4;
+  optional int64 end_time = 5;
+}
+
+message BottleItemInfoMsg {
+  optional int32 temp_id = 1;
+  optional int32 count = 2;
+  optional bool is_show = 3;
+  optional bool is_new_items = 4;
+}
+
+message BottleOpMsg {
+  optional int32 alter_type = 1;
+  optional int32 op_type = 2;
+  optional int32 stick_first = 3;
+}
+
+message BottlePackage {
+  optional int32 param = 1;
+  repeated BottleItemInfoMsg item = 2;   // nome inferido
+}
+
+message BottlePassMsg {
+  optional int32 pass_type = 1;
+  repeated string infos = 2;   // nome inferido
+  optional int32 count = 3;
+  optional int32 dropId = 4;
+}
+
+message BufferDataMsg {
+  optional int32 template_id = 1;
+  optional int32 validity_date = 2;
+  optional int32 grade = 3;
+  optional int32 type = 4;
+  optional int32 type_templateid = 5;
+  optional bool isCancel = 6;
+}
+
+message CampaignCardsMsg {
+  optional string scene_type = 1;
+  optional int32 card_count = 2;
+  optional int32 pay_card_count = 3;
+  optional int32 price = 4;
+  repeated ItemInfoMsg drop_items = 5;   // nome inferido
+}
+
+message EquipLookDataMsg {
+  optional int32 other_id = 1;
+  repeated ItemInfoMsg item = 2;   // nome inferido
+}
+
+message EquipLookMsg {
+  optional int32 other_id = 1;
+}
+
+message FastUseBloodMsg {
+  optional int32 result = 1;
+  optional int32 template_id = 2;
+}
+
+message ItemBufferRspMsg {
+  repeated BufferDataMsg buffer_data = 1;   // nome inferido
+}
+
+message ItemInfoMsg {
+  optional int32 id = 1;
+  optional int32 template_id = 2;
+  optional int32 pos = 3;
+  optional bool exist = 4;
+  optional int32 object_id = 5;
+  optional int32 bag_type = 6;
+  optional bool bind = 7;
+  optional bool used = 8;
+  optional int32 valid_date = 9;
+  optional string begin_date = 10;
+  optional int32 count = 11;
+  optional int32 attack = 12;
+  optional int32 defence = 13;
+  optional int32 agility = 14;
+  optional int32 ability = 15;
+  optional int32 captain = 16;
+  optional int32 strengthen_grade = 17;
+  optional int32 join_1 = 18;
+  optional int32 join_2 = 19;
+  optional int32 join_3 = 20;
+  optional int32 join_4 = 21;
+  optional int32 random_skill_1 = 22;
+  optional int32 random_skill_2 = 23;
+  optional int32 random_skill_3 = 24;
+  optional int32 random_skill_4 = 25;
+  optional int32 random_skill_5 = 26;
+  optional bool is_new = 27;
+  optional int32 user_id = 28;
+  optional string property1 = 29;
+  optional int32 strength = 30;
+  optional int32 tenacity = 31;
+  optional int32 appraisal_skill = 32;
+  optional bool is_locked = 33;
+}
+
+message ItemInfoReqMsg {
+  repeated int32 id = 1;   // nome inferido
+}
+
+message ItemInfoRspMsg {
+  repeated ItemInfoMsg item_info = 1;   // nome inferido
+}
+
+message ItemMovedListMsg {
+  repeated ItemMoveUpdateMsg moved = 1;   // nome inferido
+}
+
+message ItemMoveUpdateMsg {
+  optional int32 change_type = 1;
+  optional int32 change_obj_id = 2;
+  optional int32 change_pos = 3;
+  optional ItemInfoMsg item = 4;
+}
+
+message ItemRemoveMsg {
+  optional int32 bag_type = 1;
+  optional int32 pos = 2;
+}
+
+message ItemReqMsg {
+  optional int32 begin_bag_type = 1;
+  optional int32 begin_obj_id = 2;
+  optional int32 begin_pos = 3;
+  optional int32 end_bag_type = 4;
+  optional int32 end_obj_id = 5;
+  optional int32 end_pos = 6;
+  optional int32 count = 7;
+}
+
+message ItemSellReqMsg {
+  repeated SelledItemInfo selled_item_infos = 1;   // nome inferido
+}
+
+message ItemSmithyMsg {
+  repeated int32 compose_id = 1;   // nome inferido
+}
+
+message ItemUseMsg {
+  optional int32 pos = 1;
+  optional int32 count = 2;
+  optional int32 bag_type = 3;
+  optional string battle_id = 4;
+  optional int32 friend_id = 5;
+}
+
+message ItemUseStoreReqMsg {
+  optional int32 count = 1;
+}
+
+message ItemUseStoreRspMsg {
+  optional bool result = 1;
+}
+
+message SelledItemInfo {
+  optional int32 pos = 1;
+  optional int32 count = 2;
+}
+
+message UseConvertCodeMsg {
+  optional string ActiveId = 1;
+  optional string Title = 2;
+  optional string Description = 3;
+}
