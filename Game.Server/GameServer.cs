@@ -1,10 +1,16 @@
-using Game.Network;
+using Game.Network.Server;
 using Game.Server.Infrastructure;
 using Microsoft.Extensions.Logging;
 
 namespace Game.Server;
 
-public sealed class GameServer(ILogger<GameServer> logger, ServerSettings settings) : BaseServer
+public sealed class GameServer(ILogger<GameServer> logger, ILoggerFactory loggerFactory, ServerSettings settings)
+    : BaseServer(
+        settings.Address,
+        settings.Port,
+        settings.MaxConnectedClients,
+        settings.TransportBufferSize,
+        loggerFactory)
 {
     public override async Task StartAsync(CancellationToken cancellationToken)
     {

@@ -138,7 +138,7 @@ Dois detalhes de implementação que importam:
 
   Variável ausente cai no default; variável presente e inválida aborta a inicialização. A exceção sobe até o `try/catch` do bootstrapper, que registra `Fatal` e retorna 1.
 
-- `Game.Network.BaseServer` passou a expor `StartAsync` / `StopAsync` como `virtual`, servindo de classe base para o `GameServer`.
+- `Game.Network.Server.BaseServer` passou a expor `StartAsync` / `StopAsync` como `virtual`, servindo de classe base para o `GameServer`. O `Game.Network` está organizado em `Server/` (listener e aceitação), `Clients/` (`BaseClient`, `ClientPool`) e `Processing/` (`ClientDataProcessor`), com um namespace por pasta.
 
 ### 3.6 Outros
 
