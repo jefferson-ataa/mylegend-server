@@ -181,6 +181,12 @@ message CarInfo {
   optional int32 army_id = 8;
 }
 
+message EnterTowerInfoMsg {
+  optional int32 choose_index = 1;
+  optional int32 campaign_id = 2;
+  optional int32 is_double = 3;
+}
+
 message HangupAttackMsg {
   optional int32 attack_id = 1;
   optional string attack_name = 2;

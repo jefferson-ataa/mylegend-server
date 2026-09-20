@@ -60,6 +60,12 @@ message RoomCreatedMsg {
   optional bool is_cross = 3;
 }
 
+message RoomEditMsg {
+  optional int32 room_id = 1;
+  optional string room_pwd = 2;
+  optional string room_name = 3;
+}
+
 message RoomEnterMsg {
   optional int32 result = 1;
   repeated RoomPlayerMsg player = 2;   // nome inferido

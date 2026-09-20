@@ -10,6 +10,10 @@ syntax = "proto2";
 package com.road.yishi.proto.consortia;
 
 option java_package = "com.road.yishi.proto.consortia";
+message ConditionSpeakMsg {
+  optional string speak = 1;
+}
+
 message ConsortiaAltarOpenReqMsg {
   optional int32 altar_type = 1;
   optional int32 wave_num = 2;
@@ -248,6 +252,10 @@ message ConsortiaUserOfferReqMsg {
   optional int32 offer_gold = 1;
   optional int32 offer_point = 2;
   optional int32 pay_type = 3;
+}
+
+message ConsortiaVotingReqMsg {
+  optional int32 voting_user = 1;
 }
 
 message ConsortiaVotingRspMsg {
