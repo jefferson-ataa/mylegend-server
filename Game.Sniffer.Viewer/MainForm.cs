@@ -12,14 +12,32 @@ public sealed class MainForm : Form
     private const string ClientToServerLabel = "C->S";
     private const string ServerToClientLabel = "S->C";
 
-    private readonly Button _openButton = new() { Text = "Abrir .pcap...", AutoSize = true, Margin = new Padding(3) };
-    private readonly Label _statusLabel = new() { Text = "Nenhum arquivo aberto.", AutoSize = true, Margin = new Padding(9, 9, 3, 3) };
-    private readonly TextBox _opcodeFilterBox = new() { Width = 180, Margin = new Padding(3) };
-    private readonly ComboBox _directionFilter = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 110, Margin = new Padding(3) };
-    private readonly ComboBox _sessionFilter = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 200, Margin = new Padding(3) };
-    private readonly CheckBox _checksumOnlyCheckBox = new() { Text = "Só checksum inválido", AutoSize = true, Margin = new Padding(9, 6, 3, 3) };
-    private readonly CheckBox _unmappedOnlyCheckBox = new() { Text = "Só sem mensagem mapeada", AutoSize = true, Margin = new Padding(9, 6, 3, 3) };
-    private readonly Button _copyOpcodesButton = new() { Text = "Copiar opcodes sem mensagem", AutoSize = true, Margin = new Padding(9, 3, 3, 3) };
+    private static readonly Color SurfaceColor = Color.FromArgb(243, 244, 246);
+    private static readonly Color BorderColor = Color.FromArgb(214, 217, 222);
+    private static readonly Color HeaderBackColor = Color.FromArgb(55, 65, 81);
+    private static readonly Color AlternateRowColor = Color.FromArgb(247, 248, 250);
+    private static readonly Color SelectionColor = Color.FromArgb(37, 99, 235);
+    private static readonly Color ClientToServerColor = Color.FromArgb(175, 82, 6);
+    private static readonly Color ServerToClientColor = Color.FromArgb(21, 101, 192);
+    private static readonly Color MismatchColor = Color.FromArgb(185, 28, 28);
+    private static readonly Color FieldNameColor = Color.FromArgb(31, 41, 55);
+    private static readonly Color FieldTypeColor = Color.FromArgb(120, 128, 140);
+    private static readonly Color FieldValueColor = Color.FromArgb(21, 101, 192);
+
+    private readonly Font _uiFont = SystemFonts.MessageBoxFont ?? new Font("Segoe UI", 9f);
+    private readonly Font _monoFont = new("Consolas", 9f);
+    private readonly Font _nodeNameFont;
+    private readonly Font _nodeTypeFont;
+    private readonly Font _boldCellFont;
+
+    private readonly ToolStripButton _openButton = new("Abrir .pcap...") { DisplayStyle = ToolStripItemDisplayStyle.Text };
+    private readonly ToolStripStatusLabel _statusLabel = new("Nenhum arquivo aberto.");
+    private readonly ToolStripTextBox _opcodeFilterBox = new() { AutoSize = false, Size = new Size(150, 23) };
+    private readonly ToolStripComboBox _directionFilter = new() { DropDownStyle = ComboBoxStyle.DropDownList, AutoSize = false, Size = new Size(90, 23) };
+    private readonly ToolStripComboBox _sessionFilter = new() { DropDownStyle = ComboBoxStyle.DropDownList, AutoSize = false, Size = new Size(190, 23) };
+    private readonly ToolStripButton _checksumOnlyCheckBox = new("Só checksum inválido") { DisplayStyle = ToolStripItemDisplayStyle.Text, CheckOnClick = true };
+    private readonly ToolStripButton _unmappedOnlyCheckBox = new("Só sem mensagem") { DisplayStyle = ToolStripItemDisplayStyle.Text, CheckOnClick = true };
+    private readonly ToolStripButton _copyOpcodesButton = new("Copiar opcodes sem mensagem") { DisplayStyle = ToolStripItemDisplayStyle.Text };
 
     private readonly DataGridView _grid = new()
     {
@@ -33,10 +51,16 @@ public sealed class MainForm : Form
         MultiSelect = false,
         AutoGenerateColumns = false,
         RowHeadersVisible = false,
+        BorderStyle = BorderStyle.None,
+        CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal,
+        ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None,
+        EnableHeadersVisualStyles = false,
+        BackgroundColor = Color.White,
+        ColumnHeadersHeight = 30,
     };
 
     // Header line + hex dump for the selected packet - not hierarchical data, so plain text is
-    // the right fit; the decoded body itself is the tree below.
+    // the right fit; the decoded body itself is the tree beside it.
     private readonly TextBox _summaryBox = new()
     {
         Multiline = true,
@@ -44,7 +68,8 @@ public sealed class MainForm : Form
         Dock = DockStyle.Fill,
         ScrollBars = ScrollBars.Both,
         WordWrap = false,
-        Font = new Font(FontFamily.GenericMonospace, 9),
+        BorderStyle = BorderStyle.None,
+        BackColor = Color.White,
     };
 
     private readonly TreeView _detailTree = new()
@@ -52,10 +77,19 @@ public sealed class MainForm : Form
         Dock = DockStyle.Fill,
         HideSelection = false,
         DrawMode = TreeViewDrawMode.OwnerDrawText,
-        Font = new Font(FontFamily.GenericMonospace, 9),
+        BorderStyle = BorderStyle.None,
+        BackColor = Color.White,
+        ShowLines = false,
+        ShowPlusMinus = true,
+        ShowRootLines = true,
+        Indent = 18,
+        ItemHeight = 20,
     };
 
     private readonly Dictionary<int, string> _formattedBodyCache = new();
+
+    private SplitContainer _mainSplit = null!;
+    private SplitContainer _detailSplit = null!;
 
     private IReadOnlyList<ObservedPacket> _all = [];
     private List<int> _filteredIndices = [];
@@ -63,8 +97,17 @@ public sealed class MainForm : Form
     public MainForm()
     {
         Text = "Game.Sniffer.Viewer";
-        Width = 1200;
-        Height = 800;
+        Width = 1280;
+        Height = 820;
+        MinimumSize = new Size(900, 560);
+        BackColor = SurfaceColor;
+        Font = _uiFont;
+
+        _nodeNameFont = new Font(_monoFont, FontStyle.Bold);
+        _nodeTypeFont = new Font(_monoFont, FontStyle.Italic);
+        _boldCellFont = new Font(_uiFont, FontStyle.Bold);
+        _summaryBox.Font = _monoFont;
+        _detailTree.Font = _monoFont;
 
         BuildLayout();
         WireEvents();
@@ -73,75 +116,184 @@ public sealed class MainForm : Form
 
     private void BuildLayout()
     {
-        var toolbar = new FlowLayoutPanel
+        var toolbar = new ToolStrip
         {
             Dock = DockStyle.Top,
-            AutoSize = true,
-            FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = false,
+            GripStyle = ToolStripGripStyle.Hidden,
+            RenderMode = ToolStripRenderMode.System,
+            Padding = new Padding(6, 4, 6, 4),
+            ImageScalingSize = new Size(16, 16),
         };
 
-        toolbar.Controls.AddRange(
+        toolbar.Items.AddRange(
         [
             _openButton,
-            new Label { Text = "Opcode:", AutoSize = true, Margin = new Padding(12, 9, 0, 3) },
+            new ToolStripSeparator(),
+            new ToolStripLabel("Opcode:"),
             _opcodeFilterBox,
-            new Label { Text = "Direção:", AutoSize = true, Margin = new Padding(9, 9, 0, 3) },
+            new ToolStripLabel("Direção:"),
             _directionFilter,
-            new Label { Text = "Sessão:", AutoSize = true, Margin = new Padding(9, 9, 0, 3) },
+            new ToolStripLabel("Sessão:"),
             _sessionFilter,
+            new ToolStripSeparator(),
             _checksumOnlyCheckBox,
             _unmappedOnlyCheckBox,
+            new ToolStripSeparator(),
             _copyOpcodesButton,
         ]);
 
-        var statusBar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true };
-        statusBar.Controls.Add(_statusLabel);
+        var statusBar = new StatusStrip { Dock = DockStyle.Bottom, SizingGrip = true };
+        statusBar.Items.Add(_statusLabel);
 
-        var detailSplit = new SplitContainer
+        // Tree on the left, raw bytes on the right: the decoded fields are what gets read first and
+        // they are the tall content, so they get the full height instead of a strip under the hex.
+        _detailSplit = new SplitContainer
+        {
+            Dock = DockStyle.Fill,
+            Orientation = Orientation.Vertical,
+            BackColor = BorderColor,
+            SplitterWidth = 6,
+        };
+
+        _detailSplit.Panel1.Controls.Add(WrapInCard(_detailTree, "Mensagem decodificada"));
+        _detailSplit.Panel2.Controls.Add(WrapInCard(_summaryBox, "Cabeçalho e bytes"));
+
+        _mainSplit = new SplitContainer
         {
             Dock = DockStyle.Fill,
             Orientation = Orientation.Horizontal,
-            SplitterDistance = 110,
+            BackColor = BorderColor,
+            SplitterWidth = 6,
         };
 
-        detailSplit.Panel1.Controls.Add(_summaryBox);
-        detailSplit.Panel2.Controls.Add(_detailTree);
+        _mainSplit.Panel1.Controls.Add(WrapInCard(_grid, null));
+        _mainSplit.Panel2.Controls.Add(_detailSplit);
 
-        var splitContainer = new SplitContainer
-        {
-            Dock = DockStyle.Fill,
-            Orientation = Orientation.Horizontal,
-            SplitterDistance = 450,
-        };
+        var content = new Panel { Dock = DockStyle.Fill, Padding = new Padding(8), BackColor = SurfaceColor };
+        content.Controls.Add(_mainSplit);
 
-        splitContainer.Panel1.Controls.Add(_grid);
-        splitContainer.Panel2.Controls.Add(detailSplit);
-
-        Controls.Add(splitContainer);
+        Controls.Add(content);
         Controls.Add(statusBar);
         Controls.Add(toolbar);
 
-        _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Index", HeaderText = "#", Width = 50 });
-        _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Time", HeaderText = "Hora", Width = 110 });
-        _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Session", HeaderText = "Sessão", Width = 150 });
-        _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Direction", HeaderText = "Dir", Width = 50 });
-        _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Code", HeaderText = "Código", Width = 60 });
-        _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Name", HeaderText = "Nome", Width = 170 });
-        _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Length", HeaderText = "Tamanho", Width = 70 });
-        _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Checksum", HeaderText = "Checksum", Width = 80 });
-        _grid.Columns.Add(new DataGridViewTextBoxColumn
+        AddColumn("Index", "#", 54, DataGridViewContentAlignment.MiddleRight);
+        AddColumn("Time", "Hora", 104, DataGridViewContentAlignment.MiddleLeft, mono: true);
+        AddColumn("Session", "Sessão", 150);
+        AddColumn("Direction", "Dir", 54, DataGridViewContentAlignment.MiddleCenter);
+        AddColumn("Code", "Código", 68, DataGridViewContentAlignment.MiddleRight, mono: true);
+        AddColumn("Name", "Nome", 190);
+        AddColumn("Length", "Tamanho", 72, DataGridViewContentAlignment.MiddleRight);
+        AddColumn("Checksum", "Checksum", 84, DataGridViewContentAlignment.MiddleCenter);
+
+        var preview = new DataGridViewTextBoxColumn
         {
             Name = "Preview",
             HeaderText = "Prévia",
             AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
-        });
+            MinimumWidth = 200,
+        };
+
+        preview.DefaultCellStyle.Font = _monoFont;
+        _grid.Columns.Add(preview);
+
+        StyleGrid();
+    }
+
+    // Every pane is a white surface with a thin border and its own caption; without this the
+    // splitters read as arbitrary lines across one flat gray form.
+    private Control WrapInCard(Control content, string? caption)
+    {
+        var card = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = Color.White,
+            BorderStyle = BorderStyle.FixedSingle,
+            Padding = new Padding(1),
+        };
+
+        var body = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(4) };
+        body.Controls.Add(content);
+        card.Controls.Add(body);
+
+        if (caption is not null)
+        {
+            var header = new Label
+            {
+                Dock = DockStyle.Top,
+                Text = caption,
+                Height = 24,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(8, 0, 0, 0),
+                BackColor = SurfaceColor,
+                ForeColor = FieldNameColor,
+                Font = _boldCellFont,
+            };
+
+            card.Controls.Add(header);
+        }
+
+        return card;
+    }
+
+    private void AddColumn(
+        string name,
+        string header,
+        int width,
+        DataGridViewContentAlignment alignment = DataGridViewContentAlignment.MiddleLeft,
+        bool mono = false)
+    {
+        var column = new DataGridViewTextBoxColumn { Name = name, HeaderText = header, Width = width };
+
+        column.DefaultCellStyle.Alignment = alignment;
+
+        if (mono)
+        {
+            column.DefaultCellStyle.Font = _monoFont;
+        }
+
+        _grid.Columns.Add(column);
+    }
+
+    private void StyleGrid()
+    {
+        _grid.ColumnHeadersDefaultCellStyle.BackColor = HeaderBackColor;
+        _grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+        _grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = HeaderBackColor;
+        _grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.White;
+        _grid.ColumnHeadersDefaultCellStyle.Font = _boldCellFont;
+        _grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+
+        _grid.DefaultCellStyle.Font = _uiFont;
+        _grid.DefaultCellStyle.SelectionBackColor = SelectionColor;
+        _grid.DefaultCellStyle.SelectionForeColor = Color.White;
+        _grid.DefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+
+        _grid.AlternatingRowsDefaultCellStyle.BackColor = AlternateRowColor;
+        _grid.GridColor = Color.FromArgb(233, 235, 238);
+        _grid.RowTemplate.Height = 24;
+    }
+
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+
+        // Both the minimum sizes and the distances have to wait until the panes are actually sized:
+        // assigned during construction they are validated against the control's default 150x100 and
+        // throw ("SplitterDistance deve ficar entre Panel1MinSize e Width - Panel2MinSize").
+        _mainSplit.Panel1MinSize = 160;
+        _mainSplit.Panel2MinSize = 160;
+        _mainSplit.SplitterDistance = (int)(_mainSplit.Height * 0.55);
+
+        _detailSplit.Panel1MinSize = 220;
+        _detailSplit.Panel2MinSize = 200;
+        _detailSplit.SplitterDistance = (int)(_detailSplit.Width * 0.55);
     }
 
     private void WireEvents()
     {
         _openButton.Click += OnOpenButtonClick;
         _grid.CellValueNeeded += OnCellValueNeeded;
+        _grid.CellFormatting += OnCellFormatting;
         _grid.SelectionChanged += OnSelectionChanged;
         _detailTree.DrawNode += OnDrawTreeNode;
         _opcodeFilterBox.TextChanged += (_, _) => ApplyFilters();
@@ -341,6 +493,36 @@ public sealed class MainForm : Form
         };
     }
 
+    // Colour stays on the two columns that carry a verdict (direction, checksum) instead of tinting
+    // whole rows: in a list this dense, full-row colour drowns out the selection.
+    private void OnCellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+    {
+        if (e.RowIndex < 0 || e.RowIndex >= _filteredIndices.Count || _grid.Rows[e.RowIndex].Selected)
+        {
+            return;
+        }
+
+        var packet = _all[_filteredIndices[e.RowIndex]];
+
+        switch (e.ColumnIndex)
+        {
+            case 3:
+                e.CellStyle.ForeColor = packet.Direction == PacketDirection.ClientToServer
+                    ? ClientToServerColor
+                    : ServerToClientColor;
+                break;
+
+            case 7 when !packet.ChecksumOk:
+                e.CellStyle.ForeColor = MismatchColor;
+                e.CellStyle.Font = _boldCellFont;
+                break;
+
+            case 5 when !HasMappedMessage(packet.Code):
+                e.CellStyle.ForeColor = FieldTypeColor;
+                break;
+        }
+    }
+
     private static string Preview(string formatted)
     {
         const int maxLength = 150;
@@ -366,7 +548,7 @@ public sealed class MainForm : Form
         _summaryBox.Text =
             $"{packet.Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz}\r\n" +
             $"{packet.SessionLabel} {direction} code {packet.Code} ({packet.OpcodeName}), {packet.Length} bytes, checksum {(packet.ChecksumOk ? "OK" : "MISMATCH")}\r\n\r\n" +
-            $"Hex: {Convert.ToHexString(packet.Body)}";
+            $"{FormatHexDump(packet.Body)}";
 
         var root = PacketBodyFormatter.ParseTree(packet.Code, packet.Body);
 
@@ -375,9 +557,51 @@ public sealed class MainForm : Form
 
         var rootNode = BuildTreeNode(root);
         _detailTree.Nodes.Add(rootNode);
-        rootNode.Expand();
+        _detailTree.ExpandAll();
 
         _detailTree.EndUpdate();
+    }
+
+    // Offset + 16 bytes + ASCII, the layout every other packet tool uses: a single unbroken hex
+    // string makes counting to a field offset by hand impossible.
+    private static string FormatHexDump(ReadOnlySpan<byte> body)
+    {
+        const int bytesPerLine = 16;
+
+        if (body.Length == 0)
+        {
+            return "(sem corpo)";
+        }
+
+        var builder = new System.Text.StringBuilder(body.Length / bytesPerLine * 78 + 78);
+
+        for (var offset = 0; offset < body.Length; offset += bytesPerLine)
+        {
+            var line = body.Slice(offset, Math.Min(bytesPerLine, body.Length - offset));
+
+            builder.Append($"{offset:X4}  ");
+
+            for (var i = 0; i < bytesPerLine; i++)
+            {
+                builder.Append(i < line.Length ? $"{line[i]:X2} " : "   ");
+
+                if (i == bytesPerLine / 2 - 1)
+                {
+                    builder.Append(' ');
+                }
+            }
+
+            builder.Append(' ');
+
+            foreach (var value in line)
+            {
+                builder.Append(value is >= 0x20 and < 0x7F ? (char)value : '.');
+            }
+
+            builder.Append("\r\n");
+        }
+
+        return builder.ToString();
     }
 
     private static TreeNode BuildTreeNode(FormattedNode node)
@@ -406,25 +630,22 @@ public sealed class MainForm : Form
         var selected = (e.State & TreeNodeStates.Selected) != 0;
         var bounds = e.Bounds;
 
-        using (var background = new SolidBrush(selected ? SystemColors.Highlight : SystemColors.Window))
+        using (var background = new SolidBrush(selected ? SelectionColor : _detailTree.BackColor))
         {
             e.Graphics.FillRectangle(background, bounds);
         }
 
-        var nameColor = selected ? SystemColors.HighlightText : Color.Black;
-        var typeColor = selected ? SystemColors.HighlightText : Color.Gray;
-        var valueColor = selected ? SystemColors.HighlightText : Color.DarkBlue;
-
-        using var nameFont = new Font(_detailTree.Font, FontStyle.Bold);
-        using var typeFont = new Font(_detailTree.Font, FontStyle.Italic);
+        var nameColor = selected ? Color.White : FieldNameColor;
+        var typeColor = selected ? Color.White : FieldTypeColor;
+        var valueColor = selected ? Color.White : FieldValueColor;
 
         var x = bounds.Left;
 
-        x += DrawSegment(e.Graphics, node.Name, nameFont, nameColor, x, bounds.Top);
+        x += DrawSegment(e.Graphics, node.Name, _nodeNameFont, nameColor, x, bounds.Top);
 
         if (!string.IsNullOrEmpty(node.TypeLabel))
         {
-            x += DrawSegment(e.Graphics, $"  ({node.TypeLabel})", typeFont, typeColor, x, bounds.Top);
+            x += DrawSegment(e.Graphics, $"  ({node.TypeLabel})", _nodeTypeFont, typeColor, x, bounds.Top);
         }
 
         if (!string.IsNullOrEmpty(node.Value))
