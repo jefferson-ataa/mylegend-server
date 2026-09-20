@@ -38,4 +38,7 @@ public sealed class GameServer(ILogger<GameServer> logger, ILoggerFactory logger
             TransportBufferSize,
             LoggerFactory.CreateLogger<GameClient>(),
             processor);
+
+    protected override ClientDataProcessor GetNewDataProcessor() =>
+        new GameClientDataProcessor(LoggerFactory.CreateLogger<GameClientDataProcessor>(), TransportBufferSize);
 }
