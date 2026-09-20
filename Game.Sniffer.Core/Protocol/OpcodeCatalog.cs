@@ -1,64 +1,95 @@
+using System.Reflection;
+using System.Text.Json;
+
 namespace Game.Sniffer.Core.Protocol;
 
-// Known opcode -> (name, protobuf message type), seeded from the same source as
-// Game.Server/Packets/Opcode.cs (Docs/04-handshake-login.md and 05-inicializacao-ui.md, verified
-// against the decompiled client). This is intentionally a small, hand-maintained subset (the boot
-// sequence) out of the ~740 opcodes catalogued by number only in Docs/06-opcodes.md - growing it
-// is how more of the protocol gets confirmed over time. Game.Sniffer does not reference
-// Game.Server, so this table is kept independently rather than shared.
+// Opcode -> (name, protobuf message type), loaded from the embedded opcodes.json.
+//
+// That file is GENERATED, not hand-maintained: Examples/mapear-opcodes.js walks the decompiled
+// client and pairs every opcode with the message it carries. See Docs/06-opcodes.md for the
+// extraction method and Docs/11-ferramentas.md for where it sits in the pipeline.
+//
+// Two kinds of entry, and the difference matters to callers:
+//   - a resolved MessageType  -> PacketBodyFormatter can decode the body into named fields;
+//   - Name only               -> the body still falls back to the generic wire-format dump, but
+//                                the packet is at least identified instead of showing up as "?".
+//
+// Names come from the client's own constant tables where it has one (AcceptProtocolType.as for
+// server->client, ProtocolType.as for client->server), otherwise from the message name.
+//
+// Game.Sniffer does not reference Game.Server, so this table is kept independently rather than
+// shared with Game.Server/Packets/Opcode.cs.
 public static class OpcodeCatalog
 {
-    private static readonly Dictionary<ushort, OpcodeInfo> Entries = new()
-    {
-        [20001] = new OpcodeInfo("LoginReqMsg", typeof(com.road.yishi.proto.player.LoginReqMsg)),
-        [3] = new OpcodeInfo("PlayerMsg", typeof(com.road.yishi.proto.player.PlayerMsg)),
-        [6] = new OpcodeInfo("LoginStateMsg", typeof(com.road.yishi.proto.player.LoginStateMsg)),
-        [8224] = new OpcodeInfo("PlayerDataMsg", typeof(com.road.yishi.proto.player.PlayerDataMsg)),
-        [4153] = new OpcodeInfo("BaseCastleMsg", typeof(com.road.yishi.proto.army.BaseCastleMsg)),
-        [4154] = new OpcodeInfo("BuildingInfoListMsg", typeof(com.road.yishi.proto.building.BuildingInfoListMsg)),
-        [4155] = new OpcodeInfo("BuildOrderList", typeof(com.road.yishi.proto.building.BuildOrderList)),
-        [4156] = new OpcodeInfo("FriendRelationList", typeof(com.road.yishi.proto.simple.FriendRelationList)),
-        [4157] = new OpcodeInfo("LoadFarmRsp", typeof(com.road.yishi.proto.farm.LoadFarmRsp)),
-        [4160] = new OpcodeInfo("SystemPropertyMsg", typeof(com.road.yishi.proto.player.SystemPropertyMsg)),
-        [4173] = new OpcodeInfo("PlayerAASRefreshMsg", typeof(com.road.yishi.proto.player.PlayerAASRefreshMsg)),
-        [4176] = new OpcodeInfo("ChallengeCoolTimeMsg", typeof(com.road.yishi.proto.player.ChallengeCoolTimeMsg)),
-        [4233] = new OpcodeInfo("VersionMsg", typeof(com.road.yishi.proto.player.VersionMsg)),
-        [4245] = new OpcodeInfo("SNSInfoMsg", typeof(com.road.yishi.proto.simple.SNSInfoMsg)),
-        // Empty body per Opcode.cs (SocketSendManager.as:72) - no message type to decode.
-        [5020] = new OpcodeInfo("LoginStateRequest", MessageType: null),
-        // Sent by SceneManager.as:149; message type not yet confirmed.
-        [5035] = new OpcodeInfo("ClientState", MessageType: null),
-        [5127] = new OpcodeInfo("NoviceReqMsg", typeof(com.road.yishi.proto.novice.NoviceReqMsgMsg)),
+    private const string ResourceName = "Game.Sniffer.Core.Protocol.opcodes.json";
 
-        // Confirmed by grepping the decompiled client (Decs/2(Legend.swf)/scripts) while
-        // investigating real captured traffic that showed up as "?" - see the extraction method
-        // in Docs/06-opcodes.md. Only 5032 has a confirmed .proto type; the rest only have a
-        // confirmed name (either the client's own ProtocolType/AcceptProtocolType constant, or the
-        // handler function name where no constant exists) - body still falls back to the generic
-        // wire-format dump for those.
-        [138] = new OpcodeInfo("GamePlotMsg", MessageType: null), // BaseManager.as:218 (__gamePlotHandler)
-        [150] = new OpcodeInfo("ArmyListMsg", MessageType: null), // ArmyManager.as:105 (__getArmyListHandler)
-        [100] = new OpcodeInfo("PawnListMsg", MessageType: null), // ArmyManager.as:110 (__recievePawnListHandler; opcode 92 shares it)
-        [83] = new OpcodeInfo("ChannelChatMsg", MessageType: null), // ChatManager.as:51 (__channelChatHandler)
-        [4434] = new OpcodeInfo("KingContractUpdateMsg", MessageType: null), // KingContractManager.as:52 (__updateKingContractHandler)
-        // AcceptProtocolType.as:390 - empty body observed in practice.
-        [3841] = new OpcodeInfo("U_G_LOGIN_GATEWAY", MessageType: null),
-        // AcceptProtocolType.as:592
-        [4162] = new OpcodeInfo("U_C_PLAYER_MOVE", MessageType: null),
-        // SocketSendManager.as:269 (sendSessionOverToBattle) - fields mapId, nodeId, cmd.
-        [5032] = new OpcodeInfo("CallBackReqMsg", typeof(com.road.yishi.proto.campaign.CallBackReqMsg)),
-        // ProtocolType.as:202/200 - part of the campaign anti-tamper counter group documented in
-        // Docs/03-protocolo-rede.md (ByteSocket.as:141 checks a sequential counter for these).
-        [5124] = new OpcodeInfo("U_C_CAMPAIGN_SYNCPOS", MessageType: null),
-        [5125] = new OpcodeInfo("U_C_CAMPAIGN_ARRIVE", MessageType: null),
-        // ProtocolType.as:462/466/578/698 - manager setup pings, empty body observed in practice.
-        [8320] = new OpcodeInfo("C_LUCKY_FRFRESH", MessageType: null),
-        [8466] = new OpcodeInfo("C_REFININGSOUL_FRFRESH", MessageType: null),
-        [8530] = new OpcodeInfo("C_MOUNT_AVATARLIST", MessageType: null),
-        [8625] = new OpcodeInfo("C_FASHION_INFO", MessageType: null),
-    };
+    private static readonly Dictionary<ushort, OpcodeInfo> Entries = Load();
+
+    /// <summary>Every opcode the catalog knows, with or without a decodable body.</summary>
+    public static int Count => Entries.Count;
+
+    /// <summary>Opcodes whose body can actually be decoded into a typed message.</summary>
+    public static int TypedCount => Entries.Values.Count(e => e.MessageType is not null);
 
     public static bool TryGet(ushort code, out OpcodeInfo info) => Entries.TryGetValue(code, out info);
+
+    private static Dictionary<ushort, OpcodeInfo> Load()
+    {
+        var entries = new Dictionary<ushort, OpcodeInfo>();
+
+        using var stream = typeof(OpcodeCatalog).Assembly.GetManifestResourceStream(ResourceName);
+        if (stream is null)
+        {
+            // Better to run with an empty catalog (every packet renders as "?" plus the generic
+            // wire dump) than to take the whole sniffer down over a packaging mistake.
+            return entries;
+        }
+
+        using var doc = JsonDocument.Parse(stream);
+        if (!doc.RootElement.TryGetProperty("opcodes", out var list)) return entries;
+
+        // The generated type names are those of the classes protogen emits into Game.Proto, so
+        // resolve them against that assembly instead of guessing an assembly-qualified string.
+        var protoAssembly = typeof(com.road.yishi.proto.player.PlayerMsg).Assembly;
+
+        foreach (var item in list.EnumerateArray())
+        {
+            if (!item.TryGetProperty("code", out var codeElement)) continue;
+            if (!codeElement.TryGetInt32(out var code) || code is < 0 or > ushort.MaxValue) continue;
+
+            var name = item.TryGetProperty("name", out var n) ? n.GetString() : null;
+            if (string.IsNullOrWhiteSpace(name)) continue;
+
+            Type? messageType = null;
+            if (item.TryGetProperty("type", out var t) && t.ValueKind == JsonValueKind.String)
+            {
+                // Nested messages arrive as Outer+Inner, which is what GetType expects.
+                messageType = protoAssembly.GetType(t.GetString()!, throwOnError: false);
+            }
+
+            var direction = item.TryGetProperty("direction", out var d) ? d.GetString() : null;
+            var source = item.TryGetProperty("source", out var s) ? s.GetString() : null;
+            var constant = item.TryGetProperty("constant", out var c) ? c.GetString() : null;
+
+            entries[(ushort)code] = new OpcodeInfo(name!, messageType, direction, source, constant);
+        }
+
+        return entries;
+    }
 }
 
-public readonly record struct OpcodeInfo(string Name, Type? MessageType);
+/// <param name="Name">Short label for the packet: the message name where there is one, otherwise
+/// the client's own constant name.</param>
+/// <param name="MessageType">Null when only the name is known; the body then falls back to the
+/// generic wire-format dump.</param>
+/// <param name="Direction">"send" (client -> server) or "receive" (server -> client).</param>
+/// <param name="Source">Where in the decompiled client the mapping came from.</param>
+/// <param name="ConstantName">The client's own constant for this opcode (AcceptProtocolType.as /
+/// ProtocolType.as), when it has one. Carries protocol intent the message name does not - opcode
+/// 8320 is PlayerLuckyMsg by message but C_LUCKY_FRFRESH by constant.</param>
+public readonly record struct OpcodeInfo(
+    string Name,
+    Type? MessageType,
+    string? Direction = null,
+    string? Source = null,
+    string? ConstantName = null);
