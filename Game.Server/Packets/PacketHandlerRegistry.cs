@@ -1,5 +1,6 @@
 using System.Reflection;
 using Game.Network.Clients;
+using Game.Server.Packets.Fake;
 using ProtoBuf;
 
 namespace Game.Server.Packets;
@@ -11,7 +12,7 @@ internal delegate void PacketDispatcher(BaseClient client, ReadOnlySpan<byte> bo
 internal static class PacketHandlerRegistry
 {
     private static readonly IReadOnlyDictionary<ushort, PacketDispatcher> Dispatchers =
-        Build(typeof(PacketHandlerRegistry).Assembly.GetTypes());
+        Build(typeof(PacketHandlerRegistry).Assembly.GetTypes(), FakeModeSettings.Enabled);
 
     internal static bool TryDispatch(BaseClient client, ushort code, ReadOnlySpan<byte> body)
     {
@@ -25,14 +26,52 @@ internal static class PacketHandlerRegistry
         return true;
     }
 
-    // Takes the candidate types as a parameter, rather than reading the assembly itself, so tests
-    // can exercise the duplicate/malformed-handler failure paths against a small fixture set
-    // without adding broken types to the real Game.Server assembly - that would throw from the
-    // static field initializer above and break every other test that touches this class.
-    internal static IReadOnlyDictionary<ushort, PacketDispatcher> Build(IEnumerable<Type> candidateTypes)
+    // Takes the candidate types and the fake-mode flag as parameters, rather than reading the
+    // assembly/environment itself, so tests can exercise the duplicate/malformed-handler and
+    // fake-override failure paths against a small fixture set without adding broken types to the
+    // real Game.Server assembly - that would throw from the static field initializer above and
+    // break every other test that touches this class.
+    internal static IReadOnlyDictionary<ushort, PacketDispatcher> Build(IEnumerable<Type> candidateTypes, bool fakeModeEnabled)
     {
+        var types = candidateTypes as ICollection<Type> ?? candidateTypes.ToArray();
         var dispatchers = new Dictionary<ushort, PacketDispatcher>();
 
+        foreach (var (code, dispatcher) in DiscoverHandlers<PacketAttribute>(types, attribute => attribute.Code))
+        {
+            if (!dispatchers.TryAdd(code, dispatcher))
+            {
+                throw new InvalidOperationException($"Duplicate packet handler for code {code}");
+            }
+        }
+
+        if (fakeModeEnabled)
+        {
+            var fakeCodes = new HashSet<ushort>();
+
+            foreach (var (code, dispatcher) in DiscoverHandlers<FakePacketAttribute>(types, attribute => attribute.Code))
+            {
+                if (!fakeCodes.Add(code))
+                {
+                    throw new InvalidOperationException($"Duplicate fake packet handler for code {code}");
+                }
+
+                // Intentionally overwrites a real [Packet] handler for the same opcode, if one
+                // exists - that is the whole point of fake mode. Only a second FAKE handler
+                // claiming the same code is treated as a mistake and throws above.
+                dispatchers[code] = dispatcher;
+            }
+        }
+
+        return dispatchers;
+    }
+
+    // Reflection here runs once per handler type, at registry construction - the returned
+    // delegate is a direct call for every packet afterward, with no further reflection cost.
+    private static IEnumerable<(ushort Code, PacketDispatcher Dispatcher)> DiscoverHandlers<TAttribute>(
+        IEnumerable<Type> candidateTypes,
+        Func<TAttribute, ushort> getCode)
+        where TAttribute : Attribute
+    {
         foreach (var handlerType in candidateTypes)
         {
             if (handlerType is not { IsAbstract: false, IsClass: true })
@@ -40,7 +79,7 @@ internal static class PacketHandlerRegistry
                 continue;
             }
 
-            var attribute = handlerType.GetCustomAttribute<PacketAttribute>();
+            var attribute = handlerType.GetCustomAttribute<TAttribute>();
 
             if (attribute is null)
             {
@@ -54,22 +93,13 @@ internal static class PacketHandlerRegistry
             if (handlerInterfaces.Length != 1)
             {
                 throw new InvalidOperationException(
-                    $"{handlerType.Name} has [Packet] but must implement exactly one IPacketHandler<T>, found {handlerInterfaces.Length}");
+                    $"{handlerType.Name} has [{typeof(TAttribute).Name}] but must implement exactly one IPacketHandler<T>, found {handlerInterfaces.Length}");
             }
 
-            var dispatcher = CreateDispatcher(handlerType, handlerInterfaces[0].GetGenericArguments()[0]);
-
-            if (!dispatchers.TryAdd(attribute.Code, dispatcher))
-            {
-                throw new InvalidOperationException($"Duplicate packet handler for code {attribute.Code}");
-            }
+            yield return (getCode(attribute), CreateDispatcher(handlerType, handlerInterfaces[0].GetGenericArguments()[0]));
         }
-
-        return dispatchers;
     }
 
-    // Reflection here runs once per handler type, at registry construction - the returned
-    // delegate is a direct call for every packet afterward, with no further reflection cost.
     private static PacketDispatcher CreateDispatcher(Type handlerType, Type messageType)
     {
         var handler = Activator.CreateInstance(handlerType)!;

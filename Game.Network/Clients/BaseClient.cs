@@ -82,6 +82,16 @@ public class BaseClient
         Disconnect();
     }
 
+    // Both directions swap together, atomically from the caller's point of view: the protocol
+    // trades one 8-byte key for both send and receive the moment the client's ekeys are parsed
+    // (Docs/04-handshake-login.md). The server's first reply already has to go out under the new
+    // key - swapping only one direction, or swapping late, desyncs the connection immediately.
+    public void SetEncryptionKeys(ReadOnlySpan<byte> key)
+    {
+        _sendCipher.SetKey(key);
+        DataProcessor.SetReceiveKey(key);
+    }
+
     // Not async itself: ReadOnlySpan<byte> cannot be a parameter of an async method (the compiler
     // would need to persist it across an await in a heap-allocated state machine, and a ref struct
     // can't live there). All span work happens synchronously here - building the plaintext packet

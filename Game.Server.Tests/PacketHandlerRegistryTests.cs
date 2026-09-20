@@ -38,7 +38,7 @@ public class PacketHandlerRegistryTests
     {
         var candidates = new[] { typeof(DuplicateHandlerA), typeof(DuplicateHandlerB) };
 
-        var exception = Assert.Throws<InvalidOperationException>(() => PacketHandlerRegistry.Build(candidates));
+        var exception = Assert.Throws<InvalidOperationException>(() => PacketHandlerRegistry.Build(candidates, fakeModeEnabled: false));
 
         Assert.Contains("9001", exception.Message);
     }
@@ -48,7 +48,7 @@ public class PacketHandlerRegistryTests
     {
         var candidates = new[] { typeof(HandlerWithoutInterface) };
 
-        Assert.Throws<InvalidOperationException>(() => PacketHandlerRegistry.Build(candidates));
+        Assert.Throws<InvalidOperationException>(() => PacketHandlerRegistry.Build(candidates, fakeModeEnabled: false));
     }
 
     [Fact]
@@ -56,7 +56,54 @@ public class PacketHandlerRegistryTests
     {
         var candidates = new[] { typeof(HandlerWithTwoInterfaces) };
 
-        Assert.Throws<InvalidOperationException>(() => PacketHandlerRegistry.Build(candidates));
+        Assert.Throws<InvalidOperationException>(() => PacketHandlerRegistry.Build(candidates, fakeModeEnabled: false));
+    }
+
+    [Fact]
+    public void FakeModeDisabledKeepsOnlyTheRealHandlerRegistered()
+    {
+        RealHandlerForFakeOverride.WasCalled = false;
+        FakeHandlerOverridingReal.WasCalled = false;
+
+        var candidates = new[] { typeof(RealHandlerForFakeOverride), typeof(FakeHandlerOverridingReal) };
+
+        var dispatchers = PacketHandlerRegistry.Build(candidates, fakeModeEnabled: false);
+
+        Assert.True(dispatchers.TryGetValue((ushort)Opcode.LoginReqMsg, out var dispatcher));
+
+        var client = FakeClientFactory.Create();
+        dispatcher(client, Serialize(new LoginReqMsg()));
+
+        Assert.True(RealHandlerForFakeOverride.WasCalled);
+        Assert.False(FakeHandlerOverridingReal.WasCalled);
+    }
+
+    [Fact]
+    public void FakeModeEnabledOverridesTheRealHandlerForTheSameOpcode()
+    {
+        RealHandlerForFakeOverride.WasCalled = false;
+        FakeHandlerOverridingReal.WasCalled = false;
+
+        var candidates = new[] { typeof(RealHandlerForFakeOverride), typeof(FakeHandlerOverridingReal) };
+
+        var dispatchers = PacketHandlerRegistry.Build(candidates, fakeModeEnabled: true);
+        var client = FakeClientFactory.Create();
+
+        dispatchers[(ushort)Opcode.LoginReqMsg](client, Serialize(new LoginReqMsg()));
+
+        Assert.False(RealHandlerForFakeOverride.WasCalled);
+        Assert.True(FakeHandlerOverridingReal.WasCalled);
+    }
+
+    [Fact]
+    public void ThrowsWhenTwoFakeHandlersClaimTheSameOpcode()
+    {
+        var candidates = new[] { typeof(DuplicateFakeHandlerA), typeof(DuplicateFakeHandlerB) };
+
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => PacketHandlerRegistry.Build(candidates, fakeModeEnabled: true));
+
+        Assert.Contains("9004", exception.Message);
     }
 
     private static byte[] Serialize<T>(T message)

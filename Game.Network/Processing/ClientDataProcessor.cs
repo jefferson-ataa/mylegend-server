@@ -58,6 +58,8 @@ public class ClientDataProcessor
         }
     }
 
+    internal void SetReceiveKey(ReadOnlySpan<byte> key) => _receiveCipher.SetKey(key);
+
     internal void Append(ReadOnlySpan<byte> data)
     {
         EnsureWritableSpace(data.Length);
