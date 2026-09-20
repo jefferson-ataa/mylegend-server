@@ -1,0 +1,70 @@
+using com.road.yishi.proto.player;
+using Game.Server.Packets;
+using Game.Server.Tests.Fixtures;
+using Game.Server.Tests.TestSupport;
+using ProtoBuf;
+
+namespace Game.Server.Tests;
+
+public class PacketHandlerRegistryTests
+{
+    [Fact]
+    public void DispatchesTheLoginRequestOpcode()
+    {
+        var body = Serialize(new LoginReqMsg
+        {
+            Key = "03164f53fd73b80cfcda975c50767150",
+            Ekeys = [15, 37, 184, 242, 135, 141, 131, 131],
+        });
+        var client = FakeClientFactory.Create();
+
+        var dispatched = PacketHandlerRegistry.TryDispatch(client, 20001, body);
+
+        Assert.True(dispatched);
+    }
+
+    [Fact]
+    public void ReturnsFalseForAnUnknownOpcode()
+    {
+        var client = FakeClientFactory.Create();
+
+        var dispatched = PacketHandlerRegistry.TryDispatch(client, 65000, ReadOnlySpan<byte>.Empty);
+
+        Assert.False(dispatched);
+    }
+
+    [Fact]
+    public void ThrowsWhenTwoHandlersClaimTheSameOpcode()
+    {
+        var candidates = new[] { typeof(DuplicateHandlerA), typeof(DuplicateHandlerB) };
+
+        var exception = Assert.Throws<InvalidOperationException>(() => PacketHandlerRegistry.Build(candidates));
+
+        Assert.Contains("9001", exception.Message);
+    }
+
+    [Fact]
+    public void ThrowsWhenAHandlerDoesNotImplementIPacketHandler()
+    {
+        var candidates = new[] { typeof(HandlerWithoutInterface) };
+
+        Assert.Throws<InvalidOperationException>(() => PacketHandlerRegistry.Build(candidates));
+    }
+
+    [Fact]
+    public void ThrowsWhenAHandlerImplementsIPacketHandlerMoreThanOnce()
+    {
+        var candidates = new[] { typeof(HandlerWithTwoInterfaces) };
+
+        Assert.Throws<InvalidOperationException>(() => PacketHandlerRegistry.Build(candidates));
+    }
+
+    private static byte[] Serialize<T>(T message)
+    {
+        using var stream = new MemoryStream();
+
+        Serializer.Serialize(stream, message);
+
+        return stream.ToArray();
+    }
+}

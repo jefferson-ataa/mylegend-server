@@ -10,6 +10,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Game.Proto", "Game.Proto\Ga
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Game.Network.Tests", "Game.Network.Tests\Game.Network.Tests.csproj", "{09156228-F05B-4505-B81D-5F20A07E36D3}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Game.Server.Tests", "Game.Server.Tests\Game.Server.Tests.csproj", "{F4EE0BBD-757F-4E46-B8F9-5C8770133BD9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -80,6 +82,18 @@ Global
 		{09156228-F05B-4505-B81D-5F20A07E36D3}.Release|x64.Build.0 = Release|Any CPU
 		{09156228-F05B-4505-B81D-5F20A07E36D3}.Release|x86.ActiveCfg = Release|Any CPU
 		{09156228-F05B-4505-B81D-5F20A07E36D3}.Release|x86.Build.0 = Release|Any CPU
+		{F4EE0BBD-757F-4E46-B8F9-5C8770133BD9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F4EE0BBD-757F-4E46-B8F9-5C8770133BD9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F4EE0BBD-757F-4E46-B8F9-5C8770133BD9}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{F4EE0BBD-757F-4E46-B8F9-5C8770133BD9}.Debug|x64.Build.0 = Debug|Any CPU
+		{F4EE0BBD-757F-4E46-B8F9-5C8770133BD9}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{F4EE0BBD-757F-4E46-B8F9-5C8770133BD9}.Debug|x86.Build.0 = Debug|Any CPU
+		{F4EE0BBD-757F-4E46-B8F9-5C8770133BD9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F4EE0BBD-757F-4E46-B8F9-5C8770133BD9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F4EE0BBD-757F-4E46-B8F9-5C8770133BD9}.Release|x64.ActiveCfg = Release|Any CPU
+		{F4EE0BBD-757F-4E46-B8F9-5C8770133BD9}.Release|x64.Build.0 = Release|Any CPU
+		{F4EE0BBD-757F-4E46-B8F9-5C8770133BD9}.Release|x86.ActiveCfg = Release|Any CPU
+		{F4EE0BBD-757F-4E46-B8F9-5C8770133BD9}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
