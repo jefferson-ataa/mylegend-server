@@ -39,6 +39,78 @@ public static class PacketBodyFormatter
             _ => "(empty)",
         };
 
+    // Same parse as Format()/FormatStructured(), but returned as a tree of nodes instead of a
+    // pre-rendered string - for a UI (Game.Sniffer.Viewer's TreeView) that wants to expand/
+    // collapse fields interactively rather than read a flat block of text.
+    public static FormattedNode ParseTree(ushort code, ReadOnlySpan<byte> body) =>
+        Resolve(code, body) switch
+        {
+            TypedResult typed => BuildTypedNode(typed.Message.GetType().Name, typed.Message),
+            TypedFallbackResult fallback => new FormattedNode(
+                "Body",
+                null,
+                fallback.Reason,
+                fallback.Fields.Select(BuildGenericNode).ToList()),
+            GenericResult generic => new FormattedNode(
+                "Body",
+                null,
+                generic.Fields.Count == 0 ? "(empty)" : null,
+                generic.Fields.Select(BuildGenericNode).ToList()),
+            _ => new FormattedNode("Body", null, "(empty)", []),
+        };
+
+    private static FormattedNode BuildTypedNode(string name, object message)
+    {
+        var children = GetProperties(message.GetType())
+            .Select(property => BuildTypedValueNode(property.Name, property.GetValue(message)))
+            .ToList();
+
+        return new FormattedNode(name, message.GetType().Name, null, children);
+    }
+
+    private static FormattedNode BuildTypedValueNode(string name, object? value)
+    {
+        switch (value)
+        {
+            case null:
+                return new FormattedNode(name, null, "null", []);
+
+            case byte[] bytes:
+                return new FormattedNode(name, $"bytes[{bytes.Length}]", FormatHexPreview(bytes), []);
+
+            case string s:
+                return new FormattedNode(name, "string", $"\"{s}\"", []);
+
+            case var v when IsProtoMessage(v):
+                return BuildTypedNode(name, v);
+
+            case IEnumerable enumerable:
+                var items = enumerable.Cast<object?>().ToList();
+                var children = items.Select((item, i) => BuildTypedValueNode($"[{i}]", item)).ToList();
+
+                return new FormattedNode(name, $"list[{items.Count}]", items.Count == 0 ? "(empty)" : null, children);
+
+            default:
+                return new FormattedNode(name, value.GetType().Name, value.ToString(), []);
+        }
+    }
+
+    private static FormattedNode BuildGenericNode(GenericField field) => field switch
+    {
+        VarintField v => new FormattedNode($"#{v.FieldNumber}", "varint", v.Value.ToString(), []),
+        Fixed64Field f => new FormattedNode($"#{f.FieldNumber}", "fixed64", $"{f.Value} (0x{f.Value:X16})", []),
+        Fixed32Field f => new FormattedNode($"#{f.FieldNumber}", "fixed32", $"{f.Value} (0x{f.Value:X8})", []),
+        StringField s => new FormattedNode($"#{s.FieldNumber}", "string", $"\"{s.Value}\"", []),
+        BytesField b => new FormattedNode($"#{b.FieldNumber}", $"bytes[{b.Value.Length}]", FormatHexPreview(b.Value), []),
+        NestedField n => new FormattedNode(
+            $"#{n.FieldNumber}",
+            $"message[{n.Fields.Count}]",
+            null,
+            n.Fields.Select(BuildGenericNode).ToList()),
+        TruncatedField t => new FormattedNode("(truncated)", null, t.Reason, []),
+        _ => new FormattedNode("?", null, null, []),
+    };
+
     private static ParseResult Resolve(ushort code, ReadOnlySpan<byte> body)
     {
         if (OpcodeCatalog.TryGet(code, out var info) && info.MessageType is { } messageType)
@@ -436,4 +508,13 @@ public static class PacketBodyFormatter
 
         return false;
     }
+}
+
+// A single field/property in a decoded packet, ready for a UI to walk into a tree control.
+// TypeLabel is a short annotation ("varint", "string", "bytes[12]", the .NET type name for a
+// typed message property, ...), not necessarily present for every node (e.g. a nested message's
+// own node has no scalar Value, only Children). Leaf nodes have an empty Children list.
+public sealed record FormattedNode(string Name, string? TypeLabel, string? Value, IReadOnlyList<FormattedNode> Children)
+{
+    public bool IsLeaf => Children.Count == 0;
 }

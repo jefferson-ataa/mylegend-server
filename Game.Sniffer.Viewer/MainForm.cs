@@ -32,13 +32,23 @@ public sealed class MainForm : Form
         RowHeadersVisible = false,
     };
 
-    private readonly TextBox _detailBox = new()
+    // Header line + hex dump for the selected packet - not hierarchical data, so plain text is
+    // the right fit; the decoded body itself is the tree below.
+    private readonly TextBox _summaryBox = new()
     {
         Multiline = true,
         ReadOnly = true,
         Dock = DockStyle.Fill,
         ScrollBars = ScrollBars.Both,
         WordWrap = false,
+        Font = new Font(FontFamily.GenericMonospace, 9),
+    };
+
+    private readonly TreeView _detailTree = new()
+    {
+        Dock = DockStyle.Fill,
+        HideSelection = false,
+        DrawMode = TreeViewDrawMode.OwnerDrawText,
         Font = new Font(FontFamily.GenericMonospace, 9),
     };
 
@@ -83,6 +93,16 @@ public sealed class MainForm : Form
         var statusBar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true };
         statusBar.Controls.Add(_statusLabel);
 
+        var detailSplit = new SplitContainer
+        {
+            Dock = DockStyle.Fill,
+            Orientation = Orientation.Horizontal,
+            SplitterDistance = 110,
+        };
+
+        detailSplit.Panel1.Controls.Add(_summaryBox);
+        detailSplit.Panel2.Controls.Add(_detailTree);
+
         var splitContainer = new SplitContainer
         {
             Dock = DockStyle.Fill,
@@ -91,7 +111,7 @@ public sealed class MainForm : Form
         };
 
         splitContainer.Panel1.Controls.Add(_grid);
-        splitContainer.Panel2.Controls.Add(_detailBox);
+        splitContainer.Panel2.Controls.Add(detailSplit);
 
         Controls.Add(splitContainer);
         Controls.Add(statusBar);
@@ -118,6 +138,7 @@ public sealed class MainForm : Form
         _openButton.Click += OnOpenButtonClick;
         _grid.CellValueNeeded += OnCellValueNeeded;
         _grid.SelectionChanged += OnSelectionChanged;
+        _detailTree.DrawNode += OnDrawTreeNode;
         _opcodeFilterBox.TextChanged += (_, _) => ApplyFilters();
         _directionFilter.SelectedIndexChanged += (_, _) => ApplyFilters();
         _sessionFilter.SelectedIndexChanged += (_, _) => ApplyFilters();
@@ -285,7 +306,8 @@ public sealed class MainForm : Form
     {
         if (_grid.CurrentRow is null || _grid.CurrentRow.Index >= _filteredIndices.Count)
         {
-            _detailBox.Text = "";
+            _summaryBox.Text = "";
+            _detailTree.Nodes.Clear();
             return;
         }
 
@@ -293,13 +315,83 @@ public sealed class MainForm : Form
         var packet = _all[originalIndex];
         var direction = packet.Direction == PacketDirection.ClientToServer ? ClientToServerLabel : ServerToClientLabel;
 
-        var structured = PacketBodyFormatter.FormatStructured(packet.Code, packet.Body);
-
-        _detailBox.Text =
+        _summaryBox.Text =
             $"{packet.Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz}\r\n" +
             $"{packet.SessionLabel} {direction} code {packet.Code} ({packet.OpcodeName}), {packet.Length} bytes, checksum {(packet.ChecksumOk ? "OK" : "MISMATCH")}\r\n\r\n" +
-            $"{structured}\r\n\r\n" +
-            $"Hex:\r\n{Convert.ToHexString(packet.Body)}";
+            $"Hex: {Convert.ToHexString(packet.Body)}";
+
+        var root = PacketBodyFormatter.ParseTree(packet.Code, packet.Body);
+
+        _detailTree.BeginUpdate();
+        _detailTree.Nodes.Clear();
+
+        var rootNode = BuildTreeNode(root);
+        _detailTree.Nodes.Add(rootNode);
+        rootNode.Expand();
+
+        _detailTree.EndUpdate();
+    }
+
+    private static TreeNode BuildTreeNode(FormattedNode node)
+    {
+        var treeNode = new TreeNode(node.Name) { Tag = node };
+
+        foreach (var child in node.Children)
+        {
+            treeNode.Nodes.Add(BuildTreeNode(child));
+        }
+
+        return treeNode;
+    }
+
+    // Plain TreeView only draws one string per node - owner-drawing lets field name, type, and
+    // value be styled distinctly (bold/gray/blue) instead of one flat line of text, which is the
+    // whole point of showing this as a tree instead of the old block of text.
+    private void OnDrawTreeNode(object? sender, DrawTreeNodeEventArgs e)
+    {
+        if (e.Node?.Tag is not FormattedNode node)
+        {
+            e.DrawDefault = true;
+            return;
+        }
+
+        var selected = (e.State & TreeNodeStates.Selected) != 0;
+        var bounds = e.Bounds;
+
+        using (var background = new SolidBrush(selected ? SystemColors.Highlight : SystemColors.Window))
+        {
+            e.Graphics.FillRectangle(background, bounds);
+        }
+
+        var nameColor = selected ? SystemColors.HighlightText : Color.Black;
+        var typeColor = selected ? SystemColors.HighlightText : Color.Gray;
+        var valueColor = selected ? SystemColors.HighlightText : Color.DarkBlue;
+
+        using var nameFont = new Font(_detailTree.Font, FontStyle.Bold);
+        using var typeFont = new Font(_detailTree.Font, FontStyle.Italic);
+
+        var x = bounds.Left;
+
+        x += DrawSegment(e.Graphics, node.Name, nameFont, nameColor, x, bounds.Top);
+
+        if (!string.IsNullOrEmpty(node.TypeLabel))
+        {
+            x += DrawSegment(e.Graphics, $"  ({node.TypeLabel})", typeFont, typeColor, x, bounds.Top);
+        }
+
+        if (!string.IsNullOrEmpty(node.Value))
+        {
+            DrawSegment(e.Graphics, $"  = {node.Value}", _detailTree.Font, valueColor, x, bounds.Top);
+        }
+    }
+
+    private static int DrawSegment(Graphics graphics, string text, Font font, Color color, int x, int y)
+    {
+        const TextFormatFlags flags = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
+
+        TextRenderer.DrawText(graphics, text, font, new Point(x, y), color, flags);
+
+        return TextRenderer.MeasureText(graphics, text, font, Size.Empty, flags).Width;
     }
 
     // Formatting a protobuf body (typed decode or the generic wire-format walk) costs real time on
