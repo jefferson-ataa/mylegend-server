@@ -11,6 +11,14 @@ namespace Game.Network.Clients;
 public class BaseClient
 {
     private readonly StreamCipher _sendCipher = new();
+
+    // Deliberately never disposed: Disconnect() can run concurrently with an in-flight
+    // EncryptAndWriteAsync (e.g. a broadcast from another connection writing to this client at the
+    // exact moment its own receive loop hits EOF). Disposing here could make that send's Release()
+    // throw ObjectDisposedException, masking the real (and expected) socket error. WaitAsync-only
+    // usage never allocates the underlying OS wait handle, so skipping Dispose costs nothing here.
+    private readonly SemaphoreSlim _sendLock = new(1, 1);
+
     private int _disconnected;
 
     public BaseClient(
@@ -74,13 +82,11 @@ public class BaseClient
         Disconnect();
     }
 
-    // TODO: not safe for concurrent calls - the stream cipher's state advances byte by byte, so two
-    // overlapping sends on the same connection would silently corrupt the key, not throw. Fine for
-    // now since nothing calls this from outside the single-threaded receive loop yet.
     // Not async itself: ReadOnlySpan<byte> cannot be a parameter of an async method (the compiler
     // would need to persist it across an await in a heap-allocated state machine, and a ref struct
-    // can't live there). All span work happens synchronously here; only the resulting byte[]
-    // crosses the await boundary, inside WriteAsync below.
+    // can't live there). All span work happens synchronously here - building the plaintext packet
+    // touches no shared state, so it doesn't need the send lock. Only the resulting byte[] crosses
+    // the await boundary, inside EncryptAndWriteAsync below.
     public Task SendAsync(ushort code, ReadOnlySpan<byte> body, int clientId = 0, int extend1 = 0, int extend2 = 0, CancellationToken cancellationToken = default)
     {
         var length = PacketHeader.Size + body.Length;
@@ -97,19 +103,34 @@ public class BaseClient
         var checksum = PacketHeader.ComputeChecksum(packet);
         BinaryPrimitives.WriteUInt16BigEndian(packet.AsSpan(4), checksum);
 
-        // Safe in place: StreamCipher.Encrypt keeps the previous ciphertext byte in a local
-        // variable and never reads back from the output span.
-        _sendCipher.Encrypt(packet, packet);
-
-        return WriteAsync(packet, cancellationToken);
+        return EncryptAndWriteAsync(packet, cancellationToken);
     }
 
-    private async Task WriteAsync(byte[] packet, CancellationToken cancellationToken)
+    // Guarded by _sendLock: the stream cipher's key advances byte by byte as it encrypts, and
+    // NetworkStream itself isn't safe for concurrent writers either. Two overlapping calls without
+    // this lock would silently corrupt the key - not throw, just leave every packet after that
+    // point undecryptable by the client. SemaphoreSlim rather than `lock`, because the critical
+    // section spans an await and Monitor (what `lock` uses) is thread-affine - the continuation
+    // after WriteAsync can resume on a different thread than the one that entered.
+    private async Task EncryptAndWriteAsync(byte[] packet, CancellationToken cancellationToken)
     {
-        var stream = Client.GetStream();
+        await _sendLock.WaitAsync(cancellationToken);
 
-        await stream.WriteAsync(packet, cancellationToken);
-        await stream.FlushAsync(cancellationToken);
+        try
+        {
+            // Safe in place: StreamCipher.Encrypt keeps the previous ciphertext byte in a local
+            // variable and never reads back from the output span.
+            _sendCipher.Encrypt(packet, packet);
+
+            var stream = Client.GetStream();
+
+            await stream.WriteAsync(packet, cancellationToken);
+            await stream.FlushAsync(cancellationToken);
+        }
+        finally
+        {
+            _sendLock.Release();
+        }
     }
 
     public virtual void Disconnect()

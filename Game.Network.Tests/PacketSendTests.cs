@@ -57,6 +57,66 @@ public class PacketSendTests
     }
 
     [Fact]
+    public async Task ConcurrentSendsOnTheSameConnectionArriveUncorrupted()
+    {
+        const int packetCount = 50;
+
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+
+        try
+        {
+            var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+
+            using var connectingClient = new TcpClient();
+            var connectTask = connectingClient.ConnectAsync(IPAddress.Loopback, port);
+            using var acceptedClient = await listener.AcceptTcpClientAsync();
+            await connectTask;
+
+            var server = new BaseServer(IPAddress.Loopback, 0, maxConnectedClients: 1, TransportBufferSize, NullLoggerFactory.Instance);
+            var dataProcessor = new ClientDataProcessor(NullLogger.Instance, TransportBufferSize);
+            var baseClient = new BaseClient(server, acceptedClient, TransportBufferSize, NullLogger.Instance, dataProcessor);
+
+            // Every task races to encrypt+write at once. Without the lock in EncryptAndWriteAsync,
+            // this reliably desyncs the shared send cipher and the decode loop below fails to frame
+            // some or all of the packets.
+            var sends = Enumerable.Range(0, packetCount)
+                .Select(i => baseClient.SendAsync((ushort)(1000 + i), BitConverter.GetBytes(i)));
+
+            await Task.WhenAll(sends);
+
+            var decoder = new ClientDataProcessor(NullLogger.Instance, TransportBufferSize);
+            var stream = connectingClient.GetStream();
+            var received = new Dictionary<ushort, int>();
+            var readBuffer = new byte[4096];
+
+            while (received.Count < packetCount)
+            {
+                var bytesRead = await stream.ReadAsync(readBuffer);
+                Assert.True(bytesRead > 0, "Connection closed before every packet arrived");
+
+                decoder.Append(readBuffer.AsSpan(0, bytesRead));
+
+                while (decoder.TryReadPacket(out var header, out var packet) == FrameResult.PacketReady)
+                {
+                    received.Add(header.Code, BitConverter.ToInt32(packet.AsSpan(PacketHeader.Size)));
+                }
+            }
+
+            Assert.Equal(packetCount, received.Count);
+
+            for (var i = 0; i < packetCount; i++)
+            {
+                Assert.Equal(i, received[(ushort)(1000 + i)]);
+            }
+        }
+        finally
+        {
+            listener.Stop();
+        }
+    }
+
+    [Fact]
     public void WriteProducesTheExpectedHeaderLayoutAndCopiesTheBody()
     {
         var body = new byte[] { 0x01, 0x02 };
