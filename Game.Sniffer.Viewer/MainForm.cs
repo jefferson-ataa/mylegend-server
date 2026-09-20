@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Game.Sniffer.Core.Capture;
 using Game.Sniffer.Core.Protocol;
 using Serilog;
@@ -17,6 +18,8 @@ public sealed class MainForm : Form
     private readonly ComboBox _directionFilter = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 110, Margin = new Padding(3) };
     private readonly ComboBox _sessionFilter = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 200, Margin = new Padding(3) };
     private readonly CheckBox _checksumOnlyCheckBox = new() { Text = "Só checksum inválido", AutoSize = true, Margin = new Padding(9, 6, 3, 3) };
+    private readonly CheckBox _unmappedOnlyCheckBox = new() { Text = "Só sem mensagem mapeada", AutoSize = true, Margin = new Padding(9, 6, 3, 3) };
+    private readonly Button _copyOpcodesButton = new() { Text = "Copiar opcodes sem mensagem", AutoSize = true, Margin = new Padding(9, 3, 3, 3) };
 
     private readonly DataGridView _grid = new()
     {
@@ -88,6 +91,8 @@ public sealed class MainForm : Form
             new Label { Text = "Sessão:", AutoSize = true, Margin = new Padding(9, 9, 0, 3) },
             _sessionFilter,
             _checksumOnlyCheckBox,
+            _unmappedOnlyCheckBox,
+            _copyOpcodesButton,
         ]);
 
         var statusBar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true };
@@ -143,6 +148,8 @@ public sealed class MainForm : Form
         _directionFilter.SelectedIndexChanged += (_, _) => ApplyFilters();
         _sessionFilter.SelectedIndexChanged += (_, _) => ApplyFilters();
         _checksumOnlyCheckBox.CheckedChanged += (_, _) => ApplyFilters();
+        _unmappedOnlyCheckBox.CheckedChanged += (_, _) => ApplyFilters();
+        _copyOpcodesButton.Click += OnCopyOpcodesClick;
     }
 
     private void PopulateStaticFilterOptions()
@@ -222,6 +229,7 @@ public sealed class MainForm : Form
         var direction = _directionFilter.SelectedItem as string ?? AllDirections;
         var session = _sessionFilter.SelectedItem as string ?? AllSessions;
         var checksumOnly = _checksumOnlyCheckBox.Checked;
+        var unmappedOnly = _unmappedOnlyCheckBox.Checked;
 
         var indices = new List<int>(_all.Count);
 
@@ -230,6 +238,11 @@ public sealed class MainForm : Form
             var packet = _all[i];
 
             if (checksumOnly && packet.ChecksumOk)
+            {
+                continue;
+            }
+
+            if (unmappedOnly && HasMappedMessage(packet.Code))
             {
                 continue;
             }
@@ -266,6 +279,41 @@ public sealed class MainForm : Form
         _grid.RowCount = 0;
         _grid.RowCount = _filteredIndices.Count;
         _grid.Invalidate();
+    }
+
+    // "Mapped" means OpcodeCatalog knows a protobuf type for it, not merely a name: the named-only
+    // entries still fall back to the generic wire-format dump, so they are exactly what is left to
+    // identify.
+    private static bool HasMappedMessage(ushort code) =>
+        OpcodeCatalog.TryGet(code, out var info) && info.MessageType is not null;
+
+    private void OnCopyOpcodesClick(object? sender, EventArgs e)
+    {
+        // Reads the filtered rows rather than everything loaded, so direction/session/opcode
+        // filters narrow the list as well.
+        var opcodes = _filteredIndices
+            .Select(index => _all[index].Code)
+            .Where(code => !HasMappedMessage(code))
+            .Distinct()
+            .Order()
+            .ToList();
+
+        if (opcodes.Count == 0)
+        {
+            _statusLabel.Text = "Nenhum opcode sem mensagem mapeada na seleção atual.";
+            return;
+        }
+
+        try
+        {
+            Clipboard.SetText(string.Join(",", opcodes));
+            _statusLabel.Text = $"{opcodes.Count} opcode(s) sem mensagem copiado(s).";
+        }
+        catch (ExternalException ex)
+        {
+            // Another process can be holding the clipboard open; not worth taking the app down.
+            _statusLabel.Text = $"Não foi possível copiar: {ex.Message}";
+        }
     }
 
     private void OnCellValueNeeded(object? sender, DataGridViewCellValueEventArgs e)
