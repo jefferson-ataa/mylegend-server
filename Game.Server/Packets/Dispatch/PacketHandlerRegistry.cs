@@ -3,7 +3,7 @@ using Game.Network.Clients;
 using Game.Server.Packets.Fake;
 using ProtoBuf;
 
-namespace Game.Server.Packets;
+namespace Game.Server.Packets.Dispatch;
 
 // Not Action<BaseClient, ReadOnlySpan<byte>>: ReadOnlySpan<byte> is a ref struct and cannot be a
 // generic type argument, so a dedicated delegate is required instead of a BCL generic one.

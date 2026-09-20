@@ -1,6 +1,7 @@
 using com.road.yishi.proto.player;
 using Game.Network.Clients;
 using Game.Server.Packets;
+using Game.Server.Packets.Dispatch;
 
 namespace Game.Server.Tests.Fixtures;
 

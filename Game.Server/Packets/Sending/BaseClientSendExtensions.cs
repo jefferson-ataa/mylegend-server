@@ -1,7 +1,7 @@
 using Game.Network.Clients;
 using ProtoBuf;
 
-namespace Game.Server.Packets;
+namespace Game.Server.Packets.Sending;
 
 // Not a dispatch mechanism like PacketHandlerRegistry: on receive, the opcode is only known at
 // runtime and has to be mapped to a type via reflection. Here the caller already holds a concrete

@@ -1,7 +1,7 @@
 using Game.Network.Clients;
 using Game.Network.Processing;
 using Game.Network.Protocol;
-using Game.Server.Packets;
+using Game.Server.Packets.Dispatch;
 using Microsoft.Extensions.Logging;
 
 namespace Game.Server;

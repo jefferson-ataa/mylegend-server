@@ -1,5 +1,6 @@
 using com.road.yishi.proto.player;
 using Game.Server.Packets;
+using Game.Server.Packets.Dispatch;
 using Game.Server.Tests.Fixtures;
 using Game.Server.Tests.TestSupport;
 using ProtoBuf;

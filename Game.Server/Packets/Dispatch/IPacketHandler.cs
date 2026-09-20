@@ -1,6 +1,6 @@
 using Game.Network.Clients;
 
-namespace Game.Server.Packets;
+namespace Game.Server.Packets.Dispatch;
 
 public interface IPacketHandler<TMessage>
 {

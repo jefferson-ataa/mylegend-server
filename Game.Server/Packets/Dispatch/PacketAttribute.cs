@@ -1,4 +1,4 @@
-namespace Game.Server.Packets;
+namespace Game.Server.Packets.Dispatch;
 
 [AttributeUsage(AttributeTargets.Class, Inherited = false)]
 public sealed class PacketAttribute(Opcode code) : Attribute
