@@ -1,8 +1,8 @@
-using Game.Network.Clients;
+using Game.Network.Protocol;
 
 namespace Game.Server.Packets.Dispatch;
 
 public interface IPacketHandler<TMessage>
 {
-    void Handle(BaseClient client, TMessage message);
+    void Handle(GameClient client, in PacketHeader header, TMessage message);
 }

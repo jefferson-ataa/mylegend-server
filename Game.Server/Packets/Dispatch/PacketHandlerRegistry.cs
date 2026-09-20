@@ -1,27 +1,27 @@
 using System.Reflection;
-using Game.Network.Clients;
+using Game.Network.Protocol;
 using Game.Server.Packets.Fake;
 using ProtoBuf;
 
 namespace Game.Server.Packets.Dispatch;
 
-// Not Action<BaseClient, ReadOnlySpan<byte>>: ReadOnlySpan<byte> is a ref struct and cannot be a
-// generic type argument, so a dedicated delegate is required instead of a BCL generic one.
-internal delegate void PacketDispatcher(BaseClient client, ReadOnlySpan<byte> body);
+// Not Action<GameClient, ...>: ReadOnlySpan<byte> is a ref struct and cannot be a generic type
+// argument, so a dedicated delegate is required instead of a BCL generic one.
+internal delegate void PacketDispatcher(GameClient client, in PacketHeader header, ReadOnlySpan<byte> body);
 
 internal static class PacketHandlerRegistry
 {
     private static readonly IReadOnlyDictionary<ushort, PacketDispatcher> Dispatchers =
         Build(typeof(PacketHandlerRegistry).Assembly.GetTypes(), FakeModeSettings.Enabled);
 
-    internal static bool TryDispatch(BaseClient client, ushort code, ReadOnlySpan<byte> body)
+    internal static bool TryDispatch(GameClient client, in PacketHeader header, ReadOnlySpan<byte> body)
     {
-        if (!Dispatchers.TryGetValue(code, out var dispatcher))
+        if (!Dispatchers.TryGetValue(header.Code, out var dispatcher))
         {
             return false;
         }
 
-        dispatcher(client, body);
+        dispatcher(client, header, body);
 
         return true;
     }
@@ -114,6 +114,8 @@ internal static class PacketHandlerRegistry
     {
         var typedHandler = (IPacketHandler<TMessage>)handler;
 
-        return (client, body) => typedHandler.Handle(client, Serializer.Deserialize<TMessage>(body));
+        // Parameters spelled out because a lambda cannot infer one carrying the `in` modifier.
+        return (GameClient client, in PacketHeader header, ReadOnlySpan<byte> body) =>
+            typedHandler.Handle(client, header, Serializer.Deserialize<TMessage>(body));
     }
 }

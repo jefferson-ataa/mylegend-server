@@ -1,7 +1,8 @@
 using com.road.yishi.proto.player;
-using Game.Network.Clients;
+using Game.Network.Protocol;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Sending;
+using Game.Server.World;
 using Serilog;
 
 namespace Game.Server.Packets.Fake;
@@ -22,12 +23,20 @@ public sealed class FakeLoginRequestHandler : PacketHandler<LoginReqMsg>
     private const int Grades = 80;
     private const int NoviceProcess = 35200;
 
-    public override void Handle(BaseClient client, LoginReqMsg message)
+    public override void Handle(GameClient client, in PacketHeader header, LoginReqMsg message)
     {
         if (message.Ekeys is { Length: 8 } ekeys)
         {
             client.SetEncryptionKeys(Array.ConvertAll(ekeys, value => (byte)value));
         }
+
+        // Fabricated PlayerId rather than header.ClientId, to match the PlayerMsg sent just below.
+        client.Player = new GamePlayer(client)
+        {
+            PlayerId = PlayerId,
+            NickName = NickName,
+            LoginKey = message.Key,
+        };
 
         var playerMsg = new PlayerMsg
         {

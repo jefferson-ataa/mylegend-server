@@ -5,6 +5,7 @@ using com.road.yishi.proto.farm;
 using com.road.yishi.proto.player;
 using com.road.yishi.proto.simple;
 using Game.Network.Clients;
+using Game.Network.Protocol;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Sending;
 using Serilog;
@@ -37,7 +38,7 @@ public sealed class FakePlayerDataRequestHandler : PacketHandler<PlayerDataMsg>
     // held as instance state. Same guard as TcpServer.ps1's $State.InitDataSent.
     private readonly ConcurrentDictionary<Guid, bool> _initDataSent = new();
 
-    public override void Handle(BaseClient client, PlayerDataMsg message)
+    public override void Handle(GameClient client, in PacketHeader header, PlayerDataMsg message)
     {
         if (!_initDataSent.TryAdd(client.Id, true))
         {

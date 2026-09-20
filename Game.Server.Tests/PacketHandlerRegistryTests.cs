@@ -19,7 +19,7 @@ public class PacketHandlerRegistryTests
         });
         var client = FakeClientFactory.Create();
 
-        var dispatched = PacketHandlerRegistry.TryDispatch(client, (ushort)Opcode.LoginReqMsg, body);
+        var dispatched = PacketHandlerRegistry.TryDispatch(client, TestPacketHeader.For(Opcode.LoginReqMsg), body);
 
         Assert.True(dispatched);
     }
@@ -29,7 +29,7 @@ public class PacketHandlerRegistryTests
     {
         var client = FakeClientFactory.Create();
 
-        var dispatched = PacketHandlerRegistry.TryDispatch(client, 65000, ReadOnlySpan<byte>.Empty);
+        var dispatched = PacketHandlerRegistry.TryDispatch(client, TestPacketHeader.Create(65000), ReadOnlySpan<byte>.Empty);
 
         Assert.False(dispatched);
     }
@@ -73,7 +73,7 @@ public class PacketHandlerRegistryTests
         Assert.True(dispatchers.TryGetValue((ushort)Opcode.LoginReqMsg, out var dispatcher));
 
         var client = FakeClientFactory.Create();
-        dispatcher(client, Serialize(new LoginReqMsg()));
+        dispatcher(client, TestPacketHeader.For(Opcode.LoginReqMsg), Serialize(new LoginReqMsg()));
 
         Assert.True(RealHandlerForFakeOverride.WasCalled);
         Assert.False(FakeHandlerOverridingReal.WasCalled);
@@ -90,7 +90,7 @@ public class PacketHandlerRegistryTests
         var dispatchers = PacketHandlerRegistry.Build(candidates, fakeModeEnabled: true);
         var client = FakeClientFactory.Create();
 
-        dispatchers[(ushort)Opcode.LoginReqMsg](client, Serialize(new LoginReqMsg()));
+        dispatchers[(ushort)Opcode.LoginReqMsg](client, TestPacketHeader.For(Opcode.LoginReqMsg), Serialize(new LoginReqMsg()));
 
         Assert.False(RealHandlerForFakeOverride.WasCalled);
         Assert.True(FakeHandlerOverridingReal.WasCalled);
