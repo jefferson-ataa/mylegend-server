@@ -293,10 +293,12 @@ public sealed class MainForm : Form
         var packet = _all[originalIndex];
         var direction = packet.Direction == PacketDirection.ClientToServer ? ClientToServerLabel : ServerToClientLabel;
 
+        var structured = PacketBodyFormatter.FormatStructured(packet.Code, packet.Body);
+
         _detailBox.Text =
             $"{packet.Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz}\r\n" +
             $"{packet.SessionLabel} {direction} code {packet.Code} ({packet.OpcodeName}), {packet.Length} bytes, checksum {(packet.ChecksumOk ? "OK" : "MISMATCH")}\r\n\r\n" +
-            $"{GetFormattedBody(originalIndex)}\r\n\r\n" +
+            $"{structured}\r\n\r\n" +
             $"Hex:\r\n{Convert.ToHexString(packet.Body)}";
     }
 
