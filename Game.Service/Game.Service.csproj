@@ -18,6 +18,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\Game.Database\Game.Database.csproj" />
       <ProjectReference Include="..\Game.Server\Game.Server.csproj" />
     </ItemGroup>
 
