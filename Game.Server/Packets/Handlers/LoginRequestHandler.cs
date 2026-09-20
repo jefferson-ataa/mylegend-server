@@ -4,7 +4,7 @@ using Serilog;
 
 namespace Game.Server.Packets.Handlers;
 
-[Packet(20001)]
+[Packet(Opcode.LoginReqMsg)]
 public sealed class LoginRequestHandler : PacketHandler<LoginReqMsg>
 {
     public override void Handle(BaseClient client, LoginReqMsg message) =>

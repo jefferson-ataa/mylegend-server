@@ -18,7 +18,7 @@ public class PacketHandlerRegistryTests
         });
         var client = FakeClientFactory.Create();
 
-        var dispatched = PacketHandlerRegistry.TryDispatch(client, 20001, body);
+        var dispatched = PacketHandlerRegistry.TryDispatch(client, (ushort)Opcode.LoginReqMsg, body);
 
         Assert.True(dispatched);
     }

@@ -7,7 +7,7 @@ internal sealed class FixtureMessageA;
 
 internal sealed class FixtureMessageB;
 
-[Packet(9001)]
+[Packet((Opcode)9001)]
 internal sealed class DuplicateHandlerA : PacketHandler<FixtureMessageA>
 {
     public override void Handle(BaseClient client, FixtureMessageA message)
@@ -15,7 +15,7 @@ internal sealed class DuplicateHandlerA : PacketHandler<FixtureMessageA>
     }
 }
 
-[Packet(9001)]
+[Packet((Opcode)9001)]
 internal sealed class DuplicateHandlerB : PacketHandler<FixtureMessageA>
 {
     public override void Handle(BaseClient client, FixtureMessageA message)
@@ -23,12 +23,12 @@ internal sealed class DuplicateHandlerB : PacketHandler<FixtureMessageA>
     }
 }
 
-[Packet(9002)]
+[Packet((Opcode)9002)]
 internal sealed class HandlerWithoutInterface
 {
 }
 
-[Packet(9003)]
+[Packet((Opcode)9003)]
 internal sealed class HandlerWithTwoInterfaces : IPacketHandler<FixtureMessageA>, IPacketHandler<FixtureMessageB>
 {
     public void Handle(BaseClient client, FixtureMessageA message)
