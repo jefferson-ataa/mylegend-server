@@ -25,6 +25,22 @@ public readonly record struct PacketHeader(
             BinaryPrimitives.ReadInt32BigEndian(packet[12..]),
             BinaryPrimitives.ReadInt32BigEndian(packet[16..]));
 
+    // Mirrors Read: writes the full header plus the body in one call, so the caller only needs to
+    // allocate Size + body.Length bytes. The checksum (offsets 4-5) is written separately by the
+    // caller afterward - it can only be computed once the rest of the packet is in place.
+    public static void Write(Span<byte> destination, ushort code, int clientId, ReadOnlySpan<byte> body, int extend1 = 0, int extend2 = 0)
+    {
+        var length = (ushort)(Size + body.Length);
+
+        BinaryPrimitives.WriteUInt16BigEndian(destination, ExpectedMagic);
+        BinaryPrimitives.WriteUInt16BigEndian(destination[2..], length);
+        BinaryPrimitives.WriteUInt16BigEndian(destination[6..], code);
+        BinaryPrimitives.WriteInt32BigEndian(destination[8..], clientId);
+        BinaryPrimitives.WriteInt32BigEndian(destination[12..], extend1);
+        BinaryPrimitives.WriteInt32BigEndian(destination[16..], extend2);
+        body.CopyTo(destination[Size..]);
+    }
+
     public static ushort ReadMagic(ReadOnlySpan<byte> prefix) =>
         BinaryPrimitives.ReadUInt16BigEndian(prefix);
 
