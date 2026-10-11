@@ -1,4 +1,3 @@
-using Game.Server.Network;
 using System.Net;
 using System.Net.Sockets;
 using com.road.yishi.proto.building;
@@ -6,6 +5,7 @@ using com.road.yishi.proto.player;
 using Game.Network.Processing;
 using Game.Network.Protocol;
 using Game.Server.Infrastructure;
+using Game.Server.Network;
 using Game.Server.Packets;
 using Game.Server.Tests.TestSupport;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -23,7 +23,7 @@ public class FakeLoginFlowTests
         await using var services = TestServices.Create();
         var registry = TestServices.CreateRegistry(services, fakeModeEnabled: true);
         var settings = new ServerSettings(IPAddress.Loopback, 0, transportBufferSize: 4096, maxConnectedClients: 4, flashPolicyPort: null);
-        var server = new GameServer(NullLogger<GameServer>.Instance, NullLoggerFactory.Instance, settings, registry);
+        var server = new GameServer(NullLogger<GameServer>.Instance, NullLoggerFactory.Instance, settings, registry, TestServices.CreateWorld(services));
 
         await server.StartAsync(CancellationToken.None);
 

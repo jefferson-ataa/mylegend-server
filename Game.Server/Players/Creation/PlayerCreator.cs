@@ -4,6 +4,7 @@ using Game.Database.Users;
 using Game.Database.Users.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using CastleEntity = Game.Database.Users.Entities.Castle;
 
 namespace Game.Server.Players.Creation;
 
@@ -84,7 +85,7 @@ public sealed class PlayerCreator(UserDbContext database, TemplateCatalog templa
             GiftToken = StarterKit.GiftToken,
             NoviceProcess = StarterKit.NoviceProcess,
             QuestSite = StarterKit.CreateQuestSite(),
-            Castle = new Castle
+            Castle = new CastleEntity
             {
                 Name = nickName,
                 MapId = StarterKit.CastleMapId,

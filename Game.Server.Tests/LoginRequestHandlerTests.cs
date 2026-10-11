@@ -1,48 +1,38 @@
 using com.road.yishi.proto.player;
+using Game.Database.Users;
 using Game.Server.Packets;
 using Game.Server.Packets.Handlers;
+using Game.Server.Players.Authentication;
 using Game.Server.Tests.TestSupport;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Game.Server.Tests;
 
 public class LoginRequestHandlerTests
 {
-    private static LoginRequestHandler CreateHandler() => new(NullLogger<LoginRequestHandler>.Instance);
-
-    [Fact]
-    public async Task TakesThePlayerIdFromTheHeaderAndNotFromTheMessageBody()
-    {
-        var message = new LoginReqMsg
-        {
-            PlayerId = 999,
-            Key = "03164f53fd73b80cfcda975c50767150",
-            Ekeys = [15, 37, 184, 242, 135, 141, 131, 131],
-        };
-        var client = FakeClientFactory.Create();
-        var header = TestPacketHeader.For(Opcode.LoginGateway, clientId: 287);
-
-        Assert.Null(client.Player);
-
-        await CreateHandler().HandleAsync(client, header, message);
-
-        Assert.True(client.IsConnected);
-        Assert.NotNull(client.Player);
-        Assert.Equal(287, client.Player.PlayerId);
-        Assert.Equal("03164f53fd73b80cfcda975c50767150", client.Player.LoginKey);
-    }
-
     [Theory]
     [InlineData(new int[0])]
     [InlineData(new[] { 1, 2, 3, 4, 5, 6, 7 })]
     [InlineData(new[] { 1, 2, 3, 4, 5, 6, 7, 256 })]
     [InlineData(new[] { 1, 2, 3, 4, 5, 6, 7, -1 })]
-    public async Task DisconnectsWhenTheEkeysCannotBecomeAKey(int[] ekeys)
+    public async Task DisconnectsBeforeAuthenticatingWhenTheEkeysCannotBecomeAKey(int[] ekeys)
     {
-        var message = new LoginReqMsg { Key = "03164f53fd73b80cfcda975c50767150", Ekeys = ekeys };
+        await using var services = TestServices.Create();
+        await using var database = new UserDbContext(new DbContextOptionsBuilder<UserDbContext>()
+            .UseSqlServer("Server=never-opened;Database=never-opened;")
+            .Options);
+
+        var handler = new LoginRequestHandler(
+            new LoginAuthenticator(database, new AuthenticationSettings(false), TimeProvider.System, NullLogger<LoginAuthenticator>.Instance),
+            TestServices.CreateWorld(services),
+            NullLogger<LoginRequestHandler>.Instance);
         var client = FakeClientFactory.Create();
 
-        await CreateHandler().HandleAsync(client, TestPacketHeader.For(Opcode.LoginGateway, clientId: 287), message);
+        await handler.HandleAsync(
+            client,
+            TestPacketHeader.For(Opcode.LoginGateway, clientId: 1),
+            new LoginReqMsg { Key = "03164f53fd73b80cfcda975c50767150", Ekeys = ekeys });
 
         Assert.False(client.IsConnected);
         Assert.Null(client.Player);

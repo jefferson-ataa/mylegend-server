@@ -2,11 +2,14 @@ using Game.Database.Configuration;
 using Game.Database.Templates;
 using Game.Database.Templates.Import;
 using Game.Database.Users;
-using Game.Server.Network;
 using Game.Server.Infrastructure;
+using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Fake;
+using Game.Server.Players.Authentication;
 using Game.Server.Players.Creation;
+using Game.Server.Players.Storage;
+using Game.Server.World;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -29,7 +32,11 @@ internal static class ServiceRegistry
             .AddSingleton(FakeModeSettings.FromEnvironment())
             .AddSingleton(TimeProvider.System)
             .AddSingleton<TemplateCatalog>()
+            .AddSingleton(AuthenticationSettings.FromEnvironment())
             .AddSingleton<PacketHandlerRegistry>()
+            .AddSingleton<PlayerLoadPipeline>()
+            .AddSingleton<PlayerSavePipeline>()
+            .AddSingleton<WorldManager>()
             .AddSingleton<GameServer>();
 
         AddDatabase(services);
@@ -51,6 +58,7 @@ internal static class ServiceRegistry
         {
             services.AddDbContext<UserDbContext>(options => options.UseSqlServer(userConnectionString));
             services.AddScoped<PlayerCreator>();
+            services.AddScoped<LoginAuthenticator>();
         }
 
         if (database.TemplateConnectionString is { } templateConnectionString)

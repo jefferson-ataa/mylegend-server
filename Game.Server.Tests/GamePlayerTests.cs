@@ -36,7 +36,8 @@ public class GamePlayerTests
             var dataProcessor = new GameClientDataProcessor(NullLogger.Instance, TransportBufferSize, TestServices.CreateRegistry());
             var gameClient = new GameClient(server, acceptedClient, TransportBufferSize, NullLogger.Instance, dataProcessor);
 
-            var player = new GamePlayer(gameClient) { PlayerId = 287, NickName = "Xiaojian" };
+            var player = new GamePlayer(287);
+            player.Bind(gameClient);
 
             await player.SendAsync(Opcode.PlayerLoginState, new LoginStateMsg { PlayerId = 287, State = 1 });
 

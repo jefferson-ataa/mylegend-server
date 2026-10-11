@@ -8,19 +8,14 @@ namespace Game.Server.Tests;
 
 public class PacketHandlerRegistryTests
 {
-    [Fact]
-    public async Task DispatchesTheLoginRequestOpcode()
+    [Theory]
+    [InlineData(false, new[] { Opcode.LoginGateway })]
+    [InlineData(true, new[] { Opcode.LoginGateway, Opcode.LoginLoadReq })]
+    public void RegistersTheLoginHandlersOfTheServerAssembly(bool fakeModeEnabled, Opcode[] expected)
     {
-        var body = TestPackets.Serialize(new LoginReqMsg
-        {
-            Key = "03164f53fd73b80cfcda975c50767150",
-            Ekeys = [15, 37, 184, 242, 135, 141, 131, 131],
-        });
-        var client = FakeClientFactory.Create();
+        var registry = TestServices.CreateRegistry(fakeModeEnabled: fakeModeEnabled);
 
-        var dispatched = await TestServices.CreateRegistry().TryDispatchAsync(client, TestPacketHeader.For(Opcode.LoginGateway), body);
-
-        Assert.True(dispatched);
+        Assert.Equal(expected.Select(opcode => (ushort)opcode).Order(), registry.RegisteredCodes.Order());
     }
 
     [Fact]

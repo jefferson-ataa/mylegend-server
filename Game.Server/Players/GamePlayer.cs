@@ -1,17 +1,51 @@
 using Game.Server.Packets;
+using Game.Server.Players.Buildings;
+using Game.Server.Players.BuildQueue;
+using Game.Server.Players.Castle;
+using Game.Server.Players.Profile;
+using Game.Server.Players.Storage;
 
 namespace Game.Server.Players;
 
-public sealed class GamePlayer(IPlayerSession session)
+public sealed class GamePlayer(int playerId)
 {
-    public int PlayerId { get; init; }
+    private readonly Dictionary<Type, PlayerComponent> _components = [];
 
-    public string NickName { get; init; } = "";
+    public int PlayerId { get; } = playerId;
 
-    public string LoginKey { get; init; } = "";
+    public IPlayerSession? Session { get; private set; }
+
+    public SemaphoreSlim Lock { get; } = new(1, 1);
 
     public bool LoginDataSent { get; set; }
 
+    public IReadOnlyCollection<PlayerComponent> Components => _components.Values;
+
+    public PlayerProfile Profile => Get<PlayerProfile>();
+
+    public PlayerCastle Castle => Get<PlayerCastle>();
+
+    public PlayerBuildings Buildings => Get<PlayerBuildings>();
+
+    public PlayerBuildQueue BuildQueue => Get<PlayerBuildQueue>();
+
+    public TComponent Get<TComponent>()
+        where TComponent : PlayerComponent =>
+        Find(typeof(TComponent)) as TComponent
+            ?? throw new InvalidOperationException($"Player {PlayerId} has no {typeof(TComponent).Name} loaded");
+
     public Task SendAsync<TMessage>(Opcode opcode, TMessage message) =>
-        session.SendAsync(opcode, message, PlayerId);
+        Session?.SendAsync(opcode, message, PlayerId) ?? Task.CompletedTask;
+
+    internal PlayerComponent? Find(Type componentType) => _components.GetValueOrDefault(componentType);
+
+    internal void Add(PlayerComponent component) => _components.Add(component.GetType(), component);
+
+    internal void Bind(IPlayerSession session)
+    {
+        Session = session;
+        LoginDataSent = false;
+    }
+
+    internal void Unbind() => Session = null;
 }

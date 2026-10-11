@@ -1,0 +1,56 @@
+using Game.Server.Players.Storage;
+
+namespace Game.Server.Players.Profile;
+
+public sealed class PlayerProfile(
+    string nickName,
+    int sex,
+    int pic,
+    int camp,
+    int job,
+    int grades,
+    int gp,
+    int repute,
+    int point,
+    int giftToken,
+    int noviceProcess,
+    byte[] questSite,
+    int loginState) : PlayerComponent
+{
+    public string NickName { get; } = nickName;
+
+    public int Sex { get; } = sex;
+
+    public int Pic { get; } = pic;
+
+    public int Camp { get; } = camp;
+
+    public int Job { get; } = job;
+
+    public int Grades { get; } = grades;
+
+    public int Gp { get; } = gp;
+
+    public int Repute { get; } = repute;
+
+    public int Point { get; } = point;
+
+    public int GiftToken { get; } = giftToken;
+
+    public int NoviceProcess { get; } = noviceProcess;
+
+    public byte[] QuestSite { get; } = questSite;
+
+    public int LoginState { get; private set; } = loginState;
+
+    public void SetLoginState(int loginState)
+    {
+        if (LoginState == loginState)
+        {
+            return;
+        }
+
+        LoginState = loginState;
+        Changed();
+    }
+}

@@ -5,6 +5,7 @@ using Game.Network.Processing;
 using Game.Network.Server;
 using Game.Server.Infrastructure;
 using Game.Server.Packets.Dispatch;
+using Game.Server.World;
 using Microsoft.Extensions.Logging;
 
 namespace Game.Server.Network;
@@ -13,7 +14,8 @@ public sealed class GameServer(
     ILogger<GameServer> logger,
     ILoggerFactory loggerFactory,
     ServerSettings settings,
-    PacketHandlerRegistry registry)
+    PacketHandlerRegistry registry,
+    WorldManager world)
     : BaseServer(
         settings.Address,
         settings.Port,
@@ -59,14 +61,32 @@ public sealed class GameServer(
         logger.LogInformation("Game server stopped");
     }
 
-    protected override BaseClient GetNewClient(TcpClient client, ClientDataProcessor processor) =>
-        new GameClient(
-            this,
-            client,
-            TransportBufferSize,
-            LoggerFactory.CreateLogger<GameClient>(),
-            processor);
+    protected override BaseClient GetNewClient(TcpClient client, ClientDataProcessor processor)
+    {
+        var gameClient = new GameClient(this, client, TransportBufferSize, LoggerFactory.CreateLogger<GameClient>(), processor);
+
+        gameClient.OnDisconnected += disconnected => _ = LogoutAsync(gameClient);
+
+        return gameClient;
+    }
 
     protected override ClientDataProcessor GetNewDataProcessor() =>
         new GameClientDataProcessor(LoggerFactory.CreateLogger<GameClientDataProcessor>(), TransportBufferSize, registry);
+
+    private async Task LogoutAsync(GameClient client)
+    {
+        if (client.Player is not { } player)
+        {
+            return;
+        }
+
+        try
+        {
+            await world.LogoutAsync(player, client, CancellationToken.None);
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Logout of player {PlayerId} failed", player.PlayerId);
+        }
+    }
 }

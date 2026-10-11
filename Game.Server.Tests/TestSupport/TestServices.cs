@@ -1,7 +1,10 @@
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Fake;
+using Game.Server.Players.Storage;
 using Game.Server.Tests.Fixtures;
+using Game.Server.World;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Game.Server.Tests.TestSupport;
 
@@ -11,6 +14,7 @@ internal static class TestServices
         new ServiceCollection()
             .AddLogging()
             .AddSingleton<FixtureDependency>()
+            .AddSingleton<StorageLog>()
             .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
 
     internal static PacketHandlerRegistry CreateRegistry(IServiceProvider? services = null, bool fakeModeEnabled = false) =>
@@ -18,4 +22,14 @@ internal static class TestServices
 
     internal static PacketHandlerRegistry CreateRegistry(IServiceProvider services, IEnumerable<Type> candidateTypes, bool fakeModeEnabled = false) =>
         new(services.GetRequiredService<IServiceScopeFactory>(), candidateTypes, fakeModeEnabled);
+
+    internal static WorldManager CreateWorld(IServiceProvider services, IEnumerable<Type>? storageTypes = null)
+    {
+        var scopeFactory = services.GetRequiredService<IServiceScopeFactory>();
+        var types = (storageTypes ?? typeof(WorldManager).Assembly.GetTypes()).ToArray();
+        var loads = new PlayerLoadPipeline(scopeFactory, NullLogger<PlayerLoadPipeline>.Instance, types);
+        var saves = new PlayerSavePipeline(scopeFactory, loads, NullLogger<PlayerSavePipeline>.Instance, types);
+
+        return new WorldManager(loads, saves, NullLogger<WorldManager>.Instance);
+    }
 }

@@ -1,0 +1,84 @@
+using Game.Server.Players.BuildQueue;
+using Microsoft.EntityFrameworkCore;
+
+namespace Game.Server.Tests.Integration;
+
+public class PlayerStorageIntegrationTests
+{
+    [SqlServerFact]
+    public async Task LoadsAPlayerCreatedWithTheStarterKit()
+    {
+        await using var database = await TestUserDatabase.CreateAsync();
+        var playerId = await database.CreatePlayerAsync("Heroi");
+
+        var player = await database.Loads.LoadAsync(playerId, CancellationToken.None);
+
+        Assert.NotNull(player);
+        Assert.Equal("Heroi", player.Profile.NickName);
+        Assert.Equal(25500, player.Profile.NoviceProcess);
+        Assert.Equal(255, player.Profile.QuestSite.Length);
+        Assert.Equal((100000031, 26, 46, 500), (player.Castle.MapId, player.Castle.PosX, player.Castle.PosY, player.Castle.LeftEnergy));
+        Assert.Equal([90103, 120101, 40201], player.Buildings.All.Select(building => building.TemplateId));
+        Assert.Equal([901, 1201, 402], player.Buildings.All.Select(building => building.SonType));
+        Assert.Equal(1, Assert.Single(player.BuildQueue.All).OrderId);
+        Assert.All(player.Components, component => Assert.False(component.IsDirty));
+    }
+
+    [SqlServerFact]
+    public async Task SavedChangesComeBackOnTheNextLoadWithoutTouchingOtherColumns()
+    {
+        await using var database = await TestUserDatabase.CreateAsync();
+        var playerId = await database.CreatePlayerAsync("Heroi");
+        var before = await database.WithDatabaseAsync(db => db.Players.AsNoTracking().SingleAsync(player => player.Id == playerId));
+
+        var player = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!;
+        var residence = player.Buildings.All.Single(building => building.TemplateId == 120101);
+        var order = player.BuildQueue.All.Single();
+
+        player.Profile.SetLoginState(4);
+        player.Castle.SetLeftEnergy(321);
+        player.Buildings.Replace(residence with { Property1 = 850 });
+        player.BuildQueue.Replace(order with { NeedTime = 60 });
+
+        Assert.True(await database.Saves.SaveAsync(player, CancellationToken.None));
+
+        var reloaded = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!;
+
+        Assert.Equal(4, reloaded.Profile.LoginState);
+        Assert.Equal(321, reloaded.Castle.LeftEnergy);
+        Assert.Equal(850, reloaded.Buildings.All.Single(building => building.Id == residence.Id).Property1);
+        Assert.Equal(60, reloaded.BuildQueue.All.Single().NeedTime);
+
+        var after = await database.WithDatabaseAsync(db => db.Players.AsNoTracking().SingleAsync(row => row.Id == playerId));
+
+        Assert.Equal(before.AccountId, after.AccountId);
+        Assert.Equal(before.CreatedAt, after.CreatedAt);
+    }
+
+    [SqlServerFact]
+    public async Task AnUnknownPlayerLoadsAsNull()
+    {
+        await using var database = await TestUserDatabase.CreateAsync();
+
+        Assert.Null(await database.Loads.LoadAsync(12345, CancellationToken.None));
+    }
+
+    [SqlServerFact]
+    public async Task AReplacedOrderKeepsItsIdentity()
+    {
+        await using var database = await TestUserDatabase.CreateAsync();
+        var playerId = await database.CreatePlayerAsync("Heroi");
+
+        var player = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!;
+        var order = player.BuildQueue.All.Single();
+
+        player.BuildQueue.Replace(order with { OrderType = 2 });
+        await database.Saves.SaveAsync(player, CancellationToken.None);
+
+        var orders = await database.WithDatabaseAsync(db => db.BuildOrders.AsNoTracking().Where(row => row.PlayerId == playerId).ToListAsync());
+
+        var saved = Assert.Single(orders);
+        Assert.Equal((order.Id, 2), (saved.Id, saved.OrderType));
+        Assert.IsType<PlayerBuildQueue.Order>(order);
+    }
+}

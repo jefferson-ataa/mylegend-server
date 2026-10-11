@@ -19,8 +19,6 @@ public class GameClient(
 {
     public GamePlayer? Player { get; set; }
 
-    // Calls the extension explicitly: it shares a name with this method, and an instance method
-    // beats an extension method in overload resolution - this.SendAsync(...) would recurse.
     public Task SendAsync<TMessage>(Opcode opcode, TMessage message, int clientId = 0) =>
         BaseClientSendExtensions.SendAsync(this, opcode, message, clientId);
 }

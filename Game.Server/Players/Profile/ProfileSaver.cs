@@ -1,0 +1,46 @@
+using Game.Database.Users;
+using Game.Database.Users.Entities;
+using Game.Server.Players.Storage;
+
+namespace Game.Server.Players.Profile;
+
+[PlayerSaver(Order = 0)]
+public sealed class ProfileSaver(UserDbContext database) : IPlayerSaver<PlayerProfile>
+{
+    public Action? Stage(int playerId, PlayerProfile profile)
+    {
+        database.Attach(new Player
+            {
+                Id = playerId,
+                NickName = profile.NickName,
+                Sex = profile.Sex,
+                Pic = profile.Pic,
+                Camp = profile.Camp,
+                Job = profile.Job,
+                Grades = profile.Grades,
+                Gp = profile.Gp,
+                Repute = profile.Repute,
+                Point = profile.Point,
+                GiftToken = profile.GiftToken,
+                NoviceProcess = profile.NoviceProcess,
+                QuestSite = profile.QuestSite.ToArray(),
+                LoginState = profile.LoginState,
+            })
+            .Modified(
+                nameof(Player.NickName),
+                nameof(Player.Sex),
+                nameof(Player.Pic),
+                nameof(Player.Camp),
+                nameof(Player.Job),
+                nameof(Player.Grades),
+                nameof(Player.Gp),
+                nameof(Player.Repute),
+                nameof(Player.Point),
+                nameof(Player.GiftToken),
+                nameof(Player.NoviceProcess),
+                nameof(Player.QuestSite),
+                nameof(Player.LoginState));
+
+        return null;
+    }
+}

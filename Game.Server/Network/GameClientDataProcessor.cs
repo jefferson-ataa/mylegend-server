@@ -18,10 +18,32 @@ public class GameClientDataProcessor(ILogger logger, int transportBufferSize, Pa
         }
 
         bool dispatched;
+        var player = gameClient.Player;
 
         try
         {
-            dispatched = await registry.TryDispatchAsync(gameClient, header, body);
+            if (player is null)
+            {
+                dispatched = await registry.TryDispatchAsync(gameClient, header, body);
+            }
+            else
+            {
+                await player.Lock.WaitAsync(gameClient.ConnectionAborted);
+
+                try
+                {
+                    if (!ReferenceEquals(player.Session, gameClient))
+                    {
+                        return;
+                    }
+
+                    dispatched = await registry.TryDispatchAsync(gameClient, header, body);
+                }
+                finally
+                {
+                    player.Lock.Release();
+                }
+            }
         }
         catch (OperationCanceledException) when (gameClient.ConnectionAborted.IsCancellationRequested)
         {

@@ -1,6 +1,6 @@
-using Game.Server.Network;
 using com.road.yishi.proto.player;
 using Game.Network.Protocol;
+using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Handlers;
 using Game.Server.Packets.Sending;
@@ -30,12 +30,9 @@ public sealed class FakeLoginRequestHandler(ILogger<FakeLoginRequestHandler> log
             return ValueTask.CompletedTask;
         }
 
-        client.Player = new GamePlayer(client)
-        {
-            PlayerId = PlayerId,
-            NickName = NickName,
-            LoginKey = message.Key,
-        };
+        var player = new GamePlayer(PlayerId);
+        player.Bind(client);
+        client.Player = player;
 
         var playerMsg = new PlayerMsg
         {

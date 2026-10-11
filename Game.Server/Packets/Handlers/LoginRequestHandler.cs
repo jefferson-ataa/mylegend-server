@@ -1,16 +1,20 @@
-using Game.Server.Network;
 using com.road.yishi.proto.player;
 using Game.Network.Protocol;
+using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
-using Game.Server.Players;
+using Game.Server.Players.Authentication;
+using Game.Server.World;
 using Microsoft.Extensions.Logging;
 
 namespace Game.Server.Packets.Handlers;
 
 [Packet(Opcode.LoginGateway)]
-public sealed class LoginRequestHandler(ILogger<LoginRequestHandler> logger) : PacketHandler<LoginReqMsg>
+public sealed class LoginRequestHandler(
+    LoginAuthenticator authenticator,
+    WorldManager world,
+    ILogger<LoginRequestHandler> logger) : PacketHandler<LoginReqMsg>
 {
-    public override ValueTask HandleAsync(GameClient client, PacketHeader header, LoginReqMsg message)
+    public override async ValueTask HandleAsync(GameClient client, PacketHeader header, LoginReqMsg message)
     {
         if (!LoginKeyExchangeHandler.TryApply(client, message))
         {
@@ -20,26 +24,33 @@ public sealed class LoginRequestHandler(ILogger<LoginRequestHandler> logger) : P
                 string.Join(',', message.Ekeys ?? []));
 
             client.Disconnect();
-
-            return ValueTask.CompletedTask;
+            return;
         }
 
-        logger.LogInformation(
-            "LoginReqMsg from client {ClientId}: headerClientId={HeaderClientId} key={Key}",
-            client.Id,
-            header.ClientId,
-            message.Key);
+        var playerId = header.ClientId;
 
-        client.Player = new GamePlayer(client)
+        if (!await authenticator.AuthenticateAsync(playerId, message.Key, client.ConnectionAborted))
         {
-            PlayerId = header.ClientId,
-            LoginKey = message.Key,
-        };
+            logger.LogWarning("Dropping client {ClientId}: player {PlayerId} failed authentication", client.Id, playerId);
 
-        logger.LogWarning(
-            "Real login is not implemented yet - player {PlayerId} gets no PlayerMsg, enable FAKE_MODE to log in",
-            header.ClientId);
+            client.Disconnect();
+            return;
+        }
 
-        return ValueTask.CompletedTask;
+        if (await world.LoginAsync(playerId, client, client.ConnectionAborted) is not { } player)
+        {
+            logger.LogWarning("Dropping client {ClientId}: player {PlayerId} could not be loaded", client.Id, playerId);
+
+            client.Disconnect();
+            return;
+        }
+
+        client.Player = player;
+
+        logger.LogInformation(
+            "Player {PlayerId} '{NickName}' logged in from client {ClientId}",
+            playerId,
+            player.Profile.NickName,
+            client.Id);
     }
 }

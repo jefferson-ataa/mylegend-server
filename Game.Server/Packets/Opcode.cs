@@ -3,6 +3,7 @@ namespace Game.Server.Packets;
 public enum Opcode : ushort
 {
     LoginGateway = 20001,
+    LoginOther = 3842,
     PlayerInfo = 3,
     LoginLoadReq = 8224,
 
