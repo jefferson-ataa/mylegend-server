@@ -80,7 +80,7 @@ internal sealed class GameServiceBootstrapper
                 return await TemplateImportRunner.RunNewbieAsync(options.NewbieFile!);
 
             case ServiceCommand.CreatePlayer:
-                return await PlayerCreationRunner.RunAsync(options.UserName!, options.NickName!);
+                return await PlayerCreationRunner.RunAsync(options.UserName!, options.NickName!, options.NewAccount);
 
             case ServiceCommand.Install:
             case ServiceCommand.Uninstall:

@@ -7,6 +7,7 @@ public sealed record GameRules(
     GameRules.GoldRules Gold,
     GameRules.BuildingUnlockRules BuildingUnlocks,
     GameRules.StarterKitRules StarterKit,
+    GameRules.StarterKitRules NewAccountKit,
     GameRules.TutorialRules Tutorial)
 {
     public const string FileName = "game-rules.json";

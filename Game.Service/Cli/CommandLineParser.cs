@@ -6,12 +6,12 @@ internal static class CommandLineParser
 {
     private static readonly HashSet<string> KnownOptions = new(StringComparer.OrdinalIgnoreCase)
     {
-        "help", "install", "uninstall", "name", "displayName", "description", "import-templates", "import-newbie", "create-player", "nick",
+        "help", "install", "uninstall", "name", "displayName", "description", "import-templates", "import-newbie", "create-player", "nick", "new",
     };
 
     private static readonly HashSet<string> CreatePlayerOptions = new(StringComparer.OrdinalIgnoreCase)
     {
-        "create-player", "nick",
+        "create-player", "nick", "new",
     };
 
     internal static CommandLineParseResult Parse(string[] args)
@@ -73,7 +73,7 @@ internal static class CommandLineParser
         {
             if (options.Keys.Any(key => !CreatePlayerOptions.Contains(key)))
             {
-                return CommandLineParseResult.Failure("Option --create-player can only be combined with --nick");
+                return CommandLineParseResult.Failure("Option --create-player can only be combined with --nick and --new");
             }
 
             if (string.IsNullOrWhiteSpace(userName))
@@ -86,11 +86,17 @@ internal static class CommandLineParser
                 return CommandLineParseResult.Failure("Option --nick requires a non-empty value");
             }
 
+            if (options.TryGetValue("new", out var newValue) && newValue is not null)
+            {
+                return CommandLineParseResult.Failure("Option --new takes no value");
+            }
+
             return CommandLineParseResult.Success(new CommandLineOptions
             {
                 Command = ServiceCommand.CreatePlayer,
                 UserName = userName,
                 NickName = nickName ?? userName,
+                NewAccount = options.ContainsKey("new"),
             });
         }
 

@@ -20,8 +20,9 @@ internal static class HelpText
                Game.Service.exe --import-newbie=<file>
                                                        Migrate the template database and import the
                                                        decompressed newbie.xml (the tutorial nodes)
-               Game.Service.exe --create-player=<user> [--nick=<nick>]
-                                                       Create a player with the starter kit (development)
+               Game.Service.exe --create-player=<user> [--nick=<nick>] [--new]
+                                                       Create a player with the starter kit (development);
+                                                       --new uses the fresh-account kit (novice 0, no buildings)
                Game.Service.exe --help                 Show this help
 
              Options:

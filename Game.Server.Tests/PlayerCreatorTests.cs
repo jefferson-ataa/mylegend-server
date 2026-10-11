@@ -19,7 +19,7 @@ public class PlayerCreatorTests
     {
         using var creator = CreatorWith(TestRules.Default.StarterKit.Buildings.Value.Select(building => building.TemplateId));
 
-        var player = creator.Value.Build(new Account { UserName = "dev" }, "Heroi", (26, 46), Now);
+        var player = creator.Value.Build(TestRules.Default.StarterKit, new Account { UserName = "dev" }, "Heroi", (26, 46), Now);
 
         Assert.Equal("Heroi", player.NickName);
         Assert.Equal(7, player.Grades);
@@ -42,11 +42,30 @@ public class PlayerCreatorTests
     }
 
     [Fact]
+    public void BuildsAFreshAccountAtTheStartOfTheTrainingCampaignWithoutBuildings()
+    {
+        using var creator = CreatorWith([]);
+
+        var player = creator.Value.Build(TestRules.Default.NewAccountKit, new Account { UserName = "dev" }, "Novato", (26, 46), Now);
+
+        Assert.Equal((0, 1, 0, 0), (player.NoviceProcess, player.Grades, player.Gp, player.GiftToken));
+        Assert.Equal((1, 2, 1, 2), (player.Sex, player.Pic, player.Camp, player.Job));
+        Assert.Equal(new byte[255], player.QuestSite);
+
+        var castle = player.Castle!;
+
+        Assert.Equal((100000031, 26, 46), (castle.MapId, castle.PosX, castle.PosY));
+        Assert.Equal((0, 0), (castle.Gold, castle.Crystals));
+        Assert.Empty(castle.Buildings);
+        Assert.Empty(player.BuildOrders);
+    }
+
+    [Fact]
     public void RefusesToBuildWhenAStarterBuildingHasNoTemplate()
     {
         using var creator = CreatorWith([40201]);
 
-        Assert.Throws<KeyNotFoundException>(() => creator.Value.Build(new Account(), "Heroi", (26, 46), Now));
+        Assert.Throws<KeyNotFoundException>(() => creator.Value.Build(TestRules.Default.StarterKit, new Account(), "Heroi", (26, 46), Now));
     }
 
     [Theory]
@@ -58,7 +77,7 @@ public class PlayerCreatorTests
     {
         using var creator = CreatorWith([]);
 
-        var result = await creator.Value.CreateAsync(userName, nickName, CancellationToken.None);
+        var result = await creator.Value.CreateAsync(userName, nickName, TestRules.Default.StarterKit, CancellationToken.None);
 
         Assert.False(result.Succeeded);
         Assert.Equal(expected, result.Failure);
@@ -84,7 +103,7 @@ public class PlayerCreatorTests
             .Options);
 
         return new DisposableCreator(
-            new PlayerCreator(userContext, catalog, TestRules.Default, TimeProvider.System, NullLogger<PlayerCreator>.Instance),
+            new PlayerCreator(userContext, catalog, TimeProvider.System, NullLogger<PlayerCreator>.Instance),
             userContext);
     }
 

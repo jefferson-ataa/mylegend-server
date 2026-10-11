@@ -13,7 +13,6 @@ namespace Game.Server.Logic.Creation;
 public sealed class PlayerCreator(
     UserDbContext database,
     TemplateCatalog templates,
-    GameRules rules,
     TimeProvider clock,
     ILogger<PlayerCreator> logger)
 {
@@ -21,7 +20,11 @@ public sealed class PlayerCreator(
     public const int MaxNickNameLength = 32;
     public const int QuestSiteLength = 255;
 
-    public async Task<PlayerCreationResult> CreateAsync(string userName, string nickName, CancellationToken cancellationToken)
+    public async Task<PlayerCreationResult> CreateAsync(
+        string userName,
+        string nickName,
+        GameRules.StarterKitRules kit,
+        CancellationToken cancellationToken)
     {
         userName = userName.Trim();
         nickName = nickName.Trim();
@@ -41,8 +44,6 @@ public sealed class PlayerCreator(
             return PlayerCreationResult.Failed(PlayerCreationFailure.NickNameTaken);
         }
 
-        var kit = rules.StarterKit;
-
         var occupied = (await database.Castles
                 .Where(castle => castle.MapId == kit.CastleMapId.Value)
                 .Select(castle => new { castle.PosX, castle.PosY })
@@ -58,16 +59,17 @@ public sealed class PlayerCreator(
         var account = await database.Accounts.FirstOrDefaultAsync(existing => existing.UserName == userName, cancellationToken)
             ?? database.Accounts.Add(new Account { UserName = userName }).Entity;
 
-        var player = Build(account, nickName, position, clock.GetUtcNow().UtcDateTime);
+        var player = Build(kit, account, nickName, position, clock.GetUtcNow().UtcDateTime);
 
         database.Players.Add(player);
         await database.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(
-            "Created player {PlayerId} '{NickName}' for account '{UserName}' with castle at {MapId} ({PosX}, {PosY})",
+            "Created player {PlayerId} '{NickName}' for account '{UserName}' at novice {NoviceProcess} with castle at {MapId} ({PosX}, {PosY})",
             player.Id,
             nickName,
             userName,
+            kit.NoviceProcess.Value,
             kit.CastleMapId.Value,
             position.PosX,
             position.PosY);
@@ -75,10 +77,8 @@ public sealed class PlayerCreator(
         return new PlayerCreationResult(null, player.Id, position.PosX, position.PosY);
     }
 
-    internal Player Build(Account account, string nickName, (int PosX, int PosY) position, DateTime now)
+    internal Player Build(GameRules.StarterKitRules kit, Account account, string nickName, (int PosX, int PosY) position, DateTime now)
     {
-        var kit = rules.StarterKit;
-
         foreach (var building in kit.Buildings.Value)
         {
             templates.Get<BuildingTempInfo>(building.TemplateId);
@@ -118,16 +118,18 @@ public sealed class PlayerCreator(
                     })
                     .ToList(),
             },
-            BuildOrders =
-            [
-                new BuildOrder
-                {
-                    OrderId = 1,
-                    OrderType = (int)BuildOrderType.Building,
-                    BeginTime = now,
-                    NeedTime = 0,
-                },
-            ],
+            BuildOrders = kit.Buildings.Value.Count == 0
+                ? []
+                :
+                [
+                    new BuildOrder
+                    {
+                        OrderId = 1,
+                        OrderType = (int)BuildOrderType.Building,
+                        BeginTime = now,
+                        NeedTime = 0,
+                    },
+                ],
         };
     }
 

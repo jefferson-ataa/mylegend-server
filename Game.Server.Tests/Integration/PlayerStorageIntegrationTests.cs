@@ -56,6 +56,22 @@ public class PlayerStorageIntegrationTests
     }
 
     [SqlServerFact]
+    public async Task LoadsAFreshAccountWithACastleButNoBuildingsNorQueue()
+    {
+        await using var database = await TestUserDatabase.CreateAsync();
+        var playerId = await database.CreatePlayerAsync("Novato", newAccount: true);
+
+        var player = await database.Loads.LoadAsync(playerId, CancellationToken.None);
+
+        Assert.NotNull(player);
+        Assert.Equal((0, 1), (player.Profile.NoviceProcess, player.Profile.Grades));
+        Assert.Equal(255, player.Profile.QuestSite.Length);
+        Assert.Equal((100000031, 26, 46), (player.Castle.MapId, player.Castle.PosX, player.Castle.PosY));
+        Assert.Empty(player.Buildings.All);
+        Assert.Empty(player.BuildQueue.All);
+    }
+
+    [SqlServerFact]
     public async Task AnUnknownPlayerLoadsAsNull()
     {
         await using var database = await TestUserDatabase.CreateAsync();

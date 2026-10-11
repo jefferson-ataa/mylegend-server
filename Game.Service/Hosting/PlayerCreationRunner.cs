@@ -1,4 +1,5 @@
 using Game.Database.Configuration;
+using Game.Server.Infrastructure;
 using Game.Server.Logic.Creation;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
@@ -7,7 +8,7 @@ namespace Game.Service.Hosting;
 
 internal static class PlayerCreationRunner
 {
-    internal static async Task<int> RunAsync(string userName, string nickName)
+    internal static async Task<int> RunAsync(string userName, string nickName, bool newAccount)
     {
         await using var provider = ServiceRegistry.BuildProvider();
 
@@ -25,7 +26,10 @@ internal static class PlayerCreationRunner
 
         await using var scope = provider.CreateAsyncScope();
 
-        var result = await scope.ServiceProvider.GetRequiredService<PlayerCreator>().CreateAsync(userName, nickName, CancellationToken.None);
+        var rules = scope.ServiceProvider.GetRequiredService<GameRules>();
+        var kit = newAccount ? rules.NewAccountKit : rules.StarterKit;
+
+        var result = await scope.ServiceProvider.GetRequiredService<PlayerCreator>().CreateAsync(userName, nickName, kit, CancellationToken.None);
 
         if (!result.Succeeded)
         {

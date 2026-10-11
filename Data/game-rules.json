@@ -177,6 +177,116 @@
       "source": "Copied from the capture of 2026-10-11, an account at level 7. Templates say the Residence comes from Barracks level 2, so a fresh account may start without it."
     }
   },
+  "newAccountKit": {
+    "sex": {
+      "value": 1,
+      "status": "choice",
+      "description": "Sex of a player created with --create-player --new.",
+      "source": "Same hero as the account captured on 2026-10-11 (the Archer). In the real flow the hero comes from /visualizeregister (Docs/21)."
+    },
+    "pic": {
+      "value": 2,
+      "status": "choice",
+      "description": "Portrait (GameHeroTemp template 1-6) of a player created with --create-player --new.",
+      "source": "Same hero as the account captured on 2026-10-11 (the Archer). In the real flow the hero comes from /visualizeregister (Docs/21)."
+    },
+    "camp": {
+      "value": 1,
+      "status": "observed",
+      "description": "Camp of a new player.",
+      "source": "The registration screen always sends camp=1 (Loading register/MainFigureView.as:153)."
+    },
+    "job": {
+      "value": 2,
+      "status": "choice",
+      "description": "Class of a player created with --create-player --new; must match the portrait's GameHeroTemp Job.",
+      "source": "Same hero as the account captured on 2026-10-11 (the Archer). In the real flow the hero comes from /visualizeregister (Docs/21)."
+    },
+    "grades": {
+      "value": 1,
+      "status": "inferred",
+      "description": "Player level of a fresh account.",
+      "source": "The player heroes of GameHeroTemp (templates 1-6) have Grades=1; the HTTP /login reserves the character at level 1."
+    },
+    "gp": {
+      "value": 0,
+      "status": "inferred",
+      "description": "Experience of a fresh account.",
+      "source": "Nothing has been earned before the training campaign."
+    },
+    "giftToken": {
+      "value": 0,
+      "status": "inferred",
+      "description": "Gift tokens of a fresh account.",
+      "source": "The captured value (2) belongs to an account in the middle of the tutorial; a fresh account is assumed to have none."
+    },
+    "noviceProcess": {
+      "value": 0,
+      "status": "inferred",
+      "description": "Tutorial step of a fresh account: the start of the training campaign.",
+      "source": "The client saves novice 0 right after registration (register/MainFigureView.as:236, isSkipNewbie is never set); Docs/18."
+    },
+    "questSiteHex": {
+      "value": "",
+      "status": "inferred",
+      "description": "First bytes of the quest bit mask of a fresh account, in hex; the rest of the 255 bytes are zero.",
+      "source": "No quest is finished before the training campaign."
+    },
+    "castleMapId": {
+      "value": 100000031,
+      "status": "observed",
+      "description": "World map of a new castle.",
+      "source": "Capture of 2026-10-11."
+    },
+    "castleOriginX": {
+      "value": 26,
+      "status": "observed",
+      "description": "X of the first position tried for a new castle; the allocator searches outwards from it.",
+      "source": "Captures of 2026-09-20 and 2026-10-11: castle at (26, 46)."
+    },
+    "castleOriginY": {
+      "value": 46,
+      "status": "observed",
+      "description": "Y of the first position tried for a new castle.",
+      "source": "Captures of 2026-09-20 and 2026-10-11: castle at (26, 46)."
+    },
+    "castleType": {
+      "value": 1,
+      "status": "observed",
+      "description": "BaseCastleMsg.type of a new castle.",
+      "source": "Capture of 2026-10-11."
+    },
+    "castleState": {
+      "value": 1,
+      "status": "observed",
+      "description": "BaseCastleMsg.state of a new castle.",
+      "source": "Capture of 2026-10-11."
+    },
+    "castleLeftEnergy": {
+      "value": 500,
+      "status": "observed",
+      "description": "Transmitter energy of a new castle.",
+      "source": "Capture of 2026-10-11."
+    },
+    "gold": {
+      "value": 0,
+      "status": "inferred",
+      "description": "Gold of the castle of a fresh account.",
+      "source": "The tutorial quests give 11000 gold along the way and an experienced player said gold reaches 10000 once the tutorial is finished (Docs/18 section 6), so a fresh account starts with little; the exact value is unknown."
+    },
+    "crystals": {
+      "value": 0,
+      "status": "confirmed",
+      "description": "Crystals of a new castle.",
+      "source": "Confirmed by an experienced player on 2026-10-11: a new account starts with no crystals and no diamonds. Before: Captures of 2026-09-20 and 2026-10-11 (1000 on accounts at levels 5 and 7)."
+    },
+    "buildings": {
+      "value": [],
+      "status": "inferred",
+      "description": "Buildings of a fresh account: none; the 8281 creates the first ones and the build queue.",
+      "source": "The client needs no building before novice 19000, when it sends 8281 (Docs/18)."
+    }
+  },
   "tutorial": {
     "initialCastleBuildings": {
       "value": [

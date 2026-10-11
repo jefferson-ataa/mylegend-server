@@ -50,11 +50,12 @@ internal sealed class TestUserDatabase : IAsyncDisposable
         return new TestUserDatabase(services);
     }
 
-    public async Task<int> CreatePlayerAsync(string nickName)
+    public async Task<int> CreatePlayerAsync(string nickName, bool newAccount = false)
     {
         await using var scope = Services.CreateAsyncScope();
 
-        var result = await scope.ServiceProvider.GetRequiredService<PlayerCreator>().CreateAsync(nickName.ToLowerInvariant(), nickName, CancellationToken.None);
+        var kit = newAccount ? TestRules.Default.NewAccountKit : TestRules.Default.StarterKit;
+        var result = await scope.ServiceProvider.GetRequiredService<PlayerCreator>().CreateAsync(nickName.ToLowerInvariant(), nickName, kit, CancellationToken.None);
 
         return result.Succeeded ? result.PlayerId : throw new InvalidOperationException($"Could not create {nickName}: {result.Failure}");
     }

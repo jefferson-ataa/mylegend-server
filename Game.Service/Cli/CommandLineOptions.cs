@@ -19,4 +19,6 @@ internal sealed record CommandLineOptions
     internal string? UserName { get; init; }
 
     internal string? NickName { get; init; }
+
+    internal bool NewAccount { get; init; }
 }
