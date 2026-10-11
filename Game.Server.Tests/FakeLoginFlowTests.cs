@@ -32,10 +32,10 @@ public class FakeLoginFlowTests
 
             var login = TestPackets.Encrypt(
                 new StreamCipher(),
-                Opcode.LoginReqMsg,
+                Opcode.LoginGateway,
                 new LoginReqMsg { Key = "03164f53fd73b80cfcda975c50767150", Ekeys = Array.ConvertAll(Ekeys, value => (int)value) },
                 clientId: 1001);
-            var loginDataRequest = TestPackets.Encrypt(new StreamCipher(Ekeys), Opcode.PlayerDataMsg, new PlayerDataMsg { User = true }, clientId: 1001);
+            var loginDataRequest = TestPackets.Encrypt(new StreamCipher(Ekeys), Opcode.LoginLoadReq, new PlayerDataMsg { User = true }, clientId: 1001);
 
             var stream = client.GetStream();
             byte[] segment = [.. login, .. loginDataRequest];
@@ -45,18 +45,18 @@ public class FakeLoginFlowTests
 
             Assert.Equal(
                 [
-                    Opcode.PlayerMsg,
-                    Opcode.SystemPropertyMsg,
-                    Opcode.VersionMsg,
-                    Opcode.PlayerAASRefreshMsg,
-                    Opcode.ChallengeCoolTimeMsg,
-                    Opcode.SNSInfoMsg,
-                    Opcode.BaseCastleMsg,
-                    Opcode.BuildingInfoListMsg,
-                    Opcode.BuildOrderList,
-                    Opcode.FriendRelationList,
-                    Opcode.LoadFarmRsp,
-                    Opcode.LoginStateMsg,
+                    Opcode.PlayerInfo,
+                    Opcode.SendSysProperty,
+                    Opcode.SendVersion,
+                    Opcode.PlayerAasRefresh,
+                    Opcode.ChallengeTime,
+                    Opcode.SnsReq,
+                    Opcode.LoadCastle,
+                    Opcode.LoadBuild,
+                    Opcode.LoadBuildOrder,
+                    Opcode.LoadFriendList,
+                    Opcode.LoadWater,
+                    Opcode.PlayerLoginState,
                 ],
                 packets.Select(packet => (Opcode)packet.Header.Code));
 

@@ -23,7 +23,7 @@ public class GameClientDataProcessorTests
         byte[] stream =
         [
             .. TestPackets.Encrypt(cipher, 9006, []),
-            .. TestPackets.Encrypt(cipher, (ushort)Opcode.LoginReqMsg, [0xFF, 0xFF, 0xFF]),
+            .. TestPackets.Encrypt(cipher, (ushort)Opcode.LoginGateway, [0xFF, 0xFF, 0xFF]),
             .. TestPackets.Encrypt(cipher, 9005, []),
         ];
 

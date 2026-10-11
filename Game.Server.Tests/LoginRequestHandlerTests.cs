@@ -20,7 +20,7 @@ public class LoginRequestHandlerTests
             Ekeys = [15, 37, 184, 242, 135, 141, 131, 131],
         };
         var client = FakeClientFactory.Create();
-        var header = TestPacketHeader.For(Opcode.LoginReqMsg, clientId: 287);
+        var header = TestPacketHeader.For(Opcode.LoginGateway, clientId: 287);
 
         Assert.Null(client.Player);
 
@@ -42,7 +42,7 @@ public class LoginRequestHandlerTests
         var message = new LoginReqMsg { Key = "03164f53fd73b80cfcda975c50767150", Ekeys = ekeys };
         var client = FakeClientFactory.Create();
 
-        await CreateHandler().HandleAsync(client, TestPacketHeader.For(Opcode.LoginReqMsg, clientId: 287), message);
+        await CreateHandler().HandleAsync(client, TestPacketHeader.For(Opcode.LoginGateway, clientId: 287), message);
 
         Assert.False(client.IsConnected);
         Assert.Null(client.Player);

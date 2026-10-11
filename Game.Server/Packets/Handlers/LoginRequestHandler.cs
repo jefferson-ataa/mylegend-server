@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Game.Server.Packets.Handlers;
 
-[Packet(Opcode.LoginReqMsg)]
+[Packet(Opcode.LoginGateway)]
 public sealed class LoginRequestHandler(ILogger<LoginRequestHandler> logger) : PacketHandler<LoginReqMsg>
 {
     public override ValueTask HandleAsync(GameClient client, PacketHeader header, LoginReqMsg message)

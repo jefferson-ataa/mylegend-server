@@ -43,7 +43,7 @@ public class BaseClientSendExtensionsTests
                 Ekeys = [15, 37, 184, 242, 135, 141, 131, 131],
             };
 
-            await baseClient.SendAsync(Opcode.LoginReqMsg, message, clientId: 1001);
+            await baseClient.SendAsync(Opcode.LoginGateway, message, clientId: 1001);
 
             var receiveBuffer = new byte[512];
             var bytesRead = await connectingClient.GetStream().ReadAsync(receiveBuffer);
@@ -54,7 +54,7 @@ public class BaseClientSendExtensionsTests
             var result = decoder.TryReadPacket(out var header, out var packet);
 
             Assert.Equal(FrameResult.PacketReady, result);
-            Assert.Equal((ushort)Opcode.LoginReqMsg, header.Code);
+            Assert.Equal((ushort)Opcode.LoginGateway, header.Code);
             Assert.Equal(1001, header.ClientId);
 
             var decoded = Serializer.Deserialize<LoginReqMsg>(packet.AsSpan(PacketHeader.Size));

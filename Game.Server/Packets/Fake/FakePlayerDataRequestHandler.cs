@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Game.Server.Packets.Fake;
 
-[FakePacket(Opcode.PlayerDataMsg)]
+[FakePacket(Opcode.LoginLoadReq)]
 public sealed class FakePlayerDataRequestHandler(ILogger<FakePlayerDataRequestHandler> logger) : PacketHandler<PlayerDataMsg>
 {
     private const int PlayerId = 1001;
@@ -58,13 +58,13 @@ public sealed class FakePlayerDataRequestHandler(ILogger<FakePlayerDataRequestHa
     {
         var now = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
 
-        _ = client.SendAsync(Opcode.SystemPropertyMsg, new SystemPropertyMsg
+        _ = client.SendAsync(Opcode.SendSysProperty, new SystemPropertyMsg
         {
             SysCurtime = now,
             sysstarTime = now,
         });
 
-        _ = client.SendAsync(Opcode.VersionMsg, new VersionMsg
+        _ = client.SendAsync(Opcode.SendVersion, new VersionMsg
         {
             OpenVersion = false,
             VersionId = 0,
@@ -72,14 +72,14 @@ public sealed class FakePlayerDataRequestHandler(ILogger<FakePlayerDataRequestHa
             Module = 0,
         });
 
-        _ = client.SendAsync(Opcode.PlayerAASRefreshMsg, new PlayerAASRefreshMsg
+        _ = client.SendAsync(Opcode.PlayerAasRefresh, new PlayerAASRefreshMsg
         {
             aasOnlineTime = 0,
             isCloseAAS = true,
             sysSwitch = false,
         });
 
-        _ = client.SendAsync(Opcode.ChallengeCoolTimeMsg, new ChallengeCoolTimeMsg
+        _ = client.SendAsync(Opcode.ChallengeTime, new ChallengeCoolTimeMsg
         {
             LeftTime = 0,
             ChallengeCount = 0,
@@ -88,7 +88,7 @@ public sealed class FakePlayerDataRequestHandler(ILogger<FakePlayerDataRequestHa
             totalbuyCount = 0,
         });
 
-        _ = client.SendAsync(Opcode.SNSInfoMsg, new SNSInfoMsg
+        _ = client.SendAsync(Opcode.SnsReq, new SNSInfoMsg
         {
             Id = PlayerId,
             UserId = PlayerId,
@@ -98,7 +98,7 @@ public sealed class FakePlayerDataRequestHandler(ILogger<FakePlayerDataRequestHa
             HeadId = Pic,
         });
 
-        _ = client.SendAsync(Opcode.BaseCastleMsg, new BaseCastleMsg
+        _ = client.SendAsync(Opcode.LoadCastle, new BaseCastleMsg
         {
             Id = CastleId,
             MapId = MapId,
@@ -119,14 +119,14 @@ public sealed class FakePlayerDataRequestHandler(ILogger<FakePlayerDataRequestHa
             VipType = 1,
         });
 
-        _ = client.SendAsync(Opcode.BuildingInfoListMsg, new BuildingInfoListMsg { Result = true });
+        _ = client.SendAsync(Opcode.LoadBuild, new BuildingInfoListMsg { Result = true });
 
-        _ = client.SendAsync(Opcode.BuildOrderList, new BuildOrderList());
+        _ = client.SendAsync(Opcode.LoadBuildOrder, new BuildOrderList());
 
-        _ = client.SendAsync(Opcode.FriendRelationList, new FriendRelationList { MaxPage = 1, CurPage = 1 });
+        _ = client.SendAsync(Opcode.LoadFriendList, new FriendRelationList { MaxPage = 1, CurPage = 1 });
 
-        _ = client.SendAsync(Opcode.LoadFarmRsp, new LoadFarmRsp());
+        _ = client.SendAsync(Opcode.LoadWater, new LoadFarmRsp());
 
-        _ = client.SendAsync(Opcode.LoginStateMsg, new LoginStateMsg { PlayerId = PlayerId, State = 1 });
+        _ = client.SendAsync(Opcode.PlayerLoginState, new LoginStateMsg { PlayerId = PlayerId, State = 1 });
     }
 }

@@ -10,7 +10,7 @@ internal sealed class FixtureMessageA;
 
 internal sealed class FixtureMessageB;
 
-[Packet(Opcode.LoginReqMsg)]
+[Packet(Opcode.LoginGateway)]
 internal sealed class RealHandlerForFakeOverride : PacketHandler<LoginReqMsg>
 {
     internal static bool WasCalled { get; set; }
@@ -23,7 +23,7 @@ internal sealed class RealHandlerForFakeOverride : PacketHandler<LoginReqMsg>
     }
 }
 
-[FakePacket(Opcode.LoginReqMsg)]
+[FakePacket(Opcode.LoginGateway)]
 internal sealed class FakeHandlerOverridingReal : PacketHandler<LoginReqMsg>
 {
     internal static bool WasCalled { get; set; }

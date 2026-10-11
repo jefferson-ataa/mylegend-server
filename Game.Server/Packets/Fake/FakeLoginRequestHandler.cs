@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Game.Server.Packets.Fake;
 
-[FakePacket(Opcode.LoginReqMsg)]
+[FakePacket(Opcode.LoginGateway)]
 public sealed class FakeLoginRequestHandler(ILogger<FakeLoginRequestHandler> logger) : PacketHandler<LoginReqMsg>
 {
     private const int PlayerId = 1001;
@@ -50,7 +50,7 @@ public sealed class FakeLoginRequestHandler(ILogger<FakeLoginRequestHandler> log
             NoviceProcess = NoviceProcess,
         };
 
-        _ = client.SendAsync(Opcode.PlayerMsg, playerMsg, clientId: PlayerId);
+        _ = client.SendAsync(Opcode.PlayerInfo, playerMsg, clientId: PlayerId);
 
         logger.LogWarning(
             "[FAKE MODE] Sent fabricated PlayerMsg to client {ClientId} in response to LoginReqMsg",

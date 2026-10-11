@@ -37,7 +37,7 @@ public class GamePlayerTests
 
             var player = new GamePlayer(gameClient) { PlayerId = 287, NickName = "Xiaojian" };
 
-            await player.SendAsync(Opcode.LoginStateMsg, new LoginStateMsg { PlayerId = 287, State = 1 });
+            await player.SendAsync(Opcode.PlayerLoginState, new LoginStateMsg { PlayerId = 287, State = 1 });
 
             var receiveBuffer = new byte[512];
             var bytesRead = await connectingClient.GetStream().ReadAsync(receiveBuffer);
@@ -46,7 +46,7 @@ public class GamePlayerTests
             decoder.Append(receiveBuffer.AsSpan(0, bytesRead));
 
             Assert.Equal(FrameResult.PacketReady, decoder.TryReadPacket(out var header, out var packet));
-            Assert.Equal((ushort)Opcode.LoginStateMsg, header.Code);
+            Assert.Equal((ushort)Opcode.PlayerLoginState, header.Code);
 
             Assert.Equal(287, header.ClientId);
 

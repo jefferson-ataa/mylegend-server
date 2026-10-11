@@ -18,7 +18,7 @@ public class PacketHandlerRegistryTests
         });
         var client = FakeClientFactory.Create();
 
-        var dispatched = await TestServices.CreateRegistry().TryDispatchAsync(client, TestPacketHeader.For(Opcode.LoginReqMsg), body);
+        var dispatched = await TestServices.CreateRegistry().TryDispatchAsync(client, TestPacketHeader.For(Opcode.LoginGateway), body);
 
         Assert.True(dispatched);
     }
@@ -83,7 +83,7 @@ public class PacketHandlerRegistryTests
 
         var dispatched = await registry.TryDispatchAsync(
             FakeClientFactory.Create(),
-            TestPacketHeader.For(Opcode.LoginReqMsg),
+            TestPacketHeader.For(Opcode.LoginGateway),
             TestPackets.Serialize(new LoginReqMsg()));
 
         Assert.True(dispatched);
@@ -102,7 +102,7 @@ public class PacketHandlerRegistryTests
 
         await registry.TryDispatchAsync(
             FakeClientFactory.Create(),
-            TestPacketHeader.For(Opcode.LoginReqMsg),
+            TestPacketHeader.For(Opcode.LoginGateway),
             TestPackets.Serialize(new LoginReqMsg()));
 
         Assert.False(RealHandlerForFakeOverride.WasCalled);
