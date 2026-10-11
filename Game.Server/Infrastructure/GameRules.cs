@@ -7,7 +7,7 @@ public sealed record GameRules(GameRules.GoldRules Gold, GameRules.BuildingUnloc
 {
     public const string FileName = "game-rules.json";
 
-    private static readonly string[] Statuses = ["observed", "inferred", "choice"];
+    private static readonly string[] Statuses = ["observed", "confirmed", "inferred", "choice"];
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {

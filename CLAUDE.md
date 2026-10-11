@@ -101,7 +101,7 @@ Sem um desses ganhos, **não** se cria classe, serviço, record ou enum: nada de
 ### 3.2.2 Arquivos de dados e regras inferidas (obrigatória)
 
 - **Nenhum `.json` de dados mora dentro de um projeto.** Todos ficam em `Data/` na raiz da solução, são copiados para `<saída>/Data` no build e lidos do disco em tempo de execução (nada de `EmbeddedResource`) — dá para trocar um valor sem recompilar.
-- **Todo valor que não sai de um template nem do protocolo é um parâmetro do `Data/game-rules.json`**, nunca uma constante no código: o que foi inferido (níveis de liberação, limite de ouro com Armazém), escolhido pelo servidor (produção offline) ou copiado de uma captura (o kit inicial). Cada parâmetro tem `value`, `status` (`observed`, `inferred` ou `choice`), `description` e `source` — de onde o valor veio.
+- **Todo valor que não sai de um template nem do protocolo é um parâmetro do `Data/game-rules.json`**, nunca uma constante no código: o que foi inferido (níveis de liberação, limite de ouro com Armazém), escolhido pelo servidor (produção offline) ou copiado de uma captura (o kit inicial). Cada parâmetro tem `value`, `status` (`observed` — visto numa captura; `confirmed` — confirmado por jogador experiente; `inferred` — deduzido; `choice` — decisão do servidor), `description` e `source` — de onde o valor veio.
 - O `GameRules` (`Infrastructure/`) carrega o arquivo na inicialização e o servidor **não sobe** se faltar um parâmetro, sobrar um desconhecido ou um `status` for inválido. Parâmetro novo = entrada no JSON + propriedade no record da seção.
 
 ### 3.3 Organização de módulos/serviços

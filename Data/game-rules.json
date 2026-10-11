@@ -2,41 +2,41 @@
   "gold": {
     "baseMax": {
       "value": 10000,
-      "status": "observed",
+      "status": "confirmed",
       "description": "Gold limit of a castle without a Depot (CastleYieldMsg.gold_max).",
-      "source": "Captures of 2026-09-20 and 2026-10-11: gold_max = 10000 on an account without a Depot."
+      "source": "Confirmed by an experienced player on 2026-10-11: 10000 without a Depot. Before: Captures of 2026-09-20 and 2026-10-11: gold_max = 10000 on an account without a Depot."
     },
     "depotRaisesMax": {
       "value": true,
-      "status": "inferred",
+      "status": "confirmed",
       "description": "When true, a castle with a Depot uses the Depot template's Property2 as its gold limit (450000 at level 1) instead of baseMax.",
-      "source": "BuildingTempInfo of the Depot (301xx) carries Property2 = 450000..13860000 and its Activity text talks about the gold limit; no capture with a Depot exists."
+      "source": "Confirmed by an experienced player on 2026-10-11: the Depot raises the limit to 450000 at level 1. Before: BuildingTempInfo of the Depot (301xx) carries Property2 = 450000..13860000 and its Activity text talks about the gold limit; no capture with a Depot exists."
     },
     "accruesOffline": {
       "value": true,
-      "status": "choice",
+      "status": "confirmed",
       "description": "When true, gold produced while the player was offline is credited on the next login; when false, production restarts at login.",
-      "source": "Server choice following Wartune; not verified against the original server."
+      "source": "Confirmed by an experienced player on 2026-10-11: gold keeps being produced while offline. Before: Server choice following Wartune; not verified against the original server."
     }
   },
   "buildingUnlocks": {
     "depotPlayerLevel": {
       "value": 9,
-      "status": "inferred",
-      "description": "Player level at which the server creates the Depot (template 30101).",
-      "source": "newbie.xml, tutorial 27000 node 27015: checks player level >= 9, then waits for building 301 to exist."
+      "status": "confirmed",
+      "description": "Player level at which the server creates the Depot (template 30101). In the original server the building comes from the tutorial/quest that starts at this level; until the tutorial system exists, the server creates it at the first login at or above this level.",
+      "source": "Confirmed by an experienced player on 2026-10-11: the Depot appears at level 9, through a tutorial/quest. Before: newbie.xml, tutorial 27000 node 27015: checks player level >= 9, then waits for building 301 to exist."
     },
     "seminaryPlayerLevel": {
       "value": 18,
-      "status": "inferred",
-      "description": "Player level at which the server creates the Seminary (template 50101), which also unlocks its first technology.",
-      "source": "newbie.xml, tutorial 37000 node 37035 (level >= 18, waits for building 501); OpenGrades.SEMINARY = 18 in the client."
+      "status": "confirmed",
+      "description": "Player level at which the server creates the Seminary (template 50101), which also unlocks its first technology. In the original server the building comes from the tutorial/quest that starts at this level; until the tutorial system exists, the server creates it at the first login at or above this level.",
+      "source": "Confirmed by an experienced player on 2026-10-11: the Seminary appears at level 18, through a tutorial/quest. Before: newbie.xml, tutorial 37000 node 37035 (level >= 18, waits for building 501); OpenGrades.SEMINARY = 18 in the client."
     },
     "refineryPlayerLevel": {
       "value": 24,
-      "status": "inferred",
-      "description": "Player level at which the server creates the Refinery (template 10101).",
-      "source": "newbie.xml, tutorial 42000 node 42035 (level >= 24, waits for building 101); quest 501 'Elevar Refinaria nv.5' requires level 24."
+      "status": "confirmed",
+      "description": "Player level at which the server creates the Refinery (template 10101). In the original server the building comes from the tutorial/quest that starts at this level; until the tutorial system exists, the server creates it at the first login at or above this level.",
+      "source": "Confirmed by an experienced player on 2026-10-11: the Refinery appears at level 24, through a tutorial/quest. Before: newbie.xml, tutorial 42000 node 42035 (level >= 24, waits for building 101); quest 501 'Elevar Refinaria nv.5' requires level 24."
     },
     "newBuildingProperty1": {
       "value": 0,
@@ -144,21 +144,33 @@
     },
     "gold": {
       "value": 10000,
-      "status": "inferred",
+      "status": "confirmed",
       "description": "Gold of a new castle.",
-      "source": "Copied from the capture of 2026-10-11 (gold full at 10000 on an account at level 7)."
+      "source": "Confirmed by an experienced player on 2026-10-11: gold goes to 10000 once the tutorial is finished. Before: Copied from the capture of 2026-10-11 (gold full at 10000 on an account at level 7)."
     },
     "crystals": {
-      "value": 1000,
-      "status": "inferred",
+      "value": 0,
+      "status": "confirmed",
       "description": "Crystals of a new castle.",
-      "source": "Captures of 2026-09-20 and 2026-10-11 (1000 on accounts at levels 5 and 7)."
+      "source": "Confirmed by an experienced player on 2026-10-11: a new account starts with no crystals and no diamonds. Before: Captures of 2026-09-20 and 2026-10-11 (1000 on accounts at levels 5 and 7)."
     },
     "buildings": {
       "value": [
-        { "templateId": 40201, "property1": 0, "property2": 0 },
-        { "templateId": 120101, "property1": 900, "property2": 0 },
-        { "templateId": 90103, "property1": 0, "property2": 5 }
+        {
+          "templateId": 40201,
+          "property1": 0,
+          "property2": 0
+        },
+        {
+          "templateId": 120101,
+          "property1": 900,
+          "property2": 0
+        },
+        {
+          "templateId": 90103,
+          "property1": 0,
+          "property2": 5
+        }
       ],
       "status": "inferred",
       "description": "Buildings of a new castle: Barracks 1, Residence 1, Town Hall 3.",
