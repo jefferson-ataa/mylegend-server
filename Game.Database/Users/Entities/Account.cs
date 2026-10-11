@@ -8,6 +8,8 @@ public sealed class Account
 
     public string PasswordHash { get; set; } = "";
 
+    public string WebPasswordHash { get; set; } = "";
+
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedAt { get; set; }

@@ -12,6 +12,7 @@ internal sealed class AccountMapping : IEntityTypeConfiguration<Account>
 
         builder.Property(account => account.UserName).HasMaxLength(64);
         builder.Property(account => account.PasswordHash).HasMaxLength(255);
+        builder.Property(account => account.WebPasswordHash).HasMaxLength(255).HasDefaultValue("");
         builder.Property(account => account.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
 
         builder.HasIndex(account => account.UserName).IsUnique();
