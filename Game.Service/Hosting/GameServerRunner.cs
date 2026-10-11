@@ -1,4 +1,5 @@
 using Game.Server.Network;
+using Game.Server.World;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 
@@ -18,6 +19,9 @@ internal static class GameServerRunner
         var gameServer = provider.GetRequiredService<GameServer>();
         await gameServer.StartAsync(shutdown.Token);
 
+        var saveScheduler = provider.GetRequiredService<PlayerSaveScheduler>();
+        saveScheduler.Start();
+
         Log.Information("Server is running, type /stop to shut down gracefully");
 
         _ = Task.Run(() => new ConsoleCommandWatcher(shutdown).WatchAsync());
@@ -25,6 +29,8 @@ internal static class GameServerRunner
         await shutdown.WaitAsync();
 
         Log.Information("Shutting down the game server");
+
+        await saveScheduler.StopAsync();
 
         using var stopTimeout = new CancellationTokenSource(StopTimeout);
 

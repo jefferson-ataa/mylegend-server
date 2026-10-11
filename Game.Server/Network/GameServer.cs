@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net.Sockets;
 using Game.Network.Clients;
 using Game.Network.Policy;
@@ -27,6 +28,8 @@ public sealed class GameServer(
         ? new FlashPolicyServer(settings.Address, policyPort, loggerFactory.CreateLogger<FlashPolicyServer>())
         : null;
 
+    private readonly ConcurrentDictionary<Guid, Task> _logouts = new();
+
     public override async Task StartAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -52,6 +55,14 @@ public sealed class GameServer(
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
         await base.StopAsync(cancellationToken);
+        await Task.WhenAll(_logouts.Values).WaitAsync(cancellationToken);
+
+        var failed = await world.SaveAllAsync(cancellationToken);
+
+        if (failed > 0)
+        {
+            logger.LogError("{FailedCount} players could not be saved on shutdown", failed);
+        }
 
         if (_policyServer is not null)
         {
@@ -65,13 +76,21 @@ public sealed class GameServer(
     {
         var gameClient = new GameClient(this, client, TransportBufferSize, LoggerFactory.CreateLogger<GameClient>(), processor);
 
-        gameClient.OnDisconnected += disconnected => _ = LogoutAsync(gameClient);
+        gameClient.OnDisconnected += disconnected => TrackLogout(gameClient);
 
         return gameClient;
     }
 
     protected override ClientDataProcessor GetNewDataProcessor() =>
         new GameClientDataProcessor(LoggerFactory.CreateLogger<GameClientDataProcessor>(), TransportBufferSize, registry);
+
+    private void TrackLogout(GameClient client)
+    {
+        var logout = LogoutAsync(client);
+
+        _logouts[client.Id] = logout;
+        _ = logout.ContinueWith(_ => _logouts.TryRemove(client.Id, out Task? _), TaskScheduler.Default);
+    }
 
     private async Task LogoutAsync(GameClient client)
     {

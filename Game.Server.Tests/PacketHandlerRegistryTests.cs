@@ -9,9 +9,9 @@ namespace Game.Server.Tests;
 public class PacketHandlerRegistryTests
 {
     [Theory]
-    [InlineData(false, new[] { Opcode.LoginGateway, Opcode.LoginLoadReq })]
-    [InlineData(true, new[] { Opcode.LoginGateway, Opcode.LoginLoadReq })]
-    public void RegistersTheLoginHandlersOfTheServerAssembly(bool fakeModeEnabled, Opcode[] expected)
+    [InlineData(false, new[] { Opcode.LoginGateway, Opcode.LoginLoadReq, Opcode.PlayerClientState })]
+    [InlineData(true, new[] { Opcode.LoginGateway, Opcode.LoginLoadReq, Opcode.PlayerClientState })]
+    public void RegistersTheHandlersOfTheServerAssembly(bool fakeModeEnabled, Opcode[] expected)
     {
         var registry = TestServices.CreateRegistry(fakeModeEnabled: fakeModeEnabled);
 

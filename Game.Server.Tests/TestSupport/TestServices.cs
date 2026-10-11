@@ -1,3 +1,5 @@
+using System.Net;
+using Game.Server.Infrastructure;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Fake;
 using Game.Server.Players.Storage;
@@ -23,13 +25,17 @@ internal static class TestServices
     internal static PacketHandlerRegistry CreateRegistry(IServiceProvider services, IEnumerable<Type> candidateTypes, bool fakeModeEnabled = false) =>
         new(services.GetRequiredService<IServiceScopeFactory>(), candidateTypes, fakeModeEnabled);
 
-    internal static WorldManager CreateWorld(IServiceProvider services, IEnumerable<Type>? storageTypes = null)
+    internal static WorldManager CreateWorld(
+        IServiceProvider services,
+        IEnumerable<Type>? storageTypes = null,
+        ServerSettings? settings = null,
+        TimeProvider? clock = null)
     {
         var scopeFactory = services.GetRequiredService<IServiceScopeFactory>();
         var types = (storageTypes ?? typeof(WorldManager).Assembly.GetTypes()).ToArray();
         var loads = new PlayerLoadPipeline(scopeFactory, NullLogger<PlayerLoadPipeline>.Instance, types);
         var saves = new PlayerSavePipeline(scopeFactory, loads, NullLogger<PlayerSavePipeline>.Instance, types);
 
-        return new WorldManager(loads, saves, NullLogger<WorldManager>.Instance);
+        return new WorldManager(loads, saves, settings ?? new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), clock ?? TimeProvider.System, NullLogger<WorldManager>.Instance);
     }
 }

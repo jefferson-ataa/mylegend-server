@@ -7,6 +7,7 @@ using com.road.yishi.proto.simple;
 using Game.Server.Infrastructure;
 using Game.Server.Packets;
 using Game.Server.Packets.Sending;
+using Game.Server.Players.Profile;
 
 namespace Game.Server.Players.Login;
 
@@ -81,7 +82,7 @@ public sealed class LoginPackets(ServerSettings settings, TimeProvider clock)
         _ = player.SendAsync(Opcode.PlayerLoginState, new LoginStateMsg
         {
             PlayerId = player.PlayerId,
-            State = player.Profile.LoginState,
+            State = RestorableState(player.Profile.LoginState),
         });
 
     private static BuildingInfoListMsg Buildings(GamePlayer player)
@@ -144,6 +145,9 @@ public sealed class LoginPackets(ServerSettings settings, TimeProvider clock)
             VipType = castle.VipType,
         });
     }
+
+    private static int RestorableState(int loginState) =>
+        (ClientState)loginState is ClientState.CampaignMap or ClientState.Battle ? (int)ClientState.Castle : loginState;
 
     private DateTime LocalNow() => clock.GetLocalNow().DateTime;
 

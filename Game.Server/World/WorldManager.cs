@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using com.road.yishi.proto.gateway;
+using Game.Server.Infrastructure;
 using Game.Server.Packets;
 using Game.Server.Players;
 using Game.Server.Players.Storage;
@@ -7,9 +8,18 @@ using Microsoft.Extensions.Logging;
 
 namespace Game.Server.World;
 
-public sealed class WorldManager(PlayerLoadPipeline loads, PlayerSavePipeline saves, ILogger<WorldManager> logger)
+public sealed class WorldManager(
+    PlayerLoadPipeline loads,
+    PlayerSavePipeline saves,
+    ServerSettings settings,
+    TimeProvider clock,
+    ILogger<WorldManager> logger)
 {
     public const string LoginOtherMessage = "Sua conta foi conectada em outro lugar.";
+
+    public const int SaveParallelism = 4;
+
+    public static readonly TimeSpan SaveRetryDelay = TimeSpan.FromSeconds(30);
 
     private static readonly TimeSpan KickTimeout = TimeSpan.FromSeconds(2);
 
@@ -59,6 +69,7 @@ public sealed class WorldManager(PlayerLoadPipeline loads, PlayerSavePipeline sa
             }
 
             loaded.Bind(session);
+            loaded.NextSaveAt = Now + settings.SaveInterval;
             _players[playerId] = loaded;
 
             logger.LogInformation("Player {PlayerId} loaded, {OnlineCount} in memory", playerId, _players.Count);
@@ -108,6 +119,66 @@ public sealed class WorldManager(PlayerLoadPipeline loads, PlayerSavePipeline sa
             _players.TryRemove(player.PlayerId, out _);
 
             logger.LogInformation("Player {PlayerId} logged out, {OnlineCount} in memory", player.PlayerId, _players.Count);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    public Task<int> SaveDueAsync(CancellationToken cancellationToken)
+    {
+        var now = Now;
+
+        return SaveAsync(_players.Values.Where(player => player.NextSaveAt <= now), cancellationToken);
+    }
+
+    public Task<int> SaveAllAsync(CancellationToken cancellationToken) => SaveAsync(_players.Values, cancellationToken);
+
+    private DateTime Now => clock.GetUtcNow().UtcDateTime;
+
+    private async Task<int> SaveAsync(IEnumerable<GamePlayer> players, CancellationToken cancellationToken)
+    {
+        var failed = 0;
+
+        await Parallel.ForEachAsync(
+            players.ToArray(),
+            new ParallelOptions { MaxDegreeOfParallelism = SaveParallelism, CancellationToken = cancellationToken },
+            async (player, token) =>
+            {
+                var saved = await saves.SaveAsync(player, token);
+
+                player.NextSaveAt = Now + (saved ? settings.SaveInterval : SaveRetryDelay);
+
+                if (!saved)
+                {
+                    Interlocked.Increment(ref failed);
+                }
+                else if (player.Session is null)
+                {
+                    await UnloadDetachedAsync(player, token);
+                }
+            });
+
+        return failed;
+    }
+
+    private async Task UnloadDetachedAsync(GamePlayer player, CancellationToken cancellationToken)
+    {
+        var gate = Gate(player.PlayerId);
+        await gate.WaitAsync(cancellationToken);
+
+        try
+        {
+            if (player.Session is null
+                && _players.TryGetValue(player.PlayerId, out var current)
+                && ReferenceEquals(current, player)
+                && !player.Components.Any(component => component.IsDirty))
+            {
+                _players.TryRemove(player.PlayerId, out _);
+
+                logger.LogInformation("Player {PlayerId} saved after a failed logout and unloaded", player.PlayerId);
+            }
         }
         finally
         {

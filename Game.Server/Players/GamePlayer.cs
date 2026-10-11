@@ -21,6 +21,8 @@ public sealed class GamePlayer(int playerId)
 
     public bool LoginStateSent { get; set; }
 
+    internal DateTime NextSaveAt { get; set; }
+
     public IReadOnlyCollection<PlayerComponent> Components => _components.Values;
 
     public PlayerProfile Profile => Get<PlayerProfile>();

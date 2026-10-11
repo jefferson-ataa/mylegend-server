@@ -12,6 +12,7 @@ public sealed class ServerSettings
     private const string FlashPolicyPortVariable = "FLASH_POLICY_PORT";
     private const string ServerNameVariable = "SERVER_NAME";
     private const string OpenedAtVariable = "SERVER_OPEN_DATE";
+    private const string SaveIntervalVariable = "SAVE_INTERVAL_SECONDS";
 
     private const int DefaultPort = 5004;
     private const int DefaultTransportBufferSize = 4096;
@@ -22,6 +23,8 @@ public sealed class ServerSettings
     public const string DateFormat = "yyyy-MM-dd HH:mm:ss";
     public const string DefaultServerName = "LegendOnline";
 
+    private const int DefaultSaveIntervalSeconds = 300;
+
     internal ServerSettings(
         IPAddress address,
         int port,
@@ -29,7 +32,8 @@ public sealed class ServerSettings
         int maxConnectedClients,
         int? flashPolicyPort,
         string serverName = DefaultServerName,
-        DateTime? openedAt = null)
+        DateTime? openedAt = null,
+        TimeSpan? saveInterval = null)
     {
         Address = address;
         Port = port;
@@ -38,6 +42,7 @@ public sealed class ServerSettings
         FlashPolicyPort = flashPolicyPort;
         ServerName = serverName;
         OpenedAt = openedAt ?? DateTime.Now;
+        SaveInterval = saveInterval ?? TimeSpan.FromSeconds(DefaultSaveIntervalSeconds);
     }
 
     public IPAddress Address { get; }
@@ -54,6 +59,8 @@ public sealed class ServerSettings
 
     public DateTime OpenedAt { get; }
 
+    public TimeSpan SaveInterval { get; }
+
     public static ServerSettings FromEnvironment() =>
         new(
             ParseAddress(Environment.GetEnvironmentVariable(AddressVariable)),
@@ -68,7 +75,11 @@ public sealed class ServerSettings
                 DefaultMaxConnectedClients),
             ParseOptionalPort(Environment.GetEnvironmentVariable(FlashPolicyPortVariable), FlashPolicyPortVariable, DefaultFlashPolicyPort),
             Environment.GetEnvironmentVariable(ServerNameVariable) is { Length: > 0 } serverName ? serverName.Trim() : DefaultServerName,
-            ParseOpenedAt(Environment.GetEnvironmentVariable(OpenedAtVariable)));
+            ParseOpenedAt(Environment.GetEnvironmentVariable(OpenedAtVariable)),
+            TimeSpan.FromSeconds(ParsePositiveInteger(
+                Environment.GetEnvironmentVariable(SaveIntervalVariable),
+                SaveIntervalVariable,
+                DefaultSaveIntervalSeconds)));
 
     private static DateTime? ParseOpenedAt(string? value)
     {

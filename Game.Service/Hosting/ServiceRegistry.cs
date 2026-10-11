@@ -38,6 +38,7 @@ internal static class ServiceRegistry
             .AddSingleton<PlayerLoadPipeline>()
             .AddSingleton<PlayerSavePipeline>()
             .AddSingleton<WorldManager>()
+            .AddSingleton<PlayerSaveScheduler>()
             .AddSingleton<LoginPackets>()
             .AddSingleton<GameServer>();
 
