@@ -1,3 +1,5 @@
+using Game.Server.Enums;
+
 namespace Game.Server.Packets.Dispatch;
 
 [AttributeUsage(AttributeTargets.Class, Inherited = false)]

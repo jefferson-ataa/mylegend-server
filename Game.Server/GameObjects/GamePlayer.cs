@@ -1,4 +1,4 @@
-using Game.Server.Packets;
+using Game.Server.Enums;
 
 namespace Game.Server.GameObjects;
 

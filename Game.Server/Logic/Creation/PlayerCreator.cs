@@ -2,6 +2,7 @@ using Game.Database.Templates;
 using Game.Database.Templates.Entities;
 using Game.Database.Users;
 using Game.Database.Users.Entities;
+using Game.Server.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using CastleEntity = Game.Database.Users.Entities.Castle;
@@ -20,17 +21,17 @@ public sealed class PlayerCreator(UserDbContext database, TemplateCatalog templa
 
         if (userName.Length is 0 or > MaxUserNameLength)
         {
-            return PlayerCreationResult.Failed(PlayerCreationResult.FailureReason.InvalidUserName);
+            return PlayerCreationResult.Failed(PlayerCreationFailure.InvalidUserName);
         }
 
         if (nickName.Length is 0 or > MaxNickNameLength || nickName.Contains('!'))
         {
-            return PlayerCreationResult.Failed(PlayerCreationResult.FailureReason.InvalidNickName);
+            return PlayerCreationResult.Failed(PlayerCreationFailure.InvalidNickName);
         }
 
         if (await database.Players.AnyAsync(player => player.NickName == nickName, cancellationToken))
         {
-            return PlayerCreationResult.Failed(PlayerCreationResult.FailureReason.NickNameTaken);
+            return PlayerCreationResult.Failed(PlayerCreationFailure.NickNameTaken);
         }
 
         var occupied = (await database.Castles
@@ -42,7 +43,7 @@ public sealed class PlayerCreator(UserDbContext database, TemplateCatalog templa
 
         if (CastlePositionAllocator.FindFree(StarterKit.CastleOrigin, occupied) is not { } position)
         {
-            return PlayerCreationResult.Failed(PlayerCreationResult.FailureReason.NoFreeCastlePosition);
+            return PlayerCreationResult.Failed(PlayerCreationFailure.NoFreeCastlePosition);
         }
 
         var account = await database.Accounts.FirstOrDefaultAsync(existing => existing.UserName == userName, cancellationToken)
@@ -111,7 +112,7 @@ public sealed class PlayerCreator(UserDbContext database, TemplateCatalog templa
                 new BuildOrder
                 {
                     OrderId = StarterKit.FirstBuildOrderId,
-                    OrderType = StarterKit.FirstBuildOrderType,
+                    OrderType = (int)BuildOrderType.Building,
                     BeginTime = now,
                     NeedTime = 0,
                 },

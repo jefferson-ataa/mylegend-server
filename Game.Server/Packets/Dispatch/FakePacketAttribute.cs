@@ -1,3 +1,5 @@
+using Game.Server.Enums;
+
 namespace Game.Server.Packets.Dispatch;
 
 // Deliberately a different type from PacketAttribute, not a bool flag on it: a handler marked with

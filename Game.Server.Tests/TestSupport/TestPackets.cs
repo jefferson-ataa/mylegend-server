@@ -1,5 +1,5 @@
 using Game.Network.Protocol;
-using Game.Server.Packets;
+using Game.Server.Enums;
 using ProtoBuf;
 
 namespace Game.Server.Tests.TestSupport;

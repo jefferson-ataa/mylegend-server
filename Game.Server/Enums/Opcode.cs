@@ -1,4 +1,4 @@
-namespace Game.Server.Packets;
+namespace Game.Server.Enums;
 
 public enum Opcode : ushort
 {

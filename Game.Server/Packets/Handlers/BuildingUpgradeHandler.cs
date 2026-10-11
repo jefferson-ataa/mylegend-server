@@ -2,6 +2,7 @@ using com.road.yishi.proto.building;
 using Game.Database.Templates;
 using Game.Database.Templates.Entities;
 using Game.Network.Protocol;
+using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
@@ -45,9 +46,9 @@ public sealed class BuildingUpgradeHandler(
         }
 
         var now = clock.GetUtcNow().UtcDateTime;
-        var orderType = next.MasterType is BuildingType.InternalTechnology or BuildingType.MilitaryTechnology
-            ? PlayerBuildQueue.Order.Technology
-            : PlayerBuildQueue.Order.Building;
+        var orderType = (BuildingMasterType)next.MasterType is BuildingMasterType.InternalTechnology or BuildingMasterType.MilitaryTechnology
+            ? BuildOrderType.Technology
+            : BuildOrderType.Building;
 
         if (player.BuildQueue.FindIdle(orderType, now) is not { } order)
         {

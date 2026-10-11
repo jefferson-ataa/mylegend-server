@@ -1,5 +1,5 @@
 using com.road.yishi.proto.gateway;
-using Game.Server.Packets;
+using Game.Server.Enums;
 using Game.Server.Tests.Fixtures;
 using Game.Server.Tests.TestSupport;
 using Game.Server.World;

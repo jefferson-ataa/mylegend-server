@@ -1,5 +1,6 @@
 using Game.Database.Templates;
 using Game.Database.Templates.Entities;
+using Game.Server.Enums;
 
 namespace Game.Server.GameObjects;
 
@@ -101,7 +102,7 @@ public sealed class PlayerCastle(
                 continue;
             }
 
-            switch (building.SonType)
+            switch ((BuildingType)building.SonType)
             {
                 case BuildingType.TownHall or BuildingType.Refinery:
                     GoldYield += template.Property1;

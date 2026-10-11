@@ -1,5 +1,6 @@
 using com.road.yishi.proto.player;
 using Game.Network.Protocol;
+using Game.Server.Enums;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Sending;

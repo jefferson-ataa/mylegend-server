@@ -2,6 +2,7 @@ using Game.Database.Templates;
 using Game.Database.Templates.Entities;
 using Game.Database.Users;
 using Game.Database.Users.Entities;
+using Game.Server.Enums;
 using Game.Server.Logic.Creation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -48,11 +49,11 @@ public class PlayerCreatorTests
     }
 
     [Theory]
-    [InlineData("dev", "", PlayerCreationResult.FailureReason.InvalidNickName)]
-    [InlineData("dev", "Teste!", PlayerCreationResult.FailureReason.InvalidNickName)]
-    [InlineData("dev", "123456789012345678901234567890123", PlayerCreationResult.FailureReason.InvalidNickName)]
-    [InlineData("  ", "Heroi", PlayerCreationResult.FailureReason.InvalidUserName)]
-    public async Task RejectsInvalidNamesBeforeTouchingTheDatabase(string userName, string nickName, PlayerCreationResult.FailureReason expected)
+    [InlineData("dev", "", PlayerCreationFailure.InvalidNickName)]
+    [InlineData("dev", "Teste!", PlayerCreationFailure.InvalidNickName)]
+    [InlineData("dev", "123456789012345678901234567890123", PlayerCreationFailure.InvalidNickName)]
+    [InlineData("  ", "Heroi", PlayerCreationFailure.InvalidUserName)]
+    public async Task RejectsInvalidNamesBeforeTouchingTheDatabase(string userName, string nickName, PlayerCreationFailure expected)
     {
         using var creator = CreatorWith([]);
 

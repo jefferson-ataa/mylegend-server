@@ -2,8 +2,8 @@ using System.Net.Sockets;
 using Game.Network.Clients;
 using Game.Network.Processing;
 using Game.Network.Server;
+using Game.Server.Enums;
 using Game.Server.GameObjects;
-using Game.Server.Packets;
 using Game.Server.Packets.Sending;
 using Microsoft.Extensions.Logging;
 

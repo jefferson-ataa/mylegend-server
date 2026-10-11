@@ -1,4 +1,4 @@
-namespace Game.Server.GameObjects;
+namespace Game.Server.Enums;
 
 public enum ClientState
 {

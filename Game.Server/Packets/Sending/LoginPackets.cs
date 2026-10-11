@@ -3,6 +3,7 @@ using com.road.yishi.proto.army;
 using com.road.yishi.proto.farm;
 using com.road.yishi.proto.player;
 using com.road.yishi.proto.simple;
+using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
 

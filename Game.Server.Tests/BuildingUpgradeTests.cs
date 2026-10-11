@@ -1,7 +1,7 @@
 using com.road.yishi.proto.building;
+using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Network;
-using Game.Server.Packets;
 using Game.Server.Packets.Handlers;
 using Game.Server.Tests.TestSupport;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -103,7 +103,7 @@ public class BuildingUpgradeTests
             new PlayerBuildings.Building(5270, 120101, 900, 0),
             new PlayerBuildings.Building(5269, townHall, 0, 5),
         ]));
-        player.Add(new PlayerBuildQueue([new PlayerBuildQueue.Order(1, 1, PlayerBuildQueue.Order.Building, CaptureTime.AddMinutes(-7), 0)]));
+        player.Add(new PlayerBuildQueue([new PlayerBuildQueue.Order(1, 1, (int)BuildOrderType.Building, CaptureTime.AddMinutes(-7), 0)]));
         player.Bind(session);
 
         return player;

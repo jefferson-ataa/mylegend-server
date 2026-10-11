@@ -53,7 +53,7 @@ O objetivo é usar o melhor do .NET moderno **sem quebrar a compatibilidade com 
 - **Idioma do código: en-US (obrigatório).** Comentários, mensagens de log, mensagens de exceção e identificadores devem ser escritos em inglês. Isso vale também para comentários em arquivos de apoio versionados (`.env.example`, `.gitignore`, scripts). A documentação do projeto (`CLAUDE.md`, README) e a comunicação da equipe permanecem em português.
 - **Sem comentários desnecessários no código (regra obrigatória).** Não comentar o que o código já diz, não explicar o protocolo nem justificar decisões em comentários — isso vai para a documentação em `G:\LegendOnline\Docs`. Na dúvida, não comente.
 - Seguir as convenções padrão do C#/.NET: `PascalCase` para tipos/métodos/propriedades públicas, `camelCase` para variáveis locais e parâmetros, `_camelCase` para campos privados.
-- Um tipo público por arquivo, nome do arquivo igual ao nome do tipo. **Exceção:** tipos pequenos que só servem a um dono (o enum de falha de um resultado, o record de uma linha de configuração) ficam **aninhados** no dono — ex.: `PlayerCreationResult.FailureReason`, `StarterKit.BuildingEntry`. Não criar arquivo para tipo de 3 linhas com um único consumidor.
+- Um tipo público por arquivo, nome do arquivo igual ao nome do tipo. **Exceção:** records pequenos que só servem a um dono (a linha de uma coleção, a linha de uma configuração) ficam **aninhados** no dono — ex.: `PlayerBuildings.Building`, `StarterKit.BuildingEntry`. **Enums nunca ficam aninhados:** todo enum vai para `Game.Server/Enums` (§3.2).
 - `namespace` por pasta, refletindo a organização física (ex.: `Game.Server.Logic.Creation`).
 - Preferir imutabilidade (`readonly`, `record`) para DTOs de pacotes e dados de configuração.
 - Evitar `static` mutável/estado global — usar DI para compartilhar dependências entre serviços.
@@ -64,6 +64,7 @@ O objetivo é usar o melhor do .NET moderno **sem quebrar a compatibilidade com 
 
 ```
 Game.Server/
+├── Enums/             # todos os enums: Opcode, ClientState, BuildingType, BuildingMasterType, BuildOrderType...
 ├── Infrastructure/    # configuração do servidor (ServerSettings)
 ├── Network/           # GameServer, GameClient, GameClientDataProcessor
 ├── Packets/           # como as coisas entram e saem pela rede
@@ -71,7 +72,7 @@ Game.Server/
 │   ├── Handlers/      # todos os handlers de pacote
 │   ├── Fake/          # FAKE_MODE
 │   └── Sending/       # envio e quem monta as mensagens (LoginPackets, BuildingPackets...)
-├── GameObjects/       # o que o jogador tem: GamePlayer, PlayerComponent, os componentes (PlayerProfile, PlayerCastle...) e BuildingType
+├── GameObjects/       # o que o jogador tem: GamePlayer, PlayerComponent e os componentes (PlayerProfile, PlayerCastle...)
 ├── Storage/           # como os GameObjects vão e voltam do banco: pipelines, atributos, um loader e um saver por componente
 ├── Logic/             # regras usadas fora dos handlers
 │   └── Creation/      # criação de jogador (CLI --create-player): PlayerCreator, StarterKit, posição do castelo
@@ -79,6 +80,7 @@ Game.Server/
 ```
 
 - Um componente novo do jogador é uma classe em `GameObjects/` mais o seu loader e o seu saver em `Storage/`.
+- Todo enum fica em `Enums/`, inclusive os de um único dono, e todo código de tipo do jogo (tipo de construção, de fila, de cena...) vira um enum lá, em vez de `const int` espalhado. Os campos que vêm do banco ou do protobuf continuam `int`; converte-se com cast no ponto de uso (`(BuildingType)building.SonType`).
 - Os handlers ficam em `Packets/Handlers` (com o sufixo `Handler`, ver abaixo).
 - Quem monta mensagem protobuf fica em `Packets/Sending`, com o sufixo `Packets`.
 - Nenhum arquivo solto na raiz do projeto; nada de pastas genéricas como `Services/`, `Models/`, `Helpers/` ou `Utils/`.
@@ -136,9 +138,10 @@ LegendOnline/Workspace/Server/LegendOnline/
 │   ├── Hosting/               # ServiceRegistry (DI), GameServerRunner, /stop, Ctrl+C
 │   └── .env.example           # Template de variáveis (o .env real não é versionado)
 ├── Game.Server/               # Domínio, organizado pelo papel de cada peça (§3.2)
+│   ├── Enums/                 # todos os enums (Opcode, ClientState, tipos de construção e de fila...)
 │   ├── Infrastructure/        # ServerSettings
 │   ├── Network/               # GameServer (listener do jogo e policy da 843), GameClient, GameClientDataProcessor
-│   ├── Packets/               # Opcode, Dispatch/ ([Packet], registry), Handlers/, Fake/ (FAKE_MODE), Sending/ (envio e montagem das mensagens)
+│   ├── Packets/               # OpcodeCatalog, Dispatch/ ([Packet], registry), Handlers/, Fake/ (FAKE_MODE), Sending/ (envio e montagem das mensagens)
 │   ├── GameObjects/           # GamePlayer e os componentes do jogador em memória
 │   ├── Storage/               # load/save: pipelines e um loader/saver por componente
 │   ├── Logic/                 # regras usadas fora dos handlers; Creation/ (criação de jogador)

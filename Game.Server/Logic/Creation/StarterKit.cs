@@ -20,7 +20,6 @@ public static class StarterKit
     public const int CastleCrystals = 1000;
 
     public const int FirstBuildOrderId = 1;
-    public const int FirstBuildOrderType = 1;
 
     public static readonly (int PosX, int PosY) CastleOrigin = (26, 46);
 

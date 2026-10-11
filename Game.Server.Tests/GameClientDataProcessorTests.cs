@@ -1,4 +1,5 @@
 using Game.Network.Protocol;
+using Game.Server.Enums;
 using Game.Server.Network;
 using Game.Server.Packets;
 using Game.Server.Tests.Fixtures;
