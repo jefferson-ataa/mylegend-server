@@ -68,11 +68,14 @@ Game.Server/
 ├── Network/           # GameServer, GameClient, GameClientDataProcessor
 ├── Packets/           # opcodes, despacho, handlers, envio
 ├── Players/           # GamePlayer, IPlayerSession
-│   ├── Creation/      # criação de jogador: PlayerCreator, StarterKit, posição do castelo
-│   ├── Components/    # (fase B) estado do jogador em memória
-│   ├── Loading/       # (fase B) loaders
-│   └── Saving/        # (fase B) savers
-└── World/             # (fase B) WorldManager: jogadores online
+│   ├── Storage/       # infraestrutura de load/save: PlayerComponent, atributos, pipelines
+│   ├── Profile/       # um componente = estado + loader + saver na mesma pasta
+│   ├── Castle/
+│   ├── Buildings/
+│   ├── BuildQueue/
+│   ├── Authentication/
+│   └── Creation/      # criação de jogador: PlayerCreator, StarterKit, posição do castelo
+└── World/             # WorldManager: jogadores em memória, login duplicado, logout
 ```
 
 - Uma funcionalidade nova ganha uma pasta própria dentro do agregado a que pertence (`Players/Creation`), ou uma pasta de primeiro nível se for um sistema do jogo (`Consortia/`, `Farm/`, `Battle/`).
@@ -121,7 +124,8 @@ LegendOnline/Workspace/Server/LegendOnline/
 │   ├── Infrastructure/        # ServerSettings
 │   ├── Network/               # GameServer (listener do jogo e policy da 843), GameClient, GameClientDataProcessor
 │   ├── Packets/               # Opcode, Dispatch/ ([Packet], registry), Handlers/, Fake/ (FAKE_MODE), Sending/
-│   └── Players/               # GamePlayer, IPlayerSession; Creation/ (PlayerCreator, StarterKit)
+│   ├── Players/               # GamePlayer; Storage/ (load/save), um componente por pasta, Authentication/, Creation/
+│   └── World/                 # WorldManager
 ├── Game.Network/              # Transporte (sem dependência do domínio)
 │   ├── Clients/               # BaseClient (leitura, fila de envio), ClientPool
 │   ├── Processing/            # ClientDataProcessor: enquadramento e despacho sequencial
