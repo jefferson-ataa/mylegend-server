@@ -6,4 +6,5 @@ internal enum ServiceCommand
     ShowHelp,
     Install,
     Uninstall,
+    ImportTemplates,
 }

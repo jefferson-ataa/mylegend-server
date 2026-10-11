@@ -14,6 +14,9 @@ internal static class HelpText
                Game.Service.exe                        Run the game server in console mode
                Game.Service.exe --install [options]    Install the Windows service
                Game.Service.exe --uninstall [options]  Uninstall the Windows service
+               Game.Service.exe --import-templates=<dir>
+                                                       Migrate the template database and import the
+                                                       split tempinfos (the folder with manifest.json)
                Game.Service.exe --help                 Show this help
 
              Options:

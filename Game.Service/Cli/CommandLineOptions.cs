@@ -11,4 +11,6 @@ internal sealed record CommandLineOptions
     internal string DisplayName { get; init; } = ServiceDefaults.DisplayName;
 
     internal string? Description { get; init; }
+
+    internal string? TemplateDirectory { get; init; }
 }

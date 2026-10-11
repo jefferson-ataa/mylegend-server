@@ -6,7 +6,7 @@ internal static class CommandLineParser
 {
     private static readonly HashSet<string> KnownOptions = new(StringComparer.OrdinalIgnoreCase)
     {
-        "help", "install", "uninstall", "name", "displayName", "description",
+        "help", "install", "uninstall", "name", "displayName", "description", "import-templates",
     };
 
     internal static CommandLineParseResult Parse(string[] args)
@@ -24,6 +24,25 @@ internal static class CommandLineParser
         if (options.ContainsKey("help"))
         {
             return CommandLineParseResult.Success(new CommandLineOptions { Command = ServiceCommand.ShowHelp });
+        }
+
+        if (options.TryGetValue("import-templates", out var templateDirectory))
+        {
+            if (options.Count > 1)
+            {
+                return CommandLineParseResult.Failure("Option --import-templates cannot be combined with other options");
+            }
+
+            if (string.IsNullOrWhiteSpace(templateDirectory))
+            {
+                return CommandLineParseResult.Failure("Option --import-templates requires a directory: --import-templates=<path>");
+            }
+
+            return CommandLineParseResult.Success(new CommandLineOptions
+            {
+                Command = ServiceCommand.ImportTemplates,
+                TemplateDirectory = templateDirectory,
+            });
         }
 
         var install = options.ContainsKey("install");

@@ -1,5 +1,6 @@
 using Game.Database.Configuration;
 using Game.Database.Templates;
+using Game.Database.Templates.Import;
 using Game.Database.Users;
 using Game.Server;
 using Game.Server.Infrastructure;
@@ -51,6 +52,7 @@ internal static class ServiceRegistry
         if (database.TemplateConnectionString is { } templateConnectionString)
         {
             services.AddDbContext<TemplateDbContext>(options => options.UseSqlServer(templateConnectionString));
+            services.AddScoped<TemplateImporter>();
         }
     }
 }

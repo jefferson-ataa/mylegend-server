@@ -1,4 +1,5 @@
 using Serilog;
+using Serilog.Events;
 
 namespace Game.Service.Bootstrap.Steps;
 
@@ -9,6 +10,7 @@ internal sealed class SerilogLoggingStep : BootstrapStepBase
     {
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Debug()
+            .MinimumLevel.Override("Microsoft.EntityFrameworkCore", LogEventLevel.Warning)
             .Enrich.FromLogContext()
             .WriteTo.Console()
             .CreateLogger();

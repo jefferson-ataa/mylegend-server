@@ -73,6 +73,9 @@ internal sealed class GameServiceBootstrapper
             case ServiceCommand.RunServer:
                 return await GameServerRunner.RunAsync();
 
+            case ServiceCommand.ImportTemplates:
+                return await TemplateImportRunner.RunAsync(options.TemplateDirectory!);
+
             case ServiceCommand.Install:
             case ServiceCommand.Uninstall:
                 if (!OperatingSystem.IsWindows())
