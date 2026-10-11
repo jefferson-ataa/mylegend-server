@@ -41,6 +41,9 @@ O objetivo é usar o melhor do .NET moderno **sem quebrar a compatibilidade com 
 
 - **Templates no banco (2026-10-11).** Os dados estáticos do `tempinfos` passam a ter o `Db_Wartune` como fonte da verdade, como no servidor original da 7Road; o XML do cliente passará a ser gerado a partir do banco. A importação preserva cada valor exatamente (verificado em 868.297 valores). As entidades em `Game.Database/Templates/Entities` e o `TemplateTables.cs` são **gerados** por `G:\LegendOnline\SharedTools\TemplateGen\gerar-templates.py` — não edite à mão.
 
+- **Tutorial no banco (2026-10-11).** O `newbie.xml` do cliente (o tutorial, fora do `tempinfos`) também tem o `Db_Wartune` como fonte: tabelas `NewbieNode`, `NewbiePreload` e `NewbiePreloadResource`, escritas à mão em `Game.Database/Templates/Newbie/` e importadas por `--import-newbie`. Nós comentados no XML (tutoriais desativados) não são importados. Ver `G:\LegendOnline\Docs\13-banco-de-dados.md` e `18-tutorial.md`.
+- **Decisões provisórias.** O que foi decidido sem dado definitivo (kit inicial no meio do tutorial, castelo do `8281`, criação por nível no login...) está listado, com o que destrava a revisão, em `G:\LegendOnline\Docs\09-servidor-dotnet.md` → "Decisões provisórias (revisar)". Ao decidir algo novo sem dado definitivo, acrescente uma linha lá e o parâmetro no `Data/game-rules.json`.
+
 ### 2.3 Regra de decisão rápida
 
 > Se a mudança é **interna** (como o código é escrito, testado, logado, injetado) → modernizar sempre que possível.
