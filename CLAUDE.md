@@ -115,6 +115,8 @@ Game.Server/
 LegendOnline/Workspace/Server/LegendOnline/
 ├── LegendOnline.sln
 ├── CLAUDE.md                  # Este documento
+├── Docs/                      # Documentação da solução, uma pasta por assunto
+│   └── ciclo-de-vida-do-jogador/  # load, memória e save do GamePlayer, com UML (Mermaid)
 ├── .config/dotnet-tools.json  # protogen e dotnet-ef como ferramentas locais
 ├── Game.Service/              # Host executável: bootstrap, CLI, DI, Serviço do Windows
 │   ├── Bootstrap/             # Etapas de inicialização descobertas por [BootstrapStep]
@@ -152,6 +154,14 @@ LegendOnline/Workspace/Server/LegendOnline/
 - `HandleAsync` é aguardado antes de o próximo pacote da mesma conexão ser decifrado — a ordem faz parte do protocolo. I/O deve usar `client.ConnectionAborted`.
 - Exceção num handler (ou corpo que o protobuf não decodifica) é logada com opcode, cliente e corpo, e a conexão continua.
 - `client.SendAsync(...)` só enfileira; não precisa ser aguardado. Falhas de escrita são logadas pela fila de envio, que desconecta o cliente.
+
+### Ciclo de vida do jogador
+
+O jogador é lido do banco só no login e escrito só nos saves (periódico, logout, `/stop`); entre um e outro, tudo acontece no `GamePlayer` em memória. Antes de mexer em `Players/` ou `World/`, ou de criar um componente novo, leia `Docs/ciclo-de-vida-do-jogador/` — o fluxo, as regras da trava e o passo a passo de um componente estão lá.
+
+### Documentação da solução
+
+`Docs/` guarda a documentação de como a solução funciona, **uma pasta por assunto**, com diagramas UML em Mermaid dentro do `.md` (renderizados pelo GitHub e pelo Rider, versionados como texto). O protocolo do cliente e a engenharia reversa continuam em `G:\LegendOnline\Docs`.
 
 ### Onde adicionar novos componentes
 
