@@ -16,6 +16,10 @@
     </ItemGroup>
 
     <ItemGroup>
+      <EmbeddedResource Include="..\Game.Sniffer.Core\Protocol\opcodes.json" Link="Packets\opcodes.json" LogicalName="Game.Server.Packets.opcodes.json" />
+    </ItemGroup>
+
+    <ItemGroup>
       <ProjectReference Include="..\Game.Database\Game.Database.csproj" />
       <ProjectReference Include="..\Game.Network\Game.Network.csproj" />
       <ProjectReference Include="..\Game.Proto\Game.Proto.csproj" />

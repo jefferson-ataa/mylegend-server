@@ -9,6 +9,8 @@ namespace Game.Server.Network;
 public class GameClientDataProcessor(ILogger logger, int transportBufferSize, PacketHandlerRegistry registry)
     : ClientDataProcessor(logger, transportBufferSize)
 {
+    public UnhandledPacketLog Unhandled { get; } = new(logger);
+
     protected override async ValueTask HandlePacketAsync(BaseClient client, PacketHeader header, ReadOnlyMemory<byte> body)
     {
         if (client is not GameClient gameClient)
@@ -64,7 +66,7 @@ public class GameClientDataProcessor(ILogger logger, int transportBufferSize, Pa
 
         if (!dispatched)
         {
-            await base.HandlePacketAsync(client, header, body);
+            Unhandled.Record(gameClient, header, body);
         }
     }
 }

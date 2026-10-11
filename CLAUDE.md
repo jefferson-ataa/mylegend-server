@@ -14,7 +14,7 @@ O **LegendOnline** é um **GameServer para um MMORPG no estilo dos jogos de 2010
 - **Ferramentas**: `Game.Sniffer` / `Game.Sniffer.Viewer` — captura passiva e visualização do tráfego.
 - Solução gerenciada por `LegendOnline.sln`.
 
-Estado atual: **login completo com o cliente real em `FAKE_MODE`**; o modelo inicial do banco existe, mas o login real ainda não o usa. O estado detalhado e os próximos passos ficam em `G:\LegendOnline\Docs\09-servidor-dotnet.md`.
+Estado atual: **login real completo com o cliente Flash** (PHP com RSA → `LoginSession` → jogador carregado do banco, mantido em memória e salvo periodicamente); a jogabilidade depois de entrar ainda não existe. Opcodes sem handler são logados com o nome oficial e resumidos ao desconectar. O estado detalhado e os próximos passos ficam em `G:\LegendOnline\Docs\09-servidor-dotnet.md`.
 
 ## 2. Estratégia Híbrida de Tecnologia
 

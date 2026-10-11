@@ -76,7 +76,11 @@ public sealed class GameServer(
     {
         var gameClient = new GameClient(this, client, TransportBufferSize, LoggerFactory.CreateLogger<GameClient>(), processor);
 
-        gameClient.OnDisconnected += disconnected => TrackLogout(gameClient);
+        gameClient.OnDisconnected += disconnected =>
+        {
+            (processor as GameClientDataProcessor)?.Unhandled.LogSummary(gameClient);
+            TrackLogout(gameClient);
+        };
 
         return gameClient;
     }
