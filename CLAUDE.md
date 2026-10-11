@@ -116,7 +116,8 @@ LegendOnline/Workspace/Server/LegendOnline/
 ├── LegendOnline.sln
 ├── CLAUDE.md                  # Este documento
 ├── Docs/                      # Documentação da solução, uma pasta por assunto
-│   └── ciclo-de-vida-do-jogador/  # load, memória e save do GamePlayer, com UML (Mermaid)
+│   ├── ciclo-de-vida-do-jogador/  # load, memória e save do GamePlayer, com UML (Mermaid)
+│   └── construcoes/           # produção de ouro e upgrade de construção
 ├── .config/dotnet-tools.json  # protogen e dotnet-ef como ferramentas locais
 ├── Game.Service/              # Host executável: bootstrap, CLI, DI, Serviço do Windows
 │   ├── Bootstrap/             # Etapas de inicialização descobertas por [BootstrapStep]

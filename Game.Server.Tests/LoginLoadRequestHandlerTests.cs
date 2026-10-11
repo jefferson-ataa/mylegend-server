@@ -3,6 +3,7 @@ using com.road.yishi.proto.player;
 using Game.Server.Infrastructure;
 using Game.Server.Packets;
 using Game.Server.Packets.Handlers;
+using Game.Server.Players.BuildQueue;
 using Game.Server.Players.Login;
 using Game.Server.Tests.TestSupport;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -73,7 +74,7 @@ public class LoginLoadRequestHandlerTests
 
     private static ValueTask Handle(Game.Server.Network.GameClient client, PlayerDataMsg message) =>
         new LoginLoadRequestHandler(
-                new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), TimeProvider.System),
+                new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), TimeProvider.System),
                 NullLogger<LoginLoadRequestHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.LoginLoadReq, clientId: 1), message);
 }

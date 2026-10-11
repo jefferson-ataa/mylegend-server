@@ -26,5 +26,15 @@ public sealed class PlayerBuildQueue(IEnumerable<PlayerBuildQueue.Order> orders)
         Changed();
     }
 
-    public sealed record Order(int Id, int OrderId, int OrderType, DateTime BeginTime, int NeedTime);
+    public Order? FindIdle(int orderType, DateTime utcNow) =>
+        _orders.Find(order => order.OrderType == orderType && order.RemainingSeconds(utcNow) == 0);
+
+    public sealed record Order(int Id, int OrderId, int OrderType, DateTime BeginTime, int NeedTime)
+    {
+        public const int Building = 1;
+        public const int Technology = 2;
+
+        public int RemainingSeconds(DateTime utcNow) =>
+            Math.Max(0, NeedTime - (int)Math.Floor((utcNow - BeginTime).TotalSeconds));
+    }
 }

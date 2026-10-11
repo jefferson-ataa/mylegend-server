@@ -94,6 +94,9 @@ public sealed class PlayerCreator(UserDbContext database, TemplateCatalog templa
                 Type = StarterKit.CastleType,
                 State = StarterKit.CastleState,
                 LeftEnergy = StarterKit.CastleLeftEnergy,
+                Gold = StarterKit.CastleGold,
+                Crystals = StarterKit.CastleCrystals,
+                GoldAccruedAt = now,
                 Buildings = StarterKit.Buildings
                     .Select(building => new Building
                     {

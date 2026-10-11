@@ -26,5 +26,11 @@ public sealed class Castle
 
     public int VipType { get; set; }
 
+    public int Gold { get; set; }
+
+    public int Crystals { get; set; }
+
+    public DateTime GoldAccruedAt { get; set; }
+
     public List<Building> Buildings { get; set; } = [];
 }

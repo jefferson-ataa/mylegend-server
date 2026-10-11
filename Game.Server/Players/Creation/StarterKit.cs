@@ -16,6 +16,8 @@ public static class StarterKit
     public const int CastleType = 1;
     public const int CastleState = 1;
     public const int CastleLeftEnergy = 500;
+    public const int CastleGold = 10000;
+    public const int CastleCrystals = 1000;
 
     public const int FirstBuildOrderId = 1;
     public const int FirstBuildOrderType = 1;

@@ -5,6 +5,7 @@ using Game.Server.Infrastructure;
 using Game.Server.Packets;
 using Game.Server.Packets.Handlers;
 using Game.Server.Players.Authentication;
+using Game.Server.Players.BuildQueue;
 using Game.Server.Players.Login;
 using Game.Server.Tests.TestSupport;
 using Microsoft.EntityFrameworkCore;
@@ -29,7 +30,7 @@ public class LoginRequestHandlerTests
         var handler = new LoginRequestHandler(
             new LoginAuthenticator(database, TimeProvider.System),
             TestServices.CreateWorld(services),
-            new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), TimeProvider.System),
+            new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), TimeProvider.System),
             NullLogger<LoginRequestHandler>.Instance);
         var client = FakeClientFactory.Create();
 

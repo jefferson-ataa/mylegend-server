@@ -130,6 +130,15 @@ namespace Game.Database.Users.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("Crystals")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Gold")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("GoldAccruedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("LeftEnergy")
                         .HasColumnType("int");
 

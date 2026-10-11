@@ -1,0 +1,70 @@
+using Game.Database.Templates;
+using Game.Database.Templates.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace Game.Server.Tests.TestSupport;
+
+internal static class TestTemplates
+{
+    internal static readonly BuildingTempInfo[] CaptureBuildings =
+    [
+        Building(90101, 9, next: 90102, playerGrades: 1, gold: 0, time: 0, property1: 120),
+        Building(90102, 9, next: 90103, playerGrades: 2, gold: 200, time: 10, property1: 280),
+        Building(90103, 9, next: 90104, playerGrades: 3, gold: 300, time: 15, property1: 440),
+        Building(90104, 9, next: 90105, playerGrades: 4, gold: 400, time: 27, property1: 600),
+        Building(40201, 4, next: 40202, pre: "90101"),
+        Building(40202, 4, next: 40203, pre: "90102", gold: 130, time: 10, unlocks: 120101),
+        Building(120101, 12, next: 120102, pre: "90101", property2: 900),
+    ];
+
+    internal static TemplateCatalog Catalog(IEnumerable<BuildingTempInfo>? buildings = null)
+    {
+        using var context = new TemplateDbContext(new DbContextOptionsBuilder<TemplateDbContext>()
+            .UseSqlServer("Server=model-only;Database=model-only;")
+            .Options);
+
+        var rows = (buildings ?? CaptureBuildings)
+            .Select((building, index) =>
+            {
+                building.RowNumber = index + 1;
+                return (object)building;
+            })
+            .ToList();
+
+        var catalog = new TemplateCatalog();
+        catalog.Load(context.Model, TemplateTables.All.ToDictionary(
+            table => table.EntityType,
+            table => table.EntityType == typeof(BuildingTempInfo) ? rows : (IReadOnlyList<object>)[]));
+
+        return catalog;
+    }
+
+    internal static BuildingTempInfo Building(
+        int templateId,
+        int masterType,
+        int next = 0,
+        string pre = "",
+        int playerGrades = 1,
+        int gold = 0,
+        int crystals = 0,
+        int time = 0,
+        int property1 = 0,
+        int property2 = 0,
+        int unlocks = 0) =>
+        new()
+        {
+            TemplateId = templateId,
+            MasterType = masterType,
+            SonType = templateId / 100,
+            BuildingGrade = templateId % 100,
+            PreTemplateId = pre,
+            NextGradeTemplateId = next,
+            NextTemplateId = unlocks,
+            PlayerGrades = playerGrades,
+            GoldConsume = gold,
+            CrystalsConsume = crystals,
+            UpgradeTime = time,
+            Property1 = property1,
+            Property2 = property2,
+        };
+}

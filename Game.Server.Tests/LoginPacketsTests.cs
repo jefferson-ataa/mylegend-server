@@ -5,6 +5,7 @@ using com.road.yishi.proto.building;
 using com.road.yishi.proto.player;
 using Game.Server.Infrastructure;
 using Game.Server.Packets;
+using Game.Server.Players.BuildQueue;
 using Game.Server.Players.Login;
 using Game.Server.Tests.TestSupport;
 using ProtoBuf;
@@ -137,7 +138,7 @@ public class LoginPacketsTests
     }
 
     private static LoginPackets Packets() =>
-        new(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null, "S-Test", OpenedAt), TimeProvider.System);
+        new(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null, "S-Test", OpenedAt), new BuildQueuePackets(TimeProvider.System), TimeProvider.System);
 
     private static TMessage Message<TMessage>(RecordingSession session, Opcode opcode) =>
         Assert.IsType<TMessage>(session.Sent.First(sent => sent.Opcode == opcode).Message);

@@ -34,4 +34,13 @@ public enum Opcode : ushort
     RefiningSoulRefresh = 8466,
     MountAvatarList = 8530,
     FashionInfo = 8625,
+
+    CastleUpdateReq = 5015,
+    CastleUpdate = 109,
+
+    BuildingUpgrade = 8203,
+    LoadBuildOrderReq = 8279,
+    BuildingInfoList = 4130,
+    BuildingOrderInfo = 151,
+    BuildingOrderSend = 4187,
 }

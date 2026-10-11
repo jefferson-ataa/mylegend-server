@@ -22,6 +22,9 @@ public sealed class CastleSaver(UserDbContext database) : IPlayerSaver<PlayerCas
                 State = castle.State,
                 LeftEnergy = castle.LeftEnergy,
                 VipType = castle.VipType,
+                Gold = castle.Gold,
+                Crystals = castle.Crystals,
+                GoldAccruedAt = castle.GoldAccruedAt,
             })
             .Modified(
                 nameof(CastleEntity.Name),
@@ -32,7 +35,10 @@ public sealed class CastleSaver(UserDbContext database) : IPlayerSaver<PlayerCas
                 nameof(CastleEntity.Type),
                 nameof(CastleEntity.State),
                 nameof(CastleEntity.LeftEnergy),
-                nameof(CastleEntity.VipType));
+                nameof(CastleEntity.VipType),
+                nameof(CastleEntity.Gold),
+                nameof(CastleEntity.Crystals),
+                nameof(CastleEntity.GoldAccruedAt));
 
         return null;
     }

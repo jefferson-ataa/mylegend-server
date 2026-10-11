@@ -12,7 +12,10 @@ public sealed class PlayerCastle(
     int type,
     int state,
     int leftEnergy,
-    int vipType) : PlayerComponent
+    int vipType,
+    int gold,
+    int crystals,
+    DateTime goldAccruedAt) : PlayerComponent
 {
     public int CastleId { get; } = castleId;
 
@@ -34,6 +37,12 @@ public sealed class PlayerCastle(
 
     public int VipType { get; } = vipType;
 
+    public int Gold { get; private set; } = gold;
+
+    public int Crystals { get; private set; } = crystals;
+
+    public DateTime GoldAccruedAt { get; private set; } = goldAccruedAt;
+
     public void SetLeftEnergy(int leftEnergy)
     {
         if (LeftEnergy == leftEnergy)
@@ -43,5 +52,59 @@ public sealed class PlayerCastle(
 
         LeftEnergy = leftEnergy;
         Changed();
+    }
+
+    public void AccrueGold(DateTime utcNow, int yieldPerHour, int goldMax)
+    {
+        if (utcNow <= GoldAccruedAt)
+        {
+            return;
+        }
+
+        if (yieldPerHour <= 0 || Gold >= goldMax)
+        {
+            GoldAccruedAt = utcNow;
+            Changed();
+            return;
+        }
+
+        var earned = (long)((Int128)(utcNow - GoldAccruedAt).Ticks * yieldPerHour / TimeSpan.TicksPerHour);
+
+        if (earned == 0)
+        {
+            return;
+        }
+
+        if (Gold + earned >= goldMax)
+        {
+            Gold = goldMax;
+            GoldAccruedAt = utcNow;
+        }
+        else
+        {
+            Gold += (int)earned;
+            GoldAccruedAt += TimeSpan.FromTicks((long)((Int128)earned * TimeSpan.TicksPerHour / yieldPerHour));
+        }
+
+        Changed();
+    }
+
+    public bool TrySpend(int gold, int crystals)
+    {
+        if (gold < 0 || crystals < 0 || Gold < gold || Crystals < crystals)
+        {
+            return false;
+        }
+
+        if (gold == 0 && crystals == 0)
+        {
+            return true;
+        }
+
+        Gold -= gold;
+        Crystals -= crystals;
+        Changed();
+
+        return true;
     }
 }

@@ -1,17 +1,18 @@
 using System.Globalization;
 using com.road.yishi.proto.army;
-using com.road.yishi.proto.building;
 using com.road.yishi.proto.farm;
 using com.road.yishi.proto.player;
 using com.road.yishi.proto.simple;
 using Game.Server.Infrastructure;
 using Game.Server.Packets;
 using Game.Server.Packets.Sending;
+using Game.Server.Players.BuildQueue;
+using Game.Server.Players.Buildings;
 using Game.Server.Players.Profile;
 
 namespace Game.Server.Players.Login;
 
-public sealed class LoginPackets(ServerSettings settings, TimeProvider clock)
+public sealed class LoginPackets(ServerSettings settings, BuildQueuePackets buildQueue, TimeProvider clock)
 {
     public const int ColosseumChallengeCount = 10;
 
@@ -65,8 +66,8 @@ public sealed class LoginPackets(ServerSettings settings, TimeProvider clock)
             Type = 1,
         }));
 
-        _ = player.SendAsync(Opcode.LoadBuild, Buildings(player));
-        _ = player.SendAsync(Opcode.LoadBuildOrder, BuildOrders(player, now));
+        _ = player.SendAsync(Opcode.LoadBuild, BuildingPackets.Loaded(player));
+        _ = player.SendAsync(Opcode.LoadBuildOrder, buildQueue.List(player));
         _ = player.SendAsync(Opcode.LoadCastle, Castle(player));
         _ = player.SendAsync(Opcode.LoadWater, new LoadFarmRsp());
         _ = player.SendAsync(Opcode.LoadFriendList, ProtoPresence.MarkAll(new FriendRelationList()));
@@ -84,45 +85,6 @@ public sealed class LoginPackets(ServerSettings settings, TimeProvider clock)
             PlayerId = player.PlayerId,
             State = RestorableState(player.Profile.LoginState),
         });
-
-    private static BuildingInfoListMsg Buildings(GamePlayer player)
-    {
-        var message = new BuildingInfoListMsg { Result = true };
-
-        message.Buildings.AddRange(player.Buildings.All.Select(building => ProtoPresence.MarkAll(new BuildingInfoMsg
-        {
-            UserId = player.PlayerId,
-            BuildingId = building.Id,
-            TemplateId = building.TemplateId,
-            SonType = building.SonType,
-            Propterty1 = building.Property1,
-            Propterty2 = building.Property2,
-        })));
-
-        return message;
-    }
-
-    private BuildOrderList BuildOrders(GamePlayer player, DateTime now)
-    {
-        var message = new BuildOrderList();
-
-        message.BuildOrders.AddRange(player.BuildQueue.All.Select(order =>
-        {
-            var beginTime = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(order.BeginTime, DateTimeKind.Utc), clock.LocalTimeZone);
-
-            return ProtoPresence.MarkAll(new OrderInfoMsg
-            {
-                OrderId = order.OrderId,
-                OrderType = order.OrderType,
-                RemainTime = Math.Max(0, order.NeedTime - (int)(now - beginTime).TotalSeconds),
-                UserId = player.PlayerId,
-                BeginTime = Format(beginTime),
-                NeedTime = order.NeedTime,
-            });
-        }));
-
-        return message;
-    }
 
     private static BaseCastleMsg Castle(GamePlayer player)
     {

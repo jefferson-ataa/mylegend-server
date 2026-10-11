@@ -21,6 +21,9 @@ public sealed class CastleLoader(UserDbContext database) : IPlayerLoader<PlayerC
                 castle.Type,
                 castle.State,
                 castle.LeftEnergy,
-                castle.VipType))
+                castle.VipType,
+                castle.Gold,
+                castle.Crystals,
+                castle.GoldAccruedAt))
             .SingleOrDefaultAsync(cancellationToken);
 }

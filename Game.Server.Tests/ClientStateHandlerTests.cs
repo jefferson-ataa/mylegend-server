@@ -3,6 +3,7 @@ using com.road.yishi.proto.player;
 using Game.Server.Infrastructure;
 using Game.Server.Packets;
 using Game.Server.Packets.Handlers;
+using Game.Server.Players.BuildQueue;
 using Game.Server.Players.Login;
 using Game.Server.Players.Profile;
 using Game.Server.Tests.TestSupport;
@@ -45,7 +46,7 @@ public class ClientStateHandlerTests
     public void TheNextLoginOnlyRestoresScenesTheServerCanResume(ClientState stored, ClientState sent)
     {
         var session = new RecordingSession();
-        var packets = new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), TimeProvider.System);
+        var packets = new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), TimeProvider.System);
 
         packets.SendLoginState(TestPlayers.Heroi(session, loginState: (int)stored));
 

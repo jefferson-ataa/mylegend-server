@@ -7,6 +7,9 @@ using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Fake;
 using Game.Server.Players.Authentication;
+using Game.Server.Players.BuildQueue;
+using Game.Server.Players.Buildings;
+using Game.Server.Players.Castle;
 using Game.Server.Players.Creation;
 using Game.Server.Players.Login;
 using Game.Server.Players.Storage;
@@ -39,6 +42,9 @@ internal static class ServiceRegistry
             .AddSingleton<WorldManager>()
             .AddSingleton<PlayerSaveScheduler>()
             .AddSingleton<LoginPackets>()
+            .AddSingleton<BuildQueuePackets>()
+            .AddSingleton<CastleEconomy>()
+            .AddSingleton<BuildingUpgrader>()
             .AddSingleton<GameServer>();
 
         AddDatabase(services);
