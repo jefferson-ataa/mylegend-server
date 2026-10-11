@@ -1,4 +1,6 @@
+using Game.Database.Configuration;
 using Game.Server.Network;
+using Game.Server.Packets.Fake;
 using Game.Server.World;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
@@ -12,6 +14,18 @@ internal static class GameServerRunner
     internal static async Task<int> RunAsync()
     {
         await using var provider = ServiceRegistry.BuildProvider();
+
+        if (!provider.GetRequiredService<FakeModeSettings>().Enabled
+            && provider.GetRequiredService<DatabaseSettings>().UserConnectionString is null)
+        {
+            Log.Fatal(
+                "{Variable} is required unless FAKE_MODE=true; the .env is read from {Directory}",
+                DatabaseSettings.UserConnectionStringVariable,
+                Directory.GetCurrentDirectory());
+
+            return 1;
+        }
+
         using var shutdown = new ShutdownSignal();
 
         await TemplateCatalogStartup.LoadAsync(provider, shutdown.Token);

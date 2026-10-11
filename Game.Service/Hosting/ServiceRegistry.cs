@@ -33,7 +33,6 @@ internal static class ServiceRegistry
             .AddSingleton(FakeModeSettings.FromEnvironment())
             .AddSingleton(TimeProvider.System)
             .AddSingleton<TemplateCatalog>()
-            .AddSingleton(AuthenticationSettings.FromEnvironment())
             .AddSingleton<PacketHandlerRegistry>()
             .AddSingleton<PlayerLoadPipeline>()
             .AddSingleton<PlayerSavePipeline>()

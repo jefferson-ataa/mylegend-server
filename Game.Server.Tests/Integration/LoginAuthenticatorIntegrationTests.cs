@@ -35,16 +35,6 @@ public class LoginAuthenticatorIntegrationTests
         Assert.True(await database.AuthenticateAsync(playerId, Key));
     }
 
-    [SqlServerFact]
-    public async Task TrustLoginAcceptsAnyExistingPlayerOnly()
-    {
-        await using var database = await TestUserDatabase.CreateAsync(trustLogin: true);
-        var playerId = await database.CreatePlayerAsync("Heroi");
-
-        Assert.True(await database.AuthenticateAsync(playerId, null));
-        Assert.False(await database.AuthenticateAsync(12345, null));
-    }
-
     private static Task<int> IssueAsync(TestUserDatabase database, int playerId, TimeSpan validFor) =>
         database.WithDatabaseAsync(async db =>
         {

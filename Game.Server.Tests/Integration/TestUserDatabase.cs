@@ -23,7 +23,7 @@ internal sealed class TestUserDatabase : IAsyncDisposable
 
     public PlayerSavePipeline Saves => Services.GetRequiredService<PlayerSavePipeline>();
 
-    public static async Task<TestUserDatabase> CreateAsync(bool trustLogin = false)
+    public static async Task<TestUserDatabase> CreateAsync()
     {
         var connectionString = new SqlConnectionStringBuilder(Environment.GetEnvironmentVariable(ConnectionStringVariable))
         {
@@ -35,7 +35,6 @@ internal sealed class TestUserDatabase : IAsyncDisposable
             .AddDbContext<UserDbContext>(options => options.UseSqlServer(connectionString))
             .AddSingleton(TimeProvider.System)
             .AddSingleton(StarterTemplates())
-            .AddSingleton(new AuthenticationSettings(trustLogin))
             .AddSingleton<PlayerLoadPipeline>()
             .AddSingleton<PlayerSavePipeline>()
             .AddScoped<PlayerCreator>()

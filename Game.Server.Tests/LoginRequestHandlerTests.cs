@@ -27,7 +27,7 @@ public class LoginRequestHandlerTests
             .Options);
 
         var handler = new LoginRequestHandler(
-            new LoginAuthenticator(database, new AuthenticationSettings(false), TimeProvider.System, NullLogger<LoginAuthenticator>.Instance),
+            new LoginAuthenticator(database, TimeProvider.System),
             TestServices.CreateWorld(services),
             new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), TimeProvider.System),
             NullLogger<LoginRequestHandler>.Instance);
