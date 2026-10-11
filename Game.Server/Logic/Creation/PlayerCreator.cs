@@ -44,14 +44,7 @@ public sealed class PlayerCreator(
             return PlayerCreationResult.Failed(PlayerCreationFailure.NickNameTaken);
         }
 
-        var occupied = (await database.Castles
-                .Where(castle => castle.MapId == kit.CastleMapId.Value)
-                .Select(castle => new { castle.PosX, castle.PosY })
-                .ToListAsync(cancellationToken))
-            .Select(position => (position.PosX, position.PosY))
-            .ToHashSet();
-
-        if (CastlePositionAllocator.FindFree((kit.CastleOriginX.Value, kit.CastleOriginY.Value), occupied) is not { } position)
+        if (await FindFreeCastlePositionAsync(kit, cancellationToken) is not { } position)
         {
             return PlayerCreationResult.Failed(PlayerCreationFailure.NoFreeCastlePosition);
         }
@@ -77,12 +70,51 @@ public sealed class PlayerCreator(
         return new PlayerCreationResult(null, player.Id, position.PosX, position.PosY);
     }
 
+    public async Task CompleteAsync(int playerId, GameRules.StarterKitRules kit, CancellationToken cancellationToken)
+    {
+        var player = await database.Players
+            .Include(player => player.Castle)
+            .SingleOrDefaultAsync(player => player.Id == playerId && player.NickName != "", cancellationToken);
+
+        if (player is null || (player.Castle is not null && player.QuestSite.Length == QuestSiteLength))
+        {
+            return;
+        }
+
+        if (player.QuestSite.Length != QuestSiteLength)
+        {
+            player.QuestSite = player.QuestSite.Length == 0 ? QuestSite(kit.QuestSiteHex.Value) : Padded(player.QuestSite);
+        }
+
+        if (player.Castle is null)
+        {
+            if (await FindFreeCastlePositionAsync(kit, cancellationToken) is not { } position)
+            {
+                logger.LogWarning("No free castle position on map {MapId} for player {PlayerId}", kit.CastleMapId.Value, playerId);
+                return;
+            }
+
+            ValidateBuildings(kit);
+
+            var now = clock.GetUtcNow().UtcDateTime;
+            player.Castle = NewCastle(kit, player.NickName, position, now);
+            player.BuildOrders.AddRange(NewBuildOrders(kit, now));
+
+            logger.LogInformation(
+                "Gave player {PlayerId} '{NickName}' a castle at {MapId} ({PosX}, {PosY}) on the first login",
+                playerId,
+                player.NickName,
+                kit.CastleMapId.Value,
+                position.PosX,
+                position.PosY);
+        }
+
+        await database.SaveChangesAsync(cancellationToken);
+    }
+
     internal Player Build(GameRules.StarterKitRules kit, Account account, string nickName, (int PosX, int PosY) position, DateTime now)
     {
-        foreach (var building in kit.Buildings.Value)
-        {
-            templates.Get<BuildingTempInfo>(building.TemplateId);
-        }
+        ValidateBuildings(kit);
 
         return new Player
         {
@@ -97,40 +129,74 @@ public sealed class PlayerCreator(
             GiftToken = kit.GiftToken.Value,
             NoviceProcess = kit.NoviceProcess.Value,
             QuestSite = QuestSite(kit.QuestSiteHex.Value),
-            Castle = new CastleEntity
-            {
-                Name = nickName,
-                MapId = kit.CastleMapId.Value,
-                PosX = position.PosX,
-                PosY = position.PosY,
-                Type = kit.CastleType.Value,
-                State = kit.CastleState.Value,
-                LeftEnergy = kit.CastleLeftEnergy.Value,
-                Gold = kit.Gold.Value,
-                Crystals = kit.Crystals.Value,
-                GoldAccruedAt = now,
-                Buildings = kit.Buildings.Value
-                    .Select(building => new Building
-                    {
-                        TemplateId = building.TemplateId,
-                        Property1 = building.Property1,
-                        Property2 = building.Property2,
-                    })
-                    .ToList(),
-            },
-            BuildOrders = kit.Buildings.Value.Count == 0
-                ? []
-                :
-                [
-                    new BuildOrder
-                    {
-                        OrderId = 1,
-                        OrderType = (int)BuildOrderType.Building,
-                        BeginTime = now,
-                        NeedTime = 0,
-                    },
-                ],
+            Castle = NewCastle(kit, nickName, position, now),
+            BuildOrders = NewBuildOrders(kit, now),
         };
+    }
+
+    private async Task<(int PosX, int PosY)?> FindFreeCastlePositionAsync(GameRules.StarterKitRules kit, CancellationToken cancellationToken)
+    {
+        var occupied = (await database.Castles
+                .Where(castle => castle.MapId == kit.CastleMapId.Value)
+                .Select(castle => new { castle.PosX, castle.PosY })
+                .ToListAsync(cancellationToken))
+            .Select(position => (position.PosX, position.PosY))
+            .ToHashSet();
+
+        return CastlePositionAllocator.FindFree((kit.CastleOriginX.Value, kit.CastleOriginY.Value), occupied);
+    }
+
+    private void ValidateBuildings(GameRules.StarterKitRules kit)
+    {
+        foreach (var building in kit.Buildings.Value)
+        {
+            templates.Get<BuildingTempInfo>(building.TemplateId);
+        }
+    }
+
+    private static CastleEntity NewCastle(GameRules.StarterKitRules kit, string nickName, (int PosX, int PosY) position, DateTime now) => new()
+    {
+        Name = nickName,
+        MapId = kit.CastleMapId.Value,
+        PosX = position.PosX,
+        PosY = position.PosY,
+        Type = kit.CastleType.Value,
+        State = kit.CastleState.Value,
+        LeftEnergy = kit.CastleLeftEnergy.Value,
+        Gold = kit.Gold.Value,
+        Crystals = kit.Crystals.Value,
+        GoldAccruedAt = now,
+        Buildings = kit.Buildings.Value
+            .Select(building => new Building
+            {
+                TemplateId = building.TemplateId,
+                Property1 = building.Property1,
+                Property2 = building.Property2,
+            })
+            .ToList(),
+    };
+
+    private static List<BuildOrder> NewBuildOrders(GameRules.StarterKitRules kit, DateTime now) =>
+        kit.Buildings.Value.Count == 0
+            ? []
+            :
+            [
+                new BuildOrder
+                {
+                    OrderId = 1,
+                    OrderType = (int)BuildOrderType.Building,
+                    BeginTime = now,
+                    NeedTime = 0,
+                },
+            ];
+
+    private static byte[] Padded(byte[] questSite)
+    {
+        var padded = new byte[QuestSiteLength];
+
+        questSite.AsSpan(0, Math.Min(questSite.Length, QuestSiteLength)).CopyTo(padded);
+
+        return padded;
     }
 
     private static byte[] QuestSite(string hex)

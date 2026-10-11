@@ -2,6 +2,8 @@ using com.road.yishi.proto.player;
 using Game.Database.Users;
 using Game.Network.Protocol;
 using Game.Server.Enums;
+using Game.Server.Infrastructure;
+using Game.Server.Logic.Creation;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Sending;
@@ -16,6 +18,8 @@ public sealed class LoginRequestHandler(
     UserDbContext database,
     TimeProvider clock,
     WorldManager world,
+    PlayerCreator creator,
+    GameRules rules,
     LoginPackets packets,
     ILogger<LoginRequestHandler> logger) : PacketHandler<LoginReqMsg>
 {
@@ -41,6 +45,8 @@ public sealed class LoginRequestHandler(
             client.Disconnect();
             return;
         }
+
+        await creator.CompleteAsync(playerId, rules.NewAccountKit, client.ConnectionAborted);
 
         if (await world.LoginAsync(playerId, client, client.ConnectionAborted) is not { } player)
         {

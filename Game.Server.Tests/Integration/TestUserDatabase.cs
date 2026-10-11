@@ -1,10 +1,18 @@
+using System.Net;
 using Game.Database.Templates;
 using Game.Database.Templates.Entities;
 using Game.Database.Users;
+using Game.Server.Infrastructure;
+using Game.Server.Logic;
 using Game.Server.Logic.Creation;
+using Game.Server.Network;
+using Game.Server.Packets.Dispatch;
+using Game.Server.Packets.Fake;
 using Game.Server.Packets.Handlers;
+using Game.Server.Packets.Sending;
 using Game.Server.Storage;
 using Game.Server.Tests.TestSupport;
+using Game.Server.World;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,6 +32,8 @@ internal sealed class TestUserDatabase : IAsyncDisposable
 
     public PlayerSavePipeline Saves => Services.GetRequiredService<PlayerSavePipeline>();
 
+    public GameServer Server => Services.GetRequiredService<GameServer>();
+
     public static async Task<TestUserDatabase> CreateAsync()
     {
         var connectionString = new SqlConnectionStringBuilder(Environment.GetEnvironmentVariable(ConnectionStringVariable))
@@ -40,6 +50,14 @@ internal sealed class TestUserDatabase : IAsyncDisposable
             .AddSingleton<PlayerLoadPipeline>()
             .AddSingleton<PlayerSavePipeline>()
             .AddScoped<PlayerCreator>()
+            .AddScoped<BuildingCreator>()
+            .AddSingleton(new ServerSettings(IPAddress.Loopback, 0, 4096, 4, null))
+            .AddSingleton(new FakeModeSettings(false))
+            .AddSingleton<BuildQueuePackets>()
+            .AddSingleton<LoginPackets>()
+            .AddSingleton<WorldManager>()
+            .AddSingleton<PacketHandlerRegistry>()
+            .AddSingleton<GameServer>()
             .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
 
         await using (var scope = services.CreateAsyncScope())
@@ -65,6 +83,13 @@ internal sealed class TestUserDatabase : IAsyncDisposable
         await using var scope = Services.CreateAsyncScope();
 
         return await action(scope.ServiceProvider.GetRequiredService<UserDbContext>());
+    }
+
+    public async Task CompleteAsync(int playerId)
+    {
+        await using var scope = Services.CreateAsyncScope();
+
+        await scope.ServiceProvider.GetRequiredService<PlayerCreator>().CompleteAsync(playerId, TestRules.Default.NewAccountKit, CancellationToken.None);
     }
 
     public Task<bool> AuthenticateAsync(int playerId, string? key) =>

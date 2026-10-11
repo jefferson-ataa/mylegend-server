@@ -2,7 +2,6 @@ using System.Net;
 using System.Net.Sockets;
 using com.road.yishi.proto.building;
 using com.road.yishi.proto.player;
-using Game.Network.Processing;
 using Game.Network.Protocol;
 using Game.Server.Enums;
 using Game.Server.Infrastructure;
@@ -43,7 +42,7 @@ public class FakeLoginFlowTests
             byte[] segment = [.. login, .. loginDataRequest];
             await stream.WriteAsync(segment);
 
-            var packets = await ReadPacketsAsync(stream, count: 12);
+            var packets = await TestPackets.ReadAsync(stream, Ekeys, count: 12);
 
             Assert.Equal(
                 [
@@ -81,30 +80,5 @@ public class FakeLoginFlowTests
         {
             await server.StopAsync(CancellationToken.None);
         }
-    }
-
-    private static async Task<List<(PacketHeader Header, byte[] Body)>> ReadPacketsAsync(NetworkStream stream, int count)
-    {
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-        var decoder = new ClientDataProcessor(NullLogger.Instance, 4096);
-        var buffer = new byte[4096];
-        var packets = new List<(PacketHeader, byte[])>();
-
-        decoder.SetReceiveKey(Ekeys);
-
-        while (packets.Count < count)
-        {
-            var bytesRead = await stream.ReadAsync(buffer, timeout.Token);
-            Assert.True(bytesRead > 0, $"Connection closed after {packets.Count} of {count} packets");
-
-            decoder.Append(buffer.AsSpan(0, bytesRead));
-
-            while (decoder.TryReadPacket(out var header, out var packet) == FrameResult.PacketReady)
-            {
-                packets.Add((header, packet[PacketHeader.Size..]));
-            }
-        }
-
-        return packets;
     }
 }

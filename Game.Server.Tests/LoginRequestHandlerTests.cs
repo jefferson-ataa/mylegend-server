@@ -1,8 +1,10 @@
 using System.Net;
 using com.road.yishi.proto.player;
+using Game.Database.Templates;
 using Game.Database.Users;
 using Game.Server.Enums;
 using Game.Server.Infrastructure;
+using Game.Server.Logic.Creation;
 using Game.Server.Packets.Handlers;
 using Game.Server.Packets.Sending;
 using Game.Server.Tests.TestSupport;
@@ -29,6 +31,8 @@ public class LoginRequestHandlerTests
             database,
             TimeProvider.System,
             TestServices.CreateWorld(services),
+            new PlayerCreator(database, new TemplateCatalog(), TimeProvider.System, NullLogger<PlayerCreator>.Instance),
+            TestRules.Default,
             new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), TimeProvider.System),
             NullLogger<LoginRequestHandler>.Instance);
         var client = FakeClientFactory.Create();
