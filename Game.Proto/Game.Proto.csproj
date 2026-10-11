@@ -10,4 +10,35 @@
       <PackageReference Include="protobuf-net" Version="3.4.30" />
     </ItemGroup>
 
+    <PropertyGroup>
+      <ProtoMessagesDir>$(MSBuildProjectDirectory)\Messages</ProtoMessagesDir>
+      <ProtoGeneratedDir>$(MSBuildProjectDirectory)\Generated</ProtoGeneratedDir>
+      <ProtoStampFile>$(BaseIntermediateOutputPath)protogen.stamp</ProtoStampFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProtoFile Include="Messages\*.proto" />
+    </ItemGroup>
+
+    <Target Name="GenerateProtoMessages"
+            BeforeTargets="BeforeBuild"
+            Inputs="@(ProtoFile)"
+            Outputs="$(ProtoStampFile)"
+            Condition="'@(ProtoFile)' != ''">
+      <RemoveDir Directories="$(ProtoGeneratedDir)" />
+      <MakeDir Directories="$(ProtoGeneratedDir)" />
+      <Exec Command="dotnet tool restore" WorkingDirectory="$(MSBuildProjectDirectory)" StandardOutputImportance="low" />
+      <Exec Command="dotnet protogen --csharp_out=Generated --proto_path=Messages @(ProtoFile->'%(Filename)%(Extension)', ' ')"
+            WorkingDirectory="$(MSBuildProjectDirectory)"
+            StandardOutputImportance="low" />
+      <Touch Files="$(ProtoStampFile)" AlwaysCreate="true" />
+    </Target>
+
+    <Target Name="IncludeGeneratedProtoMessages" AfterTargets="GenerateProtoMessages" BeforeTargets="CoreCompile">
+      <ItemGroup>
+        <Compile Remove="Generated\**\*.cs" />
+        <Compile Include="Generated\**\*.cs" />
+      </ItemGroup>
+    </Target>
+
 </Project>
