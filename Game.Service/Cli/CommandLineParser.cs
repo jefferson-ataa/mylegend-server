@@ -6,7 +6,12 @@ internal static class CommandLineParser
 {
     private static readonly HashSet<string> KnownOptions = new(StringComparer.OrdinalIgnoreCase)
     {
-        "help", "install", "uninstall", "name", "displayName", "description", "import-templates",
+        "help", "install", "uninstall", "name", "displayName", "description", "import-templates", "create-player", "nick",
+    };
+
+    private static readonly HashSet<string> CreatePlayerOptions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "create-player", "nick",
     };
 
     internal static CommandLineParseResult Parse(string[] args)
@@ -42,6 +47,31 @@ internal static class CommandLineParser
             {
                 Command = ServiceCommand.ImportTemplates,
                 TemplateDirectory = templateDirectory,
+            });
+        }
+
+        if (options.TryGetValue("create-player", out var userName))
+        {
+            if (options.Keys.Any(key => !CreatePlayerOptions.Contains(key)))
+            {
+                return CommandLineParseResult.Failure("Option --create-player can only be combined with --nick");
+            }
+
+            if (string.IsNullOrWhiteSpace(userName))
+            {
+                return CommandLineParseResult.Failure("Option --create-player requires a user name: --create-player=<user>");
+            }
+
+            if (options.TryGetValue("nick", out var nickName) && string.IsNullOrWhiteSpace(nickName))
+            {
+                return CommandLineParseResult.Failure("Option --nick requires a non-empty value");
+            }
+
+            return CommandLineParseResult.Success(new CommandLineOptions
+            {
+                Command = ServiceCommand.CreatePlayer,
+                UserName = userName,
+                NickName = nickName ?? userName,
             });
         }
 

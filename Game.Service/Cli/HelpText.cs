@@ -17,6 +17,8 @@ internal static class HelpText
                Game.Service.exe --import-templates=<dir>
                                                        Migrate the template database and import the
                                                        split tempinfos (the folder with manifest.json)
+               Game.Service.exe --create-player=<user> [--nick=<nick>]
+                                                       Create a player with the starter kit (development)
                Game.Service.exe --help                 Show this help
 
              Options:

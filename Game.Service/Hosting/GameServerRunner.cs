@@ -13,6 +13,8 @@ internal static class GameServerRunner
         await using var provider = ServiceRegistry.BuildProvider();
         using var shutdown = new ShutdownSignal();
 
+        await TemplateCatalogStartup.LoadAsync(provider, shutdown.Token);
+
         var gameServer = provider.GetRequiredService<GameServer>();
         await gameServer.StartAsync(shutdown.Token);
 

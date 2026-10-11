@@ -13,4 +13,8 @@ internal sealed record CommandLineOptions
     internal string? Description { get; init; }
 
     internal string? TemplateDirectory { get; init; }
+
+    internal string? UserName { get; init; }
+
+    internal string? NickName { get; init; }
 }

@@ -121,7 +121,7 @@ LegendOnline/Workspace/Server/LegendOnline/
 │   ├── Infrastructure/        # ServerSettings
 │   ├── Network/               # GameServer (listener do jogo e policy da 843), GameClient, GameClientDataProcessor
 │   ├── Packets/               # Opcode, Dispatch/ ([Packet], registry), Handlers/, Fake/ (FAKE_MODE), Sending/
-│   └── Players/               # GamePlayer, IPlayerSession
+│   └── Players/               # GamePlayer, IPlayerSession; Creation/ (PlayerCreator, StarterKit)
 ├── Game.Network/              # Transporte (sem dependência do domínio)
 │   ├── Clients/               # BaseClient (leitura, fila de envio), ClientPool
 │   ├── Processing/            # ClientDataProcessor: enquadramento e despacho sequencial
@@ -131,7 +131,7 @@ LegendOnline/Workspace/Server/LegendOnline/
 ├── Game.Proto/                # Messages/*.proto → Generated/*.cs (gerado no build, não versionado)
 ├── Game.Database/
 │   ├── Users/                 # UserDbContext (Db_Wartune_User): Entities/, Mappings/ (Fluent API), Migrations/
-│   └── Templates/             # TemplateDbContext (Db_Wartune): Entities/ geradas, Import/, Migrations/
+│   └── Templates/             # TemplateDbContext (Db_Wartune), TemplateCatalog: Entities/ geradas, Import/, Migrations/
 ├── Game.Sniffer*/             # Captura e visualização de tráfego
 └── *.Tests/                   # xUnit, um projeto espelho por projeto testado
 ```

@@ -7,4 +7,5 @@ internal enum ServiceCommand
     Install,
     Uninstall,
     ImportTemplates,
+    CreatePlayer,
 }

@@ -16,6 +16,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\Game.Database\Game.Database.csproj" />
       <ProjectReference Include="..\Game.Network\Game.Network.csproj" />
       <ProjectReference Include="..\Game.Proto\Game.Proto.csproj" />
     </ItemGroup>
