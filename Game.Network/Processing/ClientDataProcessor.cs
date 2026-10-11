@@ -4,9 +4,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Game.Network.Processing;
 
-// Accumulates the bytes handed over by the transport and extracts whole packets from them,
-// following the framing algorithm in Docs/03-protocolo-rede.md section 4. One instance per
-// connection: it owns both the pending bytes and the receive key state.
 public class ClientDataProcessor
 {
     public const int MaxPacketSize = 65535;
@@ -27,8 +24,6 @@ public class ClientDataProcessor
 
         _buffer = new byte[transportBufferSize];
 
-        // Not just MaxPacketSize: an incomplete packet of up to MaxPacketSize-1 bytes can still be
-        // pending when the next read appends another transportBufferSize bytes on top of it.
         _maxBufferSize = MaxPacketSize + transportBufferSize;
     }
 
@@ -36,11 +31,11 @@ public class ClientDataProcessor
 
     private int Buffered => _end - _start;
 
-    public void Process(BaseClient client, ReadOnlySpan<byte> data)
+    public async ValueTask ProcessAsync(BaseClient client, ReadOnlyMemory<byte> data)
     {
-        Append(data);
+        Append(data.Span);
 
-        while (true)
+        while (client.IsConnected)
         {
             switch (TryReadPacket(out var header, out var packet))
             {
@@ -52,7 +47,7 @@ public class ClientDataProcessor
                     return;
 
                 default:
-                    HandlePacket(client, header, packet.AsSpan(PacketHeader.Size));
+                    await HandlePacketAsync(client, header, packet.AsMemory(PacketHeader.Size));
                     break;
             }
         }
@@ -83,8 +78,6 @@ public class ClientDataProcessor
                 return FrameResult.NeedMoreData;
             }
 
-            // Peeked with a clone so the real key only advances over complete packets. Using the
-            // real key here desyncs the stream from the second packet onward.
             _receiveCipher.Clone().Decrypt(_buffer.AsSpan(_start, PacketHeader.PrefixSize), prefix);
 
             if (PacketHeader.ReadMagic(prefix) != PacketHeader.ExpectedMagic)
@@ -118,8 +111,6 @@ public class ClientDataProcessor
                 return FrameResult.NeedMoreData;
             }
 
-            // Never decrypted in place: a partially decrypted incomplete packet left in the
-            // accumulation buffer would be an unrecoverable desync.
             packet = new byte[length];
 
             _receiveCipher.Decrypt(_buffer.AsSpan(_start, length), packet);
@@ -133,8 +124,6 @@ public class ClientDataProcessor
 
             if (checksum != header.Checksum)
             {
-                // Logged rather than dropped: the reference server does not validate inbound
-                // checksums, so we observe first before changing the flow.
                 Logger.LogWarning(
                     "Checksum mismatch on code {Code}: computed {Computed}, received {Received}",
                     header.Code,
@@ -146,14 +135,18 @@ public class ClientDataProcessor
         }
     }
 
-    protected virtual void HandlePacket(BaseClient client, in PacketHeader header, ReadOnlySpan<byte> body) =>
+    protected virtual ValueTask HandlePacketAsync(BaseClient client, PacketHeader header, ReadOnlyMemory<byte> body)
+    {
         Logger.LogInformation(
             "Received code {Code} ({Length} bytes) from client {ClientId} at {RemoteEndPoint}: {Payload}",
             header.Code,
             header.Length,
             client.Id,
             client.RemoteEndPoint,
-            Convert.ToHexString(body));
+            Convert.ToHexString(body.Span));
+
+        return ValueTask.CompletedTask;
+    }
 
     private void Consume(int count)
     {

@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using com.road.yishi.proto.army;
 using com.road.yishi.proto.building;
 using com.road.yishi.proto.farm;
@@ -8,18 +7,13 @@ using Game.Network.Clients;
 using Game.Network.Protocol;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Sending;
-using Serilog;
+using Microsoft.Extensions.Logging;
 
 namespace Game.Server.Packets.Fake;
 
-// Responds to the real "loginDataReq" (code 8224) with the 10 fabricated init packets, mirroring
-// TcpServer.ps1's Send-LoginInitData, followed by LoginStateMsg (code 6). Only active when
-// FakeModeSettings.Enabled - see PacketHandlerRegistry's fake-override pass.
 [FakePacket(Opcode.PlayerDataMsg)]
-public sealed class FakePlayerDataRequestHandler : PacketHandler<PlayerDataMsg>
+public sealed class FakePlayerDataRequestHandler(ILogger<FakePlayerDataRequestHandler> logger) : PacketHandler<PlayerDataMsg>
 {
-    // Mirrors TcpServer.ps1's default parameters (-PlayerId, -NickName, -Sex, -Pic, -Grades,
-    // -CastleId, -MapId, -CastlePosX, -CastlePosY, -CastleTemplateId, -CastleName, -LeftEnergy).
     private const int PlayerId = 1001;
     private const string NickName = "Jogador";
     private const int Sex = 1;
@@ -33,23 +27,31 @@ public sealed class FakePlayerDataRequestHandler : PacketHandler<PlayerDataMsg>
     private const string CastleName = "Castelo";
     private const int LeftEnergy = 100;
 
-    // The handler instance is shared across every connection (built once by
-    // PacketHandlerRegistry), so per-client "already sent" state has to be keyed by client, not
-    // held as instance state. Same guard as TcpServer.ps1's $State.InitDataSent.
-    private readonly ConcurrentDictionary<Guid, bool> _initDataSent = new();
-
-    public override void Handle(GameClient client, in PacketHeader header, PlayerDataMsg message)
+    public override ValueTask HandleAsync(GameClient client, PacketHeader header, PlayerDataMsg message)
     {
-        if (!_initDataSent.TryAdd(client.Id, true))
+        if (client.Player is not { } player)
         {
-            Log.Warning(
+            logger.LogWarning("[FAKE MODE] Ignoring loginDataReq from client {ClientId} before LoginReqMsg", client.Id);
+
+            return ValueTask.CompletedTask;
+        }
+
+        if (player.LoginDataSent)
+        {
+            logger.LogWarning(
                 "[FAKE MODE] Ignoring repeated loginDataReq from client {ClientId} - init data already sent",
                 client.Id);
 
-            return;
+            return ValueTask.CompletedTask;
         }
 
+        player.LoginDataSent = true;
+
         SendInitData(client);
+
+        logger.LogWarning("[FAKE MODE] Sent 10 fabricated init packets and LoginStateMsg to client {ClientId}", client.Id);
+
+        return ValueTask.CompletedTask;
     }
 
     private static void SendInitData(BaseClient client)
@@ -82,7 +84,6 @@ public sealed class FakePlayerDataRequestHandler : PacketHandler<PlayerDataMsg>
             LeftTime = 0,
             ChallengeCount = 0,
             TotalCount = 5,
-            // Must not be 1, or the client returns early without doing anything with the packet.
             Type = 2,
             totalbuyCount = 0,
         });
@@ -126,11 +127,6 @@ public sealed class FakePlayerDataRequestHandler : PacketHandler<PlayerDataMsg>
 
         _ = client.SendAsync(Opcode.LoadFarmRsp, new LoadFarmRsp());
 
-        Log.Warning("[FAKE MODE] Sent 10 fabricated init packets to client {ClientId}", client.Id);
-
-        // Must come after the 10 init packets, never right after PlayerMsg: SceneManager isn't
-        // initialized yet at that point and setScene() would fail silently
-        // (Docs/04-handshake-login.md).
         _ = client.SendAsync(Opcode.LoginStateMsg, new LoginStateMsg { PlayerId = PlayerId, State = 1 });
     }
 }

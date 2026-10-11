@@ -1,37 +1,49 @@
 using com.road.yishi.proto.player;
 using Game.Server.Packets;
-using Game.Server.Packets.Dispatch;
 using Game.Server.Tests.Fixtures;
 using Game.Server.Tests.TestSupport;
-using ProtoBuf;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Game.Server.Tests;
 
 public class PacketHandlerRegistryTests
 {
     [Fact]
-    public void DispatchesTheLoginRequestOpcode()
+    public async Task DispatchesTheLoginRequestOpcode()
     {
-        var body = Serialize(new LoginReqMsg
+        var body = TestPackets.Serialize(new LoginReqMsg
         {
             Key = "03164f53fd73b80cfcda975c50767150",
             Ekeys = [15, 37, 184, 242, 135, 141, 131, 131],
         });
         var client = FakeClientFactory.Create();
 
-        var dispatched = PacketHandlerRegistry.TryDispatch(client, TestPacketHeader.For(Opcode.LoginReqMsg), body);
+        var dispatched = await TestServices.CreateRegistry().TryDispatchAsync(client, TestPacketHeader.For(Opcode.LoginReqMsg), body);
 
         Assert.True(dispatched);
     }
 
     [Fact]
-    public void ReturnsFalseForAnUnknownOpcode()
+    public async Task ReturnsFalseForAnUnknownOpcode()
     {
         var client = FakeClientFactory.Create();
 
-        var dispatched = PacketHandlerRegistry.TryDispatch(client, TestPacketHeader.Create(65000), ReadOnlySpan<byte>.Empty);
+        var dispatched = await TestServices.CreateRegistry().TryDispatchAsync(client, TestPacketHeader.Create(65000), ReadOnlyMemory<byte>.Empty);
 
         Assert.False(dispatched);
+    }
+
+    [Fact]
+    public async Task BuildsHandlersThroughDependencyInjection()
+    {
+        await using var services = TestServices.Create();
+        var registry = TestServices.CreateRegistry(services, [typeof(HandlerWithDependency)]);
+        var client = FakeClientFactory.Create();
+
+        await registry.TryDispatchAsync(client, TestPacketHeader.Create(9005), ReadOnlyMemory<byte>.Empty);
+        await registry.TryDispatchAsync(client, TestPacketHeader.Create(9005), ReadOnlyMemory<byte>.Empty);
+
+        Assert.Equal(2, services.GetRequiredService<FixtureDependency>().Calls);
     }
 
     [Fact]
@@ -39,7 +51,7 @@ public class PacketHandlerRegistryTests
     {
         var candidates = new[] { typeof(DuplicateHandlerA), typeof(DuplicateHandlerB) };
 
-        var exception = Assert.Throws<InvalidOperationException>(() => PacketHandlerRegistry.Build(candidates, fakeModeEnabled: false));
+        var exception = Assert.Throws<InvalidOperationException>(() => TestServices.CreateRegistry(TestServices.Create(), candidates));
 
         Assert.Contains("9001", exception.Message);
     }
@@ -49,7 +61,7 @@ public class PacketHandlerRegistryTests
     {
         var candidates = new[] { typeof(HandlerWithoutInterface) };
 
-        Assert.Throws<InvalidOperationException>(() => PacketHandlerRegistry.Build(candidates, fakeModeEnabled: false));
+        Assert.Throws<InvalidOperationException>(() => TestServices.CreateRegistry(TestServices.Create(), candidates));
     }
 
     [Fact]
@@ -57,40 +69,41 @@ public class PacketHandlerRegistryTests
     {
         var candidates = new[] { typeof(HandlerWithTwoInterfaces) };
 
-        Assert.Throws<InvalidOperationException>(() => PacketHandlerRegistry.Build(candidates, fakeModeEnabled: false));
+        Assert.Throws<InvalidOperationException>(() => TestServices.CreateRegistry(TestServices.Create(), candidates));
     }
 
     [Fact]
-    public void FakeModeDisabledKeepsOnlyTheRealHandlerRegistered()
+    public async Task FakeModeDisabledKeepsOnlyTheRealHandlerRegistered()
     {
         RealHandlerForFakeOverride.WasCalled = false;
         FakeHandlerOverridingReal.WasCalled = false;
 
         var candidates = new[] { typeof(RealHandlerForFakeOverride), typeof(FakeHandlerOverridingReal) };
+        var registry = TestServices.CreateRegistry(TestServices.Create(), candidates, fakeModeEnabled: false);
 
-        var dispatchers = PacketHandlerRegistry.Build(candidates, fakeModeEnabled: false);
+        var dispatched = await registry.TryDispatchAsync(
+            FakeClientFactory.Create(),
+            TestPacketHeader.For(Opcode.LoginReqMsg),
+            TestPackets.Serialize(new LoginReqMsg()));
 
-        Assert.True(dispatchers.TryGetValue((ushort)Opcode.LoginReqMsg, out var dispatcher));
-
-        var client = FakeClientFactory.Create();
-        dispatcher(client, TestPacketHeader.For(Opcode.LoginReqMsg), Serialize(new LoginReqMsg()));
-
+        Assert.True(dispatched);
         Assert.True(RealHandlerForFakeOverride.WasCalled);
         Assert.False(FakeHandlerOverridingReal.WasCalled);
     }
 
     [Fact]
-    public void FakeModeEnabledOverridesTheRealHandlerForTheSameOpcode()
+    public async Task FakeModeEnabledOverridesTheRealHandlerForTheSameOpcode()
     {
         RealHandlerForFakeOverride.WasCalled = false;
         FakeHandlerOverridingReal.WasCalled = false;
 
         var candidates = new[] { typeof(RealHandlerForFakeOverride), typeof(FakeHandlerOverridingReal) };
+        var registry = TestServices.CreateRegistry(TestServices.Create(), candidates, fakeModeEnabled: true);
 
-        var dispatchers = PacketHandlerRegistry.Build(candidates, fakeModeEnabled: true);
-        var client = FakeClientFactory.Create();
-
-        dispatchers[(ushort)Opcode.LoginReqMsg](client, TestPacketHeader.For(Opcode.LoginReqMsg), Serialize(new LoginReqMsg()));
+        await registry.TryDispatchAsync(
+            FakeClientFactory.Create(),
+            TestPacketHeader.For(Opcode.LoginReqMsg),
+            TestPackets.Serialize(new LoginReqMsg()));
 
         Assert.False(RealHandlerForFakeOverride.WasCalled);
         Assert.True(FakeHandlerOverridingReal.WasCalled);
@@ -102,17 +115,8 @@ public class PacketHandlerRegistryTests
         var candidates = new[] { typeof(DuplicateFakeHandlerA), typeof(DuplicateFakeHandlerB) };
 
         var exception = Assert.Throws<InvalidOperationException>(
-            () => PacketHandlerRegistry.Build(candidates, fakeModeEnabled: true));
+            () => TestServices.CreateRegistry(TestServices.Create(), candidates, fakeModeEnabled: true));
 
         Assert.Contains("9004", exception.Message);
-    }
-
-    private static byte[] Serialize<T>(T message)
-    {
-        using var stream = new MemoryStream();
-
-        Serializer.Serialize(stream, message);
-
-        return stream.ToArray();
     }
 }

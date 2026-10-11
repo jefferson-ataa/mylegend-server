@@ -5,8 +5,6 @@ public sealed class ClientPool(int capacity)
     private readonly BaseClient?[] _clients = new BaseClient?[capacity];
     private readonly Lock _gate = new();
 
-    // The factory runs while the slot is held, so a client is only ever created when there is room
-    // for it - otherwise a rejected connection would still emit its "connected" log line.
     public BaseClient? TryAdd(Func<BaseClient> clientFactory)
     {
         lock (_gate)
@@ -47,6 +45,14 @@ public sealed class ClientPool(int capacity)
         }
 
         return false;
+    }
+
+    public BaseClient[] Snapshot()
+    {
+        lock (_gate)
+        {
+            return _clients.OfType<BaseClient>().ToArray();
+        }
     }
 
     public BaseClient? Find(Guid id)

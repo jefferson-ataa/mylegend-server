@@ -5,6 +5,7 @@ using Game.Network.Processing;
 using Game.Network.Protocol;
 using Game.Network.Server;
 using Game.Server.Packets;
+using Game.Server.Tests.TestSupport;
 using Game.Server.World;
 using Microsoft.Extensions.Logging.Abstractions;
 using ProtoBuf;
@@ -15,8 +16,6 @@ public class GamePlayerTests
 {
     private const int TransportBufferSize = 4096;
 
-    // Also guards GameClient.SendAsync against recursing into itself: that compiles fine and only
-    // shows up at runtime, as a stack overflow.
     [Fact]
     public async Task SendAsyncGoesOutThroughTheSessionWithThePlayerIdAsClientId()
     {
@@ -33,7 +32,7 @@ public class GamePlayerTests
             await connectTask;
 
             var server = new BaseServer(IPAddress.Loopback, 0, maxConnectedClients: 1, TransportBufferSize, NullLoggerFactory.Instance);
-            var dataProcessor = new GameClientDataProcessor(NullLogger.Instance, TransportBufferSize);
+            var dataProcessor = new GameClientDataProcessor(NullLogger.Instance, TransportBufferSize, TestServices.CreateRegistry());
             var gameClient = new GameClient(server, acceptedClient, TransportBufferSize, NullLogger.Instance, dataProcessor);
 
             var player = new GamePlayer(gameClient) { PlayerId = 287, NickName = "Xiaojian" };
@@ -49,7 +48,6 @@ public class GamePlayerTests
             Assert.Equal(FrameResult.PacketReady, decoder.TryReadPacket(out var header, out var packet));
             Assert.Equal((ushort)Opcode.LoginStateMsg, header.Code);
 
-            // GamePlayer fills the header's clientId from its own id, so callers never pass it.
             Assert.Equal(287, header.ClientId);
 
             var decoded = Serializer.Deserialize<LoginStateMsg>(packet.AsSpan(PacketHeader.Size));

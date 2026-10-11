@@ -1,37 +1,46 @@
 using System.Reflection;
 using Game.Network.Protocol;
 using Game.Server.Packets.Fake;
+using Microsoft.Extensions.DependencyInjection;
 using ProtoBuf;
 
 namespace Game.Server.Packets.Dispatch;
 
-// Not Action<GameClient, ...>: ReadOnlySpan<byte> is a ref struct and cannot be a generic type
-// argument, so a dedicated delegate is required instead of a BCL generic one.
-internal delegate void PacketDispatcher(GameClient client, in PacketHeader header, ReadOnlySpan<byte> body);
+internal delegate ValueTask PacketDispatcher(IServiceProvider services, GameClient client, PacketHeader header, ReadOnlyMemory<byte> body);
 
-internal static class PacketHandlerRegistry
+public sealed class PacketHandlerRegistry
 {
-    private static readonly IReadOnlyDictionary<ushort, PacketDispatcher> Dispatchers =
-        Build(typeof(PacketHandlerRegistry).Assembly.GetTypes(), FakeModeSettings.Enabled);
+    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly Dictionary<ushort, PacketDispatcher> _dispatchers;
 
-    internal static bool TryDispatch(GameClient client, in PacketHeader header, ReadOnlySpan<byte> body)
+    public PacketHandlerRegistry(IServiceScopeFactory scopeFactory, FakeModeSettings fakeMode)
+        : this(scopeFactory, typeof(PacketHandlerRegistry).Assembly.GetTypes(), fakeMode.Enabled)
     {
-        if (!Dispatchers.TryGetValue(header.Code, out var dispatcher))
+    }
+
+    internal PacketHandlerRegistry(IServiceScopeFactory scopeFactory, IEnumerable<Type> candidateTypes, bool fakeModeEnabled)
+    {
+        _scopeFactory = scopeFactory;
+        _dispatchers = Build(candidateTypes, fakeModeEnabled);
+    }
+
+    public IReadOnlyCollection<ushort> RegisteredCodes => _dispatchers.Keys;
+
+    public async ValueTask<bool> TryDispatchAsync(GameClient client, PacketHeader header, ReadOnlyMemory<byte> body)
+    {
+        if (!_dispatchers.TryGetValue(header.Code, out var dispatcher))
         {
             return false;
         }
 
-        dispatcher(client, header, body);
+        await using var scope = _scopeFactory.CreateAsyncScope();
+
+        await dispatcher(scope.ServiceProvider, client, header, body);
 
         return true;
     }
 
-    // Takes the candidate types and the fake-mode flag as parameters, rather than reading the
-    // assembly/environment itself, so tests can exercise the duplicate/malformed-handler and
-    // fake-override failure paths against a small fixture set without adding broken types to the
-    // real Game.Server assembly - that would throw from the static field initializer above and
-    // break every other test that touches this class.
-    internal static IReadOnlyDictionary<ushort, PacketDispatcher> Build(IEnumerable<Type> candidateTypes, bool fakeModeEnabled)
+    private static Dictionary<ushort, PacketDispatcher> Build(IEnumerable<Type> candidateTypes, bool fakeModeEnabled)
     {
         var types = candidateTypes as ICollection<Type> ?? candidateTypes.ToArray();
         var dispatchers = new Dictionary<ushort, PacketDispatcher>();
@@ -55,9 +64,6 @@ internal static class PacketHandlerRegistry
                     throw new InvalidOperationException($"Duplicate fake packet handler for code {code}");
                 }
 
-                // Intentionally overwrites a real [Packet] handler for the same opcode, if one
-                // exists - that is the whole point of fake mode. Only a second FAKE handler
-                // claiming the same code is treated as a mistake and throws above.
                 dispatchers[code] = dispatcher;
             }
         }
@@ -65,8 +71,6 @@ internal static class PacketHandlerRegistry
         return dispatchers;
     }
 
-    // Reflection here runs once per handler type, at registry construction - the returned
-    // delegate is a direct call for every packet afterward, with no further reflection cost.
     private static IEnumerable<(ushort Code, PacketDispatcher Dispatcher)> DiscoverHandlers<TAttribute>(
         IEnumerable<Type> candidateTypes,
         Func<TAttribute, ushort> getCode)
@@ -102,20 +106,23 @@ internal static class PacketHandlerRegistry
 
     private static PacketDispatcher CreateDispatcher(Type handlerType, Type messageType)
     {
-        var handler = Activator.CreateInstance(handlerType)!;
         var factory = typeof(PacketHandlerRegistry)
             .GetMethod(nameof(CreateTypedDispatcher), BindingFlags.NonPublic | BindingFlags.Static)!
             .MakeGenericMethod(messageType);
 
-        return (PacketDispatcher)factory.Invoke(null, [handler])!;
+        return (PacketDispatcher)factory.Invoke(null, [handlerType])!;
     }
 
-    private static PacketDispatcher CreateTypedDispatcher<TMessage>(object handler)
+    private static PacketDispatcher CreateTypedDispatcher<TMessage>(Type handlerType)
     {
-        var typedHandler = (IPacketHandler<TMessage>)handler;
+        var createHandler = ActivatorUtilities.CreateFactory(handlerType, Type.EmptyTypes);
 
-        // Parameters spelled out because a lambda cannot infer one carrying the `in` modifier.
-        return (GameClient client, in PacketHeader header, ReadOnlySpan<byte> body) =>
-            typedHandler.Handle(client, header, Serializer.Deserialize<TMessage>(body));
+        return (services, client, header, body) =>
+        {
+            var message = Serializer.Deserialize<TMessage>(body.Span);
+            var handler = (IPacketHandler<TMessage>)createHandler(services, null);
+
+            return handler.HandleAsync(client, header, message);
+        };
     }
 }

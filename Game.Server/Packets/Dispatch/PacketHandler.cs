@@ -4,5 +4,5 @@ namespace Game.Server.Packets.Dispatch;
 
 public abstract class PacketHandler<TMessage> : IPacketHandler<TMessage>
 {
-    public abstract void Handle(GameClient client, in PacketHeader header, TMessage message);
+    public abstract ValueTask HandleAsync(GameClient client, PacketHeader header, TMessage message);
 }

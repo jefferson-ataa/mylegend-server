@@ -5,15 +5,14 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Game.Server.Tests.TestSupport;
 
-// Builds a BaseClient without opening a real connection: TcpListener/TcpClient constructors do not
-// perform any I/O by themselves, and RemoteEndPoint on an unconnected socket is simply null.
 internal static class FakeClientFactory
 {
-    internal static GameClient Create()
+    internal static GameClient Create() => Create(new TcpClient());
+
+    internal static GameClient Create(TcpClient tcpClient)
     {
         var server = new BaseServer(IPAddress.Loopback, 0, maxConnectedClients: 1, transportBufferSize: 1024, NullLoggerFactory.Instance);
-        var tcpClient = new TcpClient();
-        var dataProcessor = new GameClientDataProcessor(NullLogger.Instance, 1024);
+        var dataProcessor = new GameClientDataProcessor(NullLogger.Instance, 1024, TestServices.CreateRegistry());
 
         return new GameClient(server, tcpClient, 1024, NullLogger.Instance, dataProcessor);
     }

@@ -7,6 +7,7 @@ using Game.Network.Protocol;
 using Game.Network.Server;
 using Game.Server.Packets;
 using Game.Server.Packets.Sending;
+using Game.Server.Tests.TestSupport;
 using Microsoft.Extensions.Logging.Abstractions;
 using ProtoBuf;
 
@@ -32,10 +33,9 @@ public class BaseClientSendExtensionsTests
             await connectTask;
 
             var server = new BaseServer(IPAddress.Loopback, 0, maxConnectedClients: 1, TransportBufferSize, NullLoggerFactory.Instance);
-            var dataProcessor = new GameClientDataProcessor(NullLogger.Instance, TransportBufferSize);
+            var dataProcessor = new GameClientDataProcessor(NullLogger.Instance, TransportBufferSize, TestServices.CreateRegistry());
             var baseClient = new BaseClient(server, acceptedClient, TransportBufferSize, NullLogger.Instance, dataProcessor);
 
-            // Same worked example already used for the receive-side LoginRequestHandler tests.
             var message = new LoginReqMsg
             {
                 PlayerId = 1001,

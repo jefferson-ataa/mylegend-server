@@ -25,7 +25,15 @@ internal static class GameServerRunner
         Log.Information("Shutting down the game server");
 
         using var stopTimeout = new CancellationTokenSource(StopTimeout);
-        await gameServer.StopAsync(stopTimeout.Token);
+
+        try
+        {
+            await gameServer.StopAsync(stopTimeout.Token);
+        }
+        catch (OperationCanceledException) when (stopTimeout.IsCancellationRequested)
+        {
+            Log.Warning("Connections did not finish within {StopTimeout}, exiting anyway", StopTimeout);
+        }
 
         return 0;
     }

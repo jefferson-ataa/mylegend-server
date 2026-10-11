@@ -2,6 +2,8 @@ using Game.Database.Configuration;
 using Game.Database.Contexts;
 using Game.Server;
 using Game.Server.Infrastructure;
+using Game.Server.Packets.Dispatch;
+using Game.Server.Packets.Fake;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -17,20 +19,23 @@ internal static class ServiceRegistry
             .AddLogging(builder =>
             {
                 builder.ClearProviders();
+                builder.SetMinimumLevel(LogLevel.Trace);
                 builder.AddSerilog(Log.Logger, dispose: false);
             })
             .AddSingleton(ServerSettings.FromEnvironment())
+            .AddSingleton(FakeModeSettings.FromEnvironment())
+            .AddSingleton<PacketHandlerRegistry>()
             .AddSingleton<GameServer>();
 
         AddDatabase(services);
 
-        return services.BuildServiceProvider();
+        return services.BuildServiceProvider(new ServiceProviderOptions
+        {
+            ValidateScopes = true,
+            ValidateOnBuild = true,
+        });
     }
 
-    // No repository depends on a database yet (see the persistence bootstrap plan) - registering
-    // GameDbContext is a no-op if DATABASE_DRIVER was never set, so FAKE_MODE and plain
-    // development keep working with zero database configuration. AddDbContext itself never opens
-    // a connection either way; that only happens on first query.
     private static void AddDatabase(IServiceCollection services)
     {
         var database = DatabaseSettings.FromEnvironment();

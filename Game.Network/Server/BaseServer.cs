@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
 using Game.Network.Clients;
@@ -15,6 +16,13 @@ public class BaseServer(
 {
     private readonly TcpListener _listener = new(address, port);
     private readonly ClientPool _clientPool = new(maxConnectedClients);
+    private readonly CancellationTokenSource _stopping = new();
+
+    private readonly ConcurrentDictionary<Guid, Task> _receiveLoops = new();
+
+    private Task _acceptLoop = Task.CompletedTask;
+
+    public IPEndPoint LocalEndPoint => (IPEndPoint)_listener.LocalEndpoint;
 
     protected IPAddress Address { get; } = address;
 
@@ -24,47 +32,63 @@ public class BaseServer(
 
     protected ILoggerFactory LoggerFactory { get; } = loggerFactory;
 
+    private ILogger Logger { get; } = loggerFactory.CreateLogger<BaseServer>();
+
     public virtual Task StartAsync(CancellationToken cancellationToken)
     {
-        _listener.Start();
+        cancellationToken.ThrowIfCancellationRequested();
 
-        _ = AcceptConnectionsAsync(cancellationToken);
+        _listener.Start();
+        _acceptLoop = AcceptConnectionsAsync();
 
         return Task.CompletedTask;
     }
 
-    public virtual Task StopAsync(CancellationToken cancellationToken)
+    public virtual async Task StopAsync(CancellationToken cancellationToken)
     {
+        await _stopping.CancelAsync();
         _listener.Stop();
 
-        return Task.CompletedTask;
+        await _acceptLoop.WaitAsync(cancellationToken);
+
+        foreach (var client in _clientPool.Snapshot())
+        {
+            client.Disconnect();
+        }
+
+        await Task.WhenAll(_receiveLoops.Values).WaitAsync(cancellationToken);
     }
 
-    // The processor is a parameter rather than something this method builds, so that an override
-    // cannot accidentally share one instance across connections - it holds per-connection
-    // accumulation and key state.
     protected virtual BaseClient GetNewClient(TcpClient client, ClientDataProcessor processor) =>
         new(this, client, TransportBufferSize, LoggerFactory.CreateLogger<BaseClient>(), processor);
 
     protected virtual ClientDataProcessor GetNewDataProcessor() =>
         new(LoggerFactory.CreateLogger<ClientDataProcessor>(), TransportBufferSize);
 
-    private async Task AcceptConnectionsAsync(CancellationToken cancellationToken)
+    private async Task AcceptConnectionsAsync()
     {
-        try
+        while (!_stopping.IsCancellationRequested)
         {
-            while (!cancellationToken.IsCancellationRequested)
-            {
-                var client = await _listener.AcceptTcpClientAsync(cancellationToken);
+            TcpClient client;
 
-                if (!TryAddClient(client))
-                {
-                    client.Dispose();
-                }
+            try
+            {
+                client = await _listener.AcceptTcpClientAsync(_stopping.Token);
             }
-        }
-        catch (OperationCanceledException)
-        {
+            catch (Exception ex) when (_stopping.IsCancellationRequested && ex is OperationCanceledException or SocketException or ObjectDisposedException)
+            {
+                return;
+            }
+            catch (SocketException ex)
+            {
+                Logger.LogWarning(ex, "Failed to accept a connection");
+                continue;
+            }
+
+            if (!TryAddClient(client))
+            {
+                client.Dispose();
+            }
         }
     }
 
@@ -84,7 +108,11 @@ public class BaseServer(
             return false;
         }
 
-        _ = connectedClient.ReceiveAsync();
+        var id = connectedClient.Id;
+        var receiveLoop = connectedClient.ReceiveAsync();
+
+        _receiveLoops[id] = receiveLoop;
+        _ = receiveLoop.ContinueWith(_ => _receiveLoops.TryRemove(id, out Task? _), TaskScheduler.Default);
 
         return true;
     }
