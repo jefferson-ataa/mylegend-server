@@ -3,7 +3,11 @@ using System.Text.Json.Serialization;
 
 namespace Game.Server.Infrastructure;
 
-public sealed record GameRules(GameRules.GoldRules Gold, GameRules.BuildingUnlockRules BuildingUnlocks, GameRules.StarterKitRules StarterKit)
+public sealed record GameRules(
+    GameRules.GoldRules Gold,
+    GameRules.BuildingUnlockRules BuildingUnlocks,
+    GameRules.StarterKitRules StarterKit,
+    GameRules.TutorialRules Tutorial)
 {
     public const string FileName = "game-rules.json";
 
@@ -80,4 +84,6 @@ public sealed record GameRules(GameRules.GoldRules Gold, GameRules.BuildingUnloc
         Rule<IReadOnlyList<StarterBuilding>> Buildings);
 
     public sealed record StarterBuilding(int TemplateId, int Property1, int Property2);
+
+    public sealed record TutorialRules(Rule<IReadOnlyList<int>> InitialCastleBuildings, Rule<bool> NoviceProcessOnlyForward);
 }

@@ -35,11 +35,22 @@ public sealed class PlayerProfile(
 
     public int GiftToken { get; } = giftToken;
 
-    public int NoviceProcess { get; } = noviceProcess;
+    public int NoviceProcess { get; private set; } = noviceProcess;
 
     public byte[] QuestSite { get; } = questSite;
 
     public int LoginState { get; private set; } = loginState;
+
+    public void SetNoviceProcess(int noviceProcess)
+    {
+        if (NoviceProcess == noviceProcess)
+        {
+            return;
+        }
+
+        NoviceProcess = noviceProcess;
+        Changed();
+    }
 
     public void SetLoginState(int loginState)
     {

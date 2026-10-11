@@ -176,5 +176,23 @@
       "description": "Buildings of a new castle: Barracks 1, Residence 1, Town Hall 3.",
       "source": "Copied from the capture of 2026-10-11, an account at level 7. Templates say the Residence comes from Barracks level 2, so a fresh account may start without it."
     }
+  },
+  "tutorial": {
+    "initialCastleBuildings": {
+      "value": [
+        90101,
+        120101,
+        40201
+      ],
+      "status": "inferred",
+      "description": "Templates the server creates when the client sends 8281 (C_BUILDING_INIT) on its first entry into the castle (tutorial node 19007): Town Hall, Residence and Barracks at level 1. Buildings the player already has (same SonType) are skipped.",
+      "source": "Right after 8281 the tutorial waits for the Town Hall (node 20015), later for the Barracks and the Residence, with no other request; the captures show these three with consecutive building ids (5269-5271); the experienced player confirmed buildings start at level 1. No capture of a fresh account."
+    },
+    "noviceProcessOnlyForward": {
+      "value": true,
+      "status": "inferred",
+      "description": "When true, a 5017 (U_C_PLAYER_NOVICE) whose value is not greater than the stored novice_process is ignored.",
+      "source": "Every tutorial ends saving the first node of the next one, so the values the client saves only grow (Docs/18)."
+    }
   }
 }

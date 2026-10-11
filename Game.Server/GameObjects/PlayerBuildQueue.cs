@@ -26,6 +26,16 @@ public sealed class PlayerBuildQueue(IEnumerable<PlayerBuildQueue.Order> orders)
         Changed();
     }
 
+    public void Add(Order order)
+    {
+        if (_orders.Exists(existing => existing.Id == order.Id))
+        {
+            throw new InvalidOperationException($"Build order {order.Id} already belongs to this player");
+        }
+
+        _orders.Add(order);
+    }
+
     public Order? FindIdle(BuildOrderType orderType, DateTime utcNow) =>
         _orders.Find(order => order.OrderType == (int)orderType && order.RemainingSeconds(utcNow) == 0);
 

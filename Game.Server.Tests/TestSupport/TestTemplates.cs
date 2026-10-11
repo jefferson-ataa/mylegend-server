@@ -1,5 +1,6 @@
 using Game.Database.Templates;
 using Game.Database.Templates.Entities;
+using Game.Database.Templates.Newbie;
 using Microsoft.EntityFrameworkCore;
 
 namespace Game.Server.Tests.TestSupport;
@@ -21,6 +22,8 @@ internal static class TestTemplates
         Building(130400, 13, next: 130401),
     ];
 
+    internal static readonly int[] NewbieNodeIds = [24000, 25500, 26000, 27000];
+
     internal static TemplateCatalog Catalog(IEnumerable<BuildingTempInfo>? buildings = null)
     {
         using var context = new TemplateDbContext(new DbContextOptionsBuilder<TemplateDbContext>()
@@ -35,10 +38,16 @@ internal static class TestTemplates
             })
             .ToList();
 
+        var nodes = NewbieNodeIds
+            .Select((nodeId, index) => (object)new NewbieNode { RowNumber = index + 1, NodeId = nodeId })
+            .ToList();
+
         var catalog = new TemplateCatalog();
-        catalog.Load(context.Model, TemplateTables.All.ToDictionary(
-            table => table.EntityType,
-            table => table.EntityType == typeof(BuildingTempInfo) ? rows : (IReadOnlyList<object>)[]));
+        catalog.Load(context.Model, context.Model.GetEntityTypes().ToDictionary(
+            entity => entity.ClrType,
+            entity => entity.ClrType == typeof(BuildingTempInfo) ? rows
+                : entity.ClrType == typeof(NewbieNode) ? nodes
+                : (IReadOnlyList<object>)[]));
 
         return catalog;
     }

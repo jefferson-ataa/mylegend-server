@@ -38,6 +38,26 @@ public sealed class BuildingCreator(
         return created;
     }
 
+    public async Task<IReadOnlyList<PlayerBuildings.Building>> CreateMissingAsync(
+        GamePlayer player,
+        IEnumerable<int> templateIds,
+        CancellationToken cancellationToken)
+    {
+        var created = new List<PlayerBuildings.Building>();
+
+        foreach (var templateId in templateIds)
+        {
+            var template = templates.Get<BuildingTempInfo>(templateId);
+
+            if (!player.Buildings.Has(template.SonType, 0))
+            {
+                await CreateAsync(player, template, created, cancellationToken);
+            }
+        }
+
+        return created;
+    }
+
     public async Task<IReadOnlyList<PlayerBuildings.Building>> CreateUnlockedByAsync(
         GamePlayer player,
         BuildingTempInfo reached,

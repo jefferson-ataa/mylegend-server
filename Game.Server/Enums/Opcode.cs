@@ -35,6 +35,9 @@ public enum Opcode : ushort
     MountAvatarList = 8530,
     FashionInfo = 8625,
 
+    PlayerNovice = 5017,
+    BuildingInit = 8281,
+
     CastleUpdateReq = 5015,
     CastleUpdate = 109,
 
