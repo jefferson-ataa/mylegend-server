@@ -1,3 +1,6 @@
+using Game.Database.Templates;
+using Game.Database.Templates.Entities;
+
 namespace Game.Server.GameObjects;
 
 public sealed class PlayerCastle(
@@ -15,6 +18,8 @@ public sealed class PlayerCastle(
     int crystals,
     DateTime goldAccruedAt) : PlayerComponent
 {
+    public const int BaseGoldMax = 10000;
+
     public int CastleId { get; } = castleId;
 
     public string Name { get; } = name;
@@ -41,6 +46,12 @@ public sealed class PlayerCastle(
 
     public DateTime GoldAccruedAt { get; private set; } = goldAccruedAt;
 
+    public int GoldYield { get; private set; }
+
+    public int GoldMax { get; private set; } = BaseGoldMax;
+
+    public int MaxPopulation { get; private set; }
+
     public void SetLeftEnergy(int leftEnergy)
     {
         if (LeftEnergy == leftEnergy)
@@ -52,39 +63,10 @@ public sealed class PlayerCastle(
         Changed();
     }
 
-    public void AccrueGold(DateTime utcNow, int yieldPerHour, int goldMax)
+    public void UpdateGold(TemplateCatalog templates, PlayerBuildings buildings, DateTime utcNow)
     {
-        if (utcNow <= GoldAccruedAt)
-        {
-            return;
-        }
-
-        if (yieldPerHour <= 0 || Gold >= goldMax)
-        {
-            GoldAccruedAt = utcNow;
-            Changed();
-            return;
-        }
-
-        var earned = (long)((Int128)(utcNow - GoldAccruedAt).Ticks * yieldPerHour / TimeSpan.TicksPerHour);
-
-        if (earned == 0)
-        {
-            return;
-        }
-
-        if (Gold + earned >= goldMax)
-        {
-            Gold = goldMax;
-            GoldAccruedAt = utcNow;
-        }
-        else
-        {
-            Gold += (int)earned;
-            GoldAccruedAt += TimeSpan.FromTicks((long)((Int128)earned * TimeSpan.TicksPerHour / yieldPerHour));
-        }
-
-        Changed();
+        MeasureProduction(templates, buildings);
+        AccrueGold(utcNow);
     }
 
     public bool TrySpend(int gold, int crystals)
@@ -104,5 +86,68 @@ public sealed class PlayerCastle(
         Changed();
 
         return true;
+    }
+
+    private void MeasureProduction(TemplateCatalog templates, PlayerBuildings buildings)
+    {
+        GoldYield = 0;
+        GoldMax = BaseGoldMax;
+        MaxPopulation = 0;
+
+        foreach (var building in buildings.All)
+        {
+            if (templates.Find<BuildingTempInfo>(building.TemplateId) is not { } template)
+            {
+                continue;
+            }
+
+            switch (building.SonType)
+            {
+                case BuildingType.TownHall or BuildingType.Refinery:
+                    GoldYield += template.Property1;
+                    break;
+                case BuildingType.Depot:
+                    GoldMax = Math.Max(GoldMax, template.Property2);
+                    break;
+                case BuildingType.Residence:
+                    MaxPopulation += template.Property2;
+                    break;
+            }
+        }
+    }
+
+    private void AccrueGold(DateTime utcNow)
+    {
+        if (utcNow <= GoldAccruedAt)
+        {
+            return;
+        }
+
+        if (GoldYield <= 0 || Gold >= GoldMax)
+        {
+            GoldAccruedAt = utcNow;
+            Changed();
+            return;
+        }
+
+        var earned = (long)((Int128)(utcNow - GoldAccruedAt).Ticks * GoldYield / TimeSpan.TicksPerHour);
+
+        if (earned == 0)
+        {
+            return;
+        }
+
+        if (Gold + earned >= GoldMax)
+        {
+            Gold = GoldMax;
+            GoldAccruedAt = utcNow;
+        }
+        else
+        {
+            Gold += (int)earned;
+            GoldAccruedAt += TimeSpan.FromTicks((long)((Int128)earned * TimeSpan.TicksPerHour / GoldYield));
+        }
+
+        Changed();
     }
 }

@@ -2,7 +2,6 @@ using System.Net;
 using com.road.yishi.proto.player;
 using Game.Database.Users;
 using Game.Server.Infrastructure;
-using Game.Server.Logic;
 using Game.Server.Packets;
 using Game.Server.Packets.Handlers;
 using Game.Server.Packets.Sending;
@@ -27,7 +26,8 @@ public class LoginRequestHandlerTests
             .Options);
 
         var handler = new LoginRequestHandler(
-            new LoginAuthenticator(database, TimeProvider.System),
+            database,
+            TimeProvider.System,
             TestServices.CreateWorld(services),
             new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), TimeProvider.System),
             NullLogger<LoginRequestHandler>.Instance);

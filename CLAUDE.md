@@ -71,19 +71,29 @@ Game.Server/
 │   ├── Handlers/      # todos os handlers de pacote
 │   ├── Fake/          # FAKE_MODE
 │   └── Sending/       # envio e quem monta as mensagens (LoginPackets, BuildingPackets...)
-├── GameObjects/       # o que o jogador tem: GamePlayer, PlayerComponent e os componentes (PlayerProfile, PlayerCastle...)
+├── GameObjects/       # o que o jogador tem: GamePlayer, PlayerComponent, os componentes (PlayerProfile, PlayerCastle...) e BuildingType
 ├── Storage/           # como os GameObjects vão e voltam do banco: pipelines, atributos, um loader e um saver por componente
-├── Logic/             # o que o jogo faz com eles: CastleEconomy, BuildingUpgrader, LoginAuthenticator
-│   └── Creation/      # criação de jogador: PlayerCreator, StarterKit, posição do castelo
+├── Logic/             # regras usadas fora dos handlers
+│   └── Creation/      # criação de jogador (CLI --create-player): PlayerCreator, StarterKit, posição do castelo
 └── World/             # quem está online: WorldManager, PlayerSaveScheduler
 ```
 
 - Um componente novo do jogador é uma classe em `GameObjects/` mais o seu loader e o seu saver em `Storage/`.
-- Uma regra nova vai em `Logic/`; ela só ganha subpasta quando junta várias classes de um mesmo assunto (como `Creation/`).
-- Os handlers ficam em `Packets/Handlers` (com o sufixo `Handler`, ver abaixo) e chamam a regra em `Logic/`; a regra de negócio não mora no handler.
+- Os handlers ficam em `Packets/Handlers` (com o sufixo `Handler`, ver abaixo).
 - Quem monta mensagem protobuf fica em `Packets/Sending`, com o sufixo `Packets`.
-- Não dividir um arquivo só para separar papéis: uma classe que faz uma coisa coesa fica inteira.
 - Nenhum arquivo solto na raiz do projeto; nada de pastas genéricas como `Services/`, `Models/`, `Helpers/` ou `Utils/`.
+
+### 3.2.1 Onde mora a lógica (obrigatória)
+
+**Por padrão, a lógica de um pacote mora no handler dele, do começo ao fim:** validar, alterar o estado, responder. Só sai do handler **quando houver um ganho concreto**, e o ganho tem de ser um destes:
+
+| Ganho | Para onde vai | Exemplo |
+|---|---|---|
+| a mesma mudança de estado é usada por **mais de um handler** | método no GameObject dono do estado | `PlayerCastle.UpdateGold`, usado pelo `5015` e pelo upgrade |
+| a mesma mensagem é montada por **mais de um handler** | `Packets/Sending/<X>Packets` | `CastlePackets.Resources` (o `109`) |
+| a regra é usada **fora de um pacote** (CLI, scheduler, PHP) | `Logic/` | `PlayerCreator`, usado pelo `--create-player` |
+
+Sem um desses ganhos, **não** se cria classe, serviço, record ou enum: nada de `XxxService`/`XxxUpgrader` com um único chamador, nem `Result`/`FailureReason` que só existe para levar a resposta de uma classe para o handler. Uma parte do handler que precisa de teste próprio vira um método `internal static` do próprio handler (como `LoginRequestHandler.ConsumeLoginSessionAsync`), não uma classe nova. E não se divide uma classe coesa em vários arquivos só para separar papéis.
 
 ### 3.3 Organização de módulos/serviços
 
@@ -131,7 +141,7 @@ LegendOnline/Workspace/Server/LegendOnline/
 │   ├── Packets/               # Opcode, Dispatch/ ([Packet], registry), Handlers/, Fake/ (FAKE_MODE), Sending/ (envio e montagem das mensagens)
 │   ├── GameObjects/           # GamePlayer e os componentes do jogador em memória
 │   ├── Storage/               # load/save: pipelines e um loader/saver por componente
-│   ├── Logic/                 # regras do jogo; Creation/ (criação de jogador)
+│   ├── Logic/                 # regras usadas fora dos handlers; Creation/ (criação de jogador)
 │   └── World/                 # WorldManager, PlayerSaveScheduler
 ├── Game.Network/              # Transporte (sem dependência do domínio)
 │   ├── Clients/               # BaseClient (leitura, fila de envio), ClientPool
@@ -170,7 +180,7 @@ O jogador é lido do banco só no login e escrito só nos saves (periódico, log
 
 ### Onde adicionar novos componentes
 
-- **Lógica de jogo e regras de negócio** → `Game.Server/Logic` (ver seção 3.2).
+- **Lógica de jogo e regras de negócio** → no handler do pacote; fora dele só com o ganho da seção 3.2.1.
 - **Entidades, mappings e migrations** → `Game.Database` (`Users/` ou `Templates/`).
 - **Configuração de bootstrap, registro de serviços no DI, hosting** → em `Game.Service/Program.cs` (ou arquivos de extensão chamados a partir dele, ex.: `ServiceCollectionExtensions.cs`).
 - **Um novo processo/serviço independente** (ex.: Login Server, Gateway) → novo projeto na raiz da solução (`LegendOnline/Workspace/Server/LegendOnline/<NomeDoServico>/`), adicionado ao `LegendOnline.sln`.

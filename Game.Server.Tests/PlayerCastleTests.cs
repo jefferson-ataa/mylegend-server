@@ -1,39 +1,41 @@
 using Game.Server.GameObjects;
-using Game.Server.Logic;
 using Game.Server.Tests.TestSupport;
 
 namespace Game.Server.Tests;
 
-public class CastleEconomyTests
+public class PlayerCastleTests
 {
     private static readonly DateTime Start = new(2026, 9, 20, 19, 32, 55, DateTimeKind.Utc);
+
+    private static readonly PlayerBuildings CaptureBuildings = new([
+        new PlayerBuildings.Building(5271, 40201, 0, 0),
+        new PlayerBuildings.Building(5270, 120101, 900, 0),
+        new PlayerBuildings.Building(5269, 90103, 0, 5),
+    ]);
 
     [Fact]
     public void ProductionComesFromTheTownHallAndTheResidenceTemplates()
     {
-        var economy = new CastleEconomy(TestTemplates.Catalog(), TimeProvider.System);
+        var castle = Castle(gold: 4848);
 
-        var production = economy.Measure(new PlayerBuildings([
-            new PlayerBuildings.Building(5271, 40201, 0, 0),
-            new PlayerBuildings.Building(5270, 120101, 900, 0),
-            new PlayerBuildings.Building(5269, 90103, 0, 5),
-        ]));
+        castle.UpdateGold(TestTemplates.Catalog(), CaptureBuildings, Start);
 
-        Assert.Equal(new CastleEconomy.Production(440, CastleEconomy.BaseGoldMax, 900), production);
+        Assert.Equal((440, PlayerCastle.BaseGoldMax, 900), (castle.GoldYield, castle.GoldMax, castle.MaxPopulation));
     }
 
     [Fact]
     public void GoldAccruesWholeUnitsAndKeepsTheFractionForLater()
     {
+        var templates = TestTemplates.Catalog();
         var steps = Castle(gold: 4848);
         var once = Castle(gold: 4848);
 
         for (var second = 1; second <= 90; second++)
         {
-            steps.AccrueGold(Start.AddSeconds(second), 440, 10000);
+            steps.UpdateGold(templates, CaptureBuildings, Start.AddSeconds(second));
         }
 
-        once.AccrueGold(Start.AddSeconds(90), 440, 10000);
+        once.UpdateGold(templates, CaptureBuildings, Start.AddSeconds(90));
 
         Assert.Equal(4848 + 11, steps.Gold);
         Assert.Equal(once.Gold, steps.Gold);
@@ -42,16 +44,17 @@ public class CastleEconomyTests
     [Fact]
     public void GoldStopsAtTheLimitAndDoesNotBankTimeWhileFull()
     {
+        var templates = TestTemplates.Catalog();
         var castle = Castle(gold: 9999);
 
-        castle.AccrueGold(Start.AddHours(1), 440, 10000);
-        castle.AccrueGold(Start.AddHours(2), 440, 10000);
+        castle.UpdateGold(templates, CaptureBuildings, Start.AddHours(1));
+        castle.UpdateGold(templates, CaptureBuildings, Start.AddHours(2));
 
         Assert.Equal(10000, castle.Gold);
         Assert.Equal(Start.AddHours(2), castle.GoldAccruedAt);
 
         Assert.True(castle.TrySpend(440, 0));
-        castle.AccrueGold(Start.AddHours(2).AddMinutes(30), 440, 10000);
+        castle.UpdateGold(templates, CaptureBuildings, Start.AddHours(2).AddMinutes(30));
 
         Assert.Equal(10000 - 440 + 220, castle.Gold);
     }

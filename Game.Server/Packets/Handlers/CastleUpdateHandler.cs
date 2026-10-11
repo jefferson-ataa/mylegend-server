@@ -1,12 +1,13 @@
+using Game.Database.Templates;
 using Game.Network.Protocol;
-using Game.Server.Logic;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
+using Game.Server.Packets.Sending;
 
 namespace Game.Server.Packets.Handlers;
 
 [Packet(Opcode.CastleUpdateReq)]
-public sealed class CastleUpdateHandler(CastleEconomy economy) : PacketHandler<EmptyMessage>
+public sealed class CastleUpdateHandler(TemplateCatalog templates, TimeProvider clock) : PacketHandler<EmptyMessage>
 {
     public override ValueTask HandleAsync(GameClient client, PacketHeader header, EmptyMessage message)
     {
@@ -15,9 +16,9 @@ public sealed class CastleUpdateHandler(CastleEconomy economy) : PacketHandler<E
             return ValueTask.CompletedTask;
         }
 
-        var production = economy.Accrue(player);
+        player.Castle.UpdateGold(templates, player.Buildings, clock.GetUtcNow().UtcDateTime);
 
-        _ = player.SendAsync(Opcode.CastleUpdate, CastleEconomy.YieldMessage(player.Castle, production));
+        _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(player.Castle));
 
         return ValueTask.CompletedTask;
     }

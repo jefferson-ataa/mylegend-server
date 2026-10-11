@@ -12,16 +12,14 @@ sequenceDiagram
     autonumber
     participant C as Cliente
     participant H as LoginRequestHandler
-    participant A as LoginAuthenticator
     participant W as WorldManager
     participant P as PlayerLoadPipeline
     participant DB as Db_Wartune_User
 
     C->>H: 20001 LoginReqMsg (key, ekeys)
     H->>H: troca as chaves de cifra
-    H->>A: AuthenticateAsync(playerId, key)
-    A->>DB: DELETE LoginSession (consome a sessão)
-    A-->>H: autenticado
+    H->>DB: DELETE LoginSession (consome a sessão)
+    DB-->>H: apagou 1 linha: autenticado
     H->>W: LoginAsync(playerId, client)
     W->>W: trava do PlayerId
 

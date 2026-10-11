@@ -2,7 +2,7 @@ using Game.Database.Users.Entities;
 
 namespace Game.Server.Tests.Integration;
 
-public class LoginAuthenticatorIntegrationTests
+public class LoginSessionIntegrationTests
 {
     private const string Key = "03164f53fd73b80cfcda975c50767150";
 

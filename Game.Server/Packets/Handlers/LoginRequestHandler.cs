@@ -1,17 +1,19 @@
 using com.road.yishi.proto.player;
+using Game.Database.Users;
 using Game.Network.Protocol;
-using Game.Server.Logic;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Sending;
 using Game.Server.World;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Game.Server.Packets.Handlers;
 
 [Packet(Opcode.LoginGateway)]
 public sealed class LoginRequestHandler(
-    LoginAuthenticator authenticator,
+    UserDbContext database,
+    TimeProvider clock,
     WorldManager world,
     LoginPackets packets,
     ILogger<LoginRequestHandler> logger) : PacketHandler<LoginReqMsg>
@@ -31,7 +33,7 @@ public sealed class LoginRequestHandler(
 
         var playerId = header.ClientId;
 
-        if (!await authenticator.AuthenticateAsync(playerId, message.Key, client.ConnectionAborted))
+        if (!await ConsumeLoginSessionAsync(database, playerId, message.Key, clock.GetUtcNow().UtcDateTime, client.ConnectionAborted))
         {
             logger.LogWarning("Dropping client {ClientId}: player {PlayerId} failed authentication", client.Id, playerId);
 
@@ -56,5 +58,26 @@ public sealed class LoginRequestHandler(
             playerId,
             player.Profile.NickName,
             client.Id);
+    }
+
+    internal static async Task<bool> ConsumeLoginSessionAsync(
+        UserDbContext database,
+        int playerId,
+        string? key,
+        DateTime utcNow,
+        CancellationToken cancellationToken)
+    {
+        if (playerId <= 0 || key is not { Length: 32 } || !key.All(char.IsAsciiHexDigit))
+        {
+            return false;
+        }
+
+        var keyHash = key.ToLowerInvariant();
+
+        var consumed = await database.LoginSessions
+            .Where(session => session.PlayerId == playerId && session.KeyHash == keyHash && session.ExpiresAt > utcNow)
+            .ExecuteDeleteAsync(cancellationToken);
+
+        return consumed == 1;
     }
 }

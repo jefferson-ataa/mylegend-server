@@ -1,4 +1,4 @@
-namespace Game.Server.Logic;
+namespace Game.Server.GameObjects;
 
 public static class BuildingType
 {

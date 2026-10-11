@@ -1,8 +1,8 @@
 using Game.Database.Templates;
 using Game.Database.Templates.Entities;
 using Game.Database.Users;
-using Game.Server.Logic;
 using Game.Server.Logic.Creation;
+using Game.Server.Packets.Handlers;
 using Game.Server.Storage;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -38,7 +38,6 @@ internal sealed class TestUserDatabase : IAsyncDisposable
             .AddSingleton<PlayerLoadPipeline>()
             .AddSingleton<PlayerSavePipeline>()
             .AddScoped<PlayerCreator>()
-            .AddScoped<LoginAuthenticator>()
             .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
 
         await using (var scope = services.CreateAsyncScope())
@@ -65,12 +64,8 @@ internal sealed class TestUserDatabase : IAsyncDisposable
         return await action(scope.ServiceProvider.GetRequiredService<UserDbContext>());
     }
 
-    public async Task<bool> AuthenticateAsync(int playerId, string? key)
-    {
-        await using var scope = Services.CreateAsyncScope();
-
-        return await scope.ServiceProvider.GetRequiredService<LoginAuthenticator>().AuthenticateAsync(playerId, key, CancellationToken.None);
-    }
+    public Task<bool> AuthenticateAsync(int playerId, string? key) =>
+        WithDatabaseAsync(db => LoginRequestHandler.ConsumeLoginSessionAsync(db, playerId, key, DateTime.UtcNow, CancellationToken.None));
 
     public async ValueTask DisposeAsync()
     {

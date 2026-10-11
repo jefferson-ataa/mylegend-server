@@ -1,9 +1,7 @@
 using com.road.yishi.proto.building;
-using Game.Network.Protocol;
 using Game.Server.GameObjects;
-using Game.Server.Logic;
+using Game.Server.Network;
 using Game.Server.Packets;
-using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Handlers;
 using Game.Server.Tests.TestSupport;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -21,10 +19,9 @@ public class BuildingUpgradeTests
         var session = new RecordingSession();
         var clock = new ManualClock(CaptureTime);
         var player = CapturePlayer(session, grades: 5, gold: 4848, townHall: 90102);
-        var (handler, client) = Handler(clock, player);
 
         clock.Advance(TimeSpan.FromSeconds(18));
-        await handler.HandleAsync(client, TestPacketHeader.For(Opcode.BuildingUpgrade), new BuildingOptionReqMsg { BuildingId = 5269 });
+        await UpgradeAsync(clock, player, 5269);
 
         Assert.Equal(
             [
@@ -41,41 +38,43 @@ public class BuildingUpgradeTests
     }
 
     [Fact]
-    public void TheQueueIsFreeAgainOnceTheUpgradeTimeHasPassed()
+    public async Task TheQueueIsFreeAgainOnceTheUpgradeTimeHasPassed()
     {
         var clock = new ManualClock(CaptureTime);
         var player = CapturePlayer(new RecordingSession(), grades: 7, gold: 10000, townHall: 90102);
-        var upgrader = Upgrader(clock);
 
-        Assert.True(upgrader.Upgrade(player, 5269).Succeeded);
+        await UpgradeAsync(clock, player, 5269);
         clock.Advance(TimeSpan.FromSeconds(14));
-        Assert.Equal(BuildingUpgrader.FailureReason.QueueBusy, upgrader.Upgrade(player, 5269).Failure);
+        await UpgradeAsync(clock, player, 5269);
+
+        Assert.Equal(90103, player.Buildings.Find(5269)!.TemplateId);
 
         clock.Advance(TimeSpan.FromSeconds(1));
-        Assert.True(upgrader.Upgrade(player, 5269).Succeeded);
+        await UpgradeAsync(clock, player, 5269);
+
         Assert.Equal(90104, player.Buildings.Find(5269)!.TemplateId);
     }
 
     [Theory]
-    [InlineData(3, 4848, 90103, 5269, BuildingUpgrader.FailureReason.PlayerLevelTooLow)]
-    [InlineData(7, 4848, 90101, 5271, BuildingUpgrader.FailureReason.MissingPrerequisite)]
-    [InlineData(7, 299, 90102, 5269, BuildingUpgrader.FailureReason.NotEnoughResources)]
-    [InlineData(7, 4848, 90102, 9999, BuildingUpgrader.FailureReason.UnknownBuilding)]
-    [InlineData(7, 4848, 90102, 5270, BuildingUpgrader.FailureReason.MaxLevel)]
-    public void RefusedUpgradesLeaveTheBuildingsAndTheQueueUntouched(
+    [InlineData(3, 4848, 90103, 5269)]
+    [InlineData(7, 4848, 90101, 5271)]
+    [InlineData(7, 299, 90102, 5269)]
+    [InlineData(7, 4848, 90102, 9999)]
+    [InlineData(7, 4848, 90102, 5270)]
+    public async Task RefusedUpgradesSendNothingAndLeaveTheBuildingsAndTheQueueUntouched(
         int grades,
         int gold,
         int townHall,
-        int buildingId,
-        BuildingUpgrader.FailureReason expected)
+        int buildingId)
     {
-        var player = CapturePlayer(new RecordingSession(), grades, gold, townHall);
+        var session = new RecordingSession();
+        var player = CapturePlayer(session, grades, gold, townHall);
         var buildings = player.Buildings.All.ToArray();
         var orders = player.BuildQueue.All.ToArray();
 
-        var result = Upgrader(new ManualClock(CaptureTime)).Upgrade(player, buildingId);
+        await UpgradeAsync(new ManualClock(CaptureTime), player, buildingId);
 
-        Assert.Equal(expected, result.Failure);
+        Assert.Empty(session.Sent);
         Assert.Equal(buildings, player.Buildings.All);
         Assert.Equal(orders, player.BuildQueue.All);
         Assert.False(player.Buildings.IsDirty);
@@ -83,13 +82,12 @@ public class BuildingUpgradeTests
     }
 
     [Fact]
-    public void ABarracksUpgradeNeedsTheTownHallAtTheSameLevel()
+    public async Task ABarracksUpgradeNeedsTheTownHallAtTheSameLevel()
     {
         var player = CapturePlayer(new RecordingSession(), grades: 7, gold: 4848, townHall: 90102);
 
-        var result = Upgrader(new ManualClock(CaptureTime)).Upgrade(player, 5271);
+        await UpgradeAsync(new ManualClock(CaptureTime), player, 5271);
 
-        Assert.True(result.Succeeded);
         Assert.Equal(40202, player.Buildings.Find(5271)!.TemplateId);
         Assert.Equal(4848 - 130, player.Castle.Gold);
     }
@@ -111,26 +109,13 @@ public class BuildingUpgradeTests
         return player;
     }
 
-    private static BuildingUpgrader Upgrader(TimeProvider clock)
+    private static async Task UpgradeAsync(TimeProvider clock, GamePlayer player, int buildingId)
     {
-        var templates = TestTemplates.Catalog();
-
-        return new BuildingUpgrader(templates, new CastleEconomy(templates, clock), clock, NullLogger<BuildingUpgrader>.Instance);
-    }
-
-    private static (BuildingUpgradeHandler Handler, Game.Server.Network.GameClient Client) Handler(TimeProvider clock, GamePlayer player)
-    {
-        var templates = TestTemplates.Catalog();
-        var economy = new CastleEconomy(templates, clock);
-        var handler = new BuildingUpgradeHandler(
-            new BuildingUpgrader(templates, economy, clock, NullLogger<BuildingUpgrader>.Instance),
-            economy,
-            NullLogger<BuildingUpgradeHandler>.Instance);
-
-        var client = FakeClientFactory.Create();
+        var handler = new BuildingUpgradeHandler(TestTemplates.Catalog(), clock, NullLogger<BuildingUpgradeHandler>.Instance);
+        GameClient client = FakeClientFactory.Create();
         client.Player = player;
 
-        return (handler, client);
+        await handler.HandleAsync(client, TestPacketHeader.For(Opcode.BuildingUpgrade), new BuildingOptionReqMsg { BuildingId = buildingId });
     }
 
     private static string Hex(object message)
