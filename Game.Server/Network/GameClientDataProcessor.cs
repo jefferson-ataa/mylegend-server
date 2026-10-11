@@ -4,7 +4,7 @@ using Game.Network.Protocol;
 using Game.Server.Packets.Dispatch;
 using Microsoft.Extensions.Logging;
 
-namespace Game.Server;
+namespace Game.Server.Network;
 
 public class GameClientDataProcessor(ILogger logger, int transportBufferSize, PacketHandlerRegistry registry)
     : ClientDataProcessor(logger, transportBufferSize)

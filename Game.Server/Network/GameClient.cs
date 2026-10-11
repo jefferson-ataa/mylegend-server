@@ -4,10 +4,10 @@ using Game.Network.Processing;
 using Game.Network.Server;
 using Game.Server.Packets;
 using Game.Server.Packets.Sending;
-using Game.Server.World;
+using Game.Server.Players;
 using Microsoft.Extensions.Logging;
 
-namespace Game.Server;
+namespace Game.Server.Network;
 
 public class GameClient(
     BaseServer server,

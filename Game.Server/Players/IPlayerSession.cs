@@ -1,6 +1,6 @@
 using Game.Server.Packets;
 
-namespace Game.Server.World;
+namespace Game.Server.Players;
 
 // Narrow on purpose: a world entity should be constructible without a socket, and should be able
 // to outlive a dropped connection.

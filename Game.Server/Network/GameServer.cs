@@ -7,7 +7,7 @@ using Game.Server.Infrastructure;
 using Game.Server.Packets.Dispatch;
 using Microsoft.Extensions.Logging;
 
-namespace Game.Server;
+namespace Game.Server.Network;
 
 public sealed class GameServer(
     ILogger<GameServer> logger,

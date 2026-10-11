@@ -1,6 +1,6 @@
 using Game.Server.Packets;
 
-namespace Game.Server.World;
+namespace Game.Server.Players;
 
 public sealed class GamePlayer(IPlayerSession session)
 {

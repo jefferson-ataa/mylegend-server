@@ -1,4 +1,4 @@
-using Game.Server;
+using Game.Server.Network;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 

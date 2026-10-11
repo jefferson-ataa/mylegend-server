@@ -53,26 +53,32 @@ O objetivo é usar o melhor do .NET moderno **sem quebrar a compatibilidade com 
 - **Idioma do código: en-US (obrigatório).** Comentários, mensagens de log, mensagens de exceção e identificadores devem ser escritos em inglês. Isso vale também para comentários em arquivos de apoio versionados (`.env.example`, `.gitignore`, scripts). A documentação do projeto (`CLAUDE.md`, README) e a comunicação da equipe permanecem em português.
 - **Sem comentários desnecessários no código (regra obrigatória).** Não comentar o que o código já diz, não explicar o protocolo nem justificar decisões em comentários — isso vai para a documentação em `G:\LegendOnline\Docs`. Na dúvida, não comente.
 - Seguir as convenções padrão do C#/.NET: `PascalCase` para tipos/métodos/propriedades públicas, `camelCase` para variáveis locais e parâmetros, `_camelCase` para campos privados.
-- Um tipo público por arquivo, nome do arquivo igual ao nome do tipo (`Class1.cs` deve ser renomeado assim que ganhar responsabilidade real).
-- `namespace` por pasta, refletindo a organização física do módulo (ex.: `Game.Server.Network`, `Game.Server.World`, `Game.Server.Combat`).
+- Um tipo público por arquivo, nome do arquivo igual ao nome do tipo. **Exceção:** tipos pequenos que só servem a um dono (o enum de falha de um resultado, o record de uma linha de configuração) ficam **aninhados** no dono — ex.: `PlayerCreationResult.FailureReason`, `StarterKit.BuildingEntry`. Não criar arquivo para tipo de 3 linhas com um único consumidor.
+- `namespace` por pasta, refletindo a organização física (ex.: `Game.Server.Players.Creation`).
 - Preferir imutabilidade (`readonly`, `record`) para DTOs de pacotes e dados de configuração.
 - Evitar `static` mutável/estado global — usar DI para compartilhar dependências entre serviços.
 
-### 3.2 Arquitetura em camadas
+### 3.2 Organização por funcionalidade (obrigatória)
 
-Estrutura de referência para `Game.Server` à medida que crescer:
+`Game.Server` é organizado **por funcionalidade**, não por camada técnica. Tudo que implementa uma funcionalidade fica junto, numa pasta com o nome dela; nada de pastas genéricas como `Persistence/`, `Services/`, `Models/`, `Helpers/` ou `Utils/`.
 
 ```
 Game.Server/
-├── Network/        # Listener, sessões, codec de pacotes (encode/decode), opcodes
-├── World/          # Estado do mundo, mapas, entidades, spawns
-├── Gameplay/        # Regras de negócio: combate, itens, quests, economia
-├── Persistence/     # Acesso a dados (repositórios), mapeamento para o storage
-├── Infrastructure/  # Logging, configuração, scheduler/tick loop, DI setup
-└── Protocol/         # Definições do protocolo legado (structs, opcodes, versões)
+├── Infrastructure/    # configuração do servidor
+├── Network/           # GameServer, GameClient, GameClientDataProcessor
+├── Packets/           # opcodes, despacho, handlers, envio
+├── Players/           # GamePlayer, IPlayerSession
+│   ├── Creation/      # criação de jogador: PlayerCreator, StarterKit, posição do castelo
+│   ├── Components/    # (fase B) estado do jogador em memória
+│   ├── Loading/       # (fase B) loaders
+│   └── Saving/        # (fase B) savers
+└── World/             # (fase B) WorldManager: jogadores online
 ```
 
-Regras de dependência: `Network`/`Persistence`/`Protocol` não devem depender de `Gameplay` (dependem apenas de abstrações). `Gameplay` orquestra `World` + `Protocol` + `Persistence` via interfaces, nunca acessando socket/DB diretamente.
+- Uma funcionalidade nova ganha uma pasta própria dentro do agregado a que pertence (`Players/Creation`), ou uma pasta de primeiro nível se for um sistema do jogo (`Consortia/`, `Farm/`, `Battle/`).
+- Uma pasta só ganha subpastas quando passa a ter mais de uma funcionalidade dentro.
+- Nenhum arquivo solto na raiz do projeto.
+- Os handlers de pacote ficam em `Packets/Handlers` (com o sufixo `Handler`, ver abaixo) e chamam a funcionalidade; a regra de negócio não mora no handler.
 
 ### 3.3 Organização de módulos/serviços
 
@@ -111,13 +117,11 @@ LegendOnline/Workspace/Server/LegendOnline/
 │   ├── Bootstrap/             # Etapas de inicialização descobertas por [BootstrapStep]
 │   ├── Hosting/               # ServiceRegistry (DI), GameServerRunner, /stop, Ctrl+C
 │   └── .env.example           # Template de variáveis (o .env real não é versionado)
-├── Game.Server/               # Domínio
-│   ├── GameServer.cs          # Sobe o listener do jogo e o policy server da 843
-│   ├── Packets/Dispatch/      # [Packet], [FakePacket], IPacketHandler<T>, PacketHandlerRegistry
-│   ├── Packets/Handlers/      # Handlers reais
-│   ├── Packets/Fake/          # Handlers do FAKE_MODE (dados fabricados)
-│   ├── World/                 # GamePlayer, IPlayerSession
-│   └── Infrastructure/        # ServerSettings
+├── Game.Server/               # Domínio, organizado por funcionalidade (§3.2)
+│   ├── Infrastructure/        # ServerSettings
+│   ├── Network/               # GameServer (listener do jogo e policy da 843), GameClient, GameClientDataProcessor
+│   ├── Packets/               # Opcode, Dispatch/ ([Packet], registry), Handlers/, Fake/ (FAKE_MODE), Sending/
+│   └── Players/               # GamePlayer, IPlayerSession
 ├── Game.Network/              # Transporte (sem dependência do domínio)
 │   ├── Clients/               # BaseClient (leitura, fila de envio), ClientPool
 │   ├── Processing/            # ClientDataProcessor: enquadramento e despacho sequencial
@@ -147,7 +151,8 @@ LegendOnline/Workspace/Server/LegendOnline/
 
 ### Onde adicionar novos componentes
 
-- **Lógica de jogo, protocolo, rede, persistência, regras de negócio** → dentro de `Game.Server`, no namespace/pasta correspondente (ver seção 3.2). Criar as pastas `Network/`, `World/`, `Gameplay/`, `Persistence/`, `Infrastructure/`, `Protocol/` conforme forem necessárias.
+- **Lógica de jogo e regras de negócio** → dentro de `Game.Server`, na pasta da funcionalidade (ver seção 3.2).
+- **Entidades, mappings e migrations** → `Game.Database` (`Users/` ou `Templates/`).
 - **Configuração de bootstrap, registro de serviços no DI, hosting** → em `Game.Service/Program.cs` (ou arquivos de extensão chamados a partir dele, ex.: `ServiceCollectionExtensions.cs`).
 - **Um novo processo/serviço independente** (ex.: Login Server, Gateway) → novo projeto na raiz da solução (`LegendOnline/Workspace/Server/LegendOnline/<NomeDoServico>/`), adicionado ao `LegendOnline.sln`.
 - **Código compartilhado entre múltiplos serviços/projetos** (quando existir mais de um serviço) → extrair para um novo projeto `Game.Shared` (ou `Game.Protocol` especificamente para definições de protocolo), evitando referências circulares entre serviços.
