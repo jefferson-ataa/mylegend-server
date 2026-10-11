@@ -1,10 +1,13 @@
 using System.Net;
+using Game.Database.Users;
+using Game.Server.Logic;
 using Game.Server.Infrastructure;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Fake;
 using Game.Server.Storage;
 using Game.Server.Tests.Fixtures;
 using Game.Server.World;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -24,6 +27,12 @@ internal static class TestServices
 
     internal static PacketHandlerRegistry CreateRegistry(IServiceProvider services, IEnumerable<Type> candidateTypes, bool fakeModeEnabled = false) =>
         new(services.GetRequiredService<IServiceScopeFactory>(), candidateTypes, fakeModeEnabled);
+
+    internal static BuildingCreator OfflineBuildingCreator() =>
+        new(
+            new UserDbContext(new DbContextOptionsBuilder<UserDbContext>().UseSqlServer("Server=never-opened;Database=never-opened;").Options),
+            TestTemplates.Catalog(),
+            NullLogger<BuildingCreator>.Instance);
 
     internal static WorldManager CreateWorld(
         IServiceProvider services,

@@ -3,6 +3,7 @@ using Game.Database.Templates;
 using Game.Database.Templates.Import;
 using Game.Database.Users;
 using Game.Server.Infrastructure;
+using Game.Server.Logic;
 using Game.Server.Logic.Creation;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
@@ -60,6 +61,7 @@ internal static class ServiceRegistry
         {
             services.AddDbContext<UserDbContext>(options => options.UseSqlServer(userConnectionString));
             services.AddScoped<PlayerCreator>();
+            services.AddScoped<BuildingCreator>();
         }
 
         if (database.TemplateConnectionString is { } templateConnectionString)

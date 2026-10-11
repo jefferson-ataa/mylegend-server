@@ -73,6 +73,7 @@ public class LoginLoadRequestHandlerTests
 
     private static ValueTask Handle(Game.Server.Network.GameClient client, PlayerDataMsg message) =>
         new LoginLoadRequestHandler(
+                TestServices.OfflineBuildingCreator(),
                 new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), TimeProvider.System),
                 NullLogger<LoginLoadRequestHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.LoginLoadReq, clientId: 1), message);

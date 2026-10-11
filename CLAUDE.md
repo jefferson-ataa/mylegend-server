@@ -74,7 +74,7 @@ Game.Server/
 │   └── Sending/       # envio e quem monta as mensagens (LoginPackets, BuildingPackets...)
 ├── GameObjects/       # o que o jogador tem: GamePlayer, PlayerComponent e os componentes (PlayerProfile, PlayerCastle...)
 ├── Storage/           # como os GameObjects vão e voltam do banco: pipelines, atributos, um loader e um saver por componente
-├── Logic/             # regras usadas fora dos handlers
+├── Logic/             # regras compartilhadas que precisam do banco ou são usadas fora dos handlers (BuildingCreator)
 │   └── Creation/      # criação de jogador (CLI --create-player): PlayerCreator, StarterKit, posição do castelo
 └── World/             # quem está online: WorldManager, PlayerSaveScheduler
 ```
@@ -93,6 +93,7 @@ Game.Server/
 |---|---|---|
 | a mesma mudança de estado é usada por **mais de um handler** | método no GameObject dono do estado | `PlayerCastle.UpdateGold`, usado pelo `5015` e pelo upgrade |
 | a mesma mensagem é montada por **mais de um handler** | `Packets/Sending/<X>Packets` | `CastlePackets.Resources` (o `109`) |
+| a mesma regra **precisa do banco** e é usada por mais de um handler | `Logic/` | `BuildingCreator`, usado pelo upgrade e pelo login |
 | a regra é usada **fora de um pacote** (CLI, scheduler, PHP) | `Logic/` | `PlayerCreator`, usado pelo `--create-player` |
 
 Sem um desses ganhos, **não** se cria classe, serviço, record ou enum: nada de `XxxService`/`XxxUpgrader` com um único chamador, nem `Result`/`FailureReason` que só existe para levar a resposta de uma classe para o handler. Uma parte do handler que precisa de teste próprio vira um método `internal static` do próprio handler (como `LoginRequestHandler.ConsumeLoginSessionAsync`), não uma classe nova. E não se divide uma classe coesa em vários arquivos só para separar papéis.
@@ -144,7 +145,7 @@ LegendOnline/Workspace/Server/LegendOnline/
 │   ├── Packets/               # OpcodeCatalog, Dispatch/ ([Packet], registry), Handlers/, Fake/ (FAKE_MODE), Sending/ (envio e montagem das mensagens)
 │   ├── GameObjects/           # GamePlayer e os componentes do jogador em memória
 │   ├── Storage/               # load/save: pipelines e um loader/saver por componente
-│   ├── Logic/                 # regras usadas fora dos handlers; Creation/ (criação de jogador)
+│   ├── Logic/                 # regras compartilhadas com banco (BuildingCreator); Creation/ (criação de jogador)
 │   └── World/                 # WorldManager, PlayerSaveScheduler
 ├── Game.Network/              # Transporte (sem dependência do domínio)
 │   ├── Clients/               # BaseClient (leitura, fila de envio), ClientPool
@@ -175,7 +176,7 @@ LegendOnline/Workspace/Server/LegendOnline/
 
 ### Ciclo de vida do jogador
 
-O jogador é lido do banco só no login e escrito só nos saves (periódico, logout, `/stop`); entre um e outro, tudo acontece no `GamePlayer` em memória. Antes de mexer em `GameObjects/`, `Storage/` ou `World/`, ou de criar um componente novo, leia `Docs/ciclo-de-vida-do-jogador/` — o fluxo, as regras da trava e o passo a passo de um componente estão lá.
+O jogador é lido do banco só no login e escrito só nos saves (periódico, logout, `/stop`) — a única exceção é uma linha nova cujo id o cliente precisa na hora, como um prédio criado (`BuildingCreator`), que é inserida no momento da criação; entre um e outro, tudo acontece no `GamePlayer` em memória. Antes de mexer em `GameObjects/`, `Storage/` ou `World/`, ou de criar um componente novo, leia `Docs/ciclo-de-vida-do-jogador/` — o fluxo, as regras da trava e o passo a passo de um componente estão lá.
 
 ### Documentação da solução
 

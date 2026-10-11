@@ -4,6 +4,7 @@ using Game.Database.Templates.Entities;
 using Game.Network.Protocol;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
+using Game.Server.Logic;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Sending;
@@ -14,35 +15,40 @@ namespace Game.Server.Packets.Handlers;
 [Packet(Opcode.BuildingUpgrade)]
 public sealed class BuildingUpgradeHandler(
     TemplateCatalog templates,
+    BuildingCreator creator,
     TimeProvider clock,
     ILogger<BuildingUpgradeHandler> logger) : PacketHandler<BuildingOptionReqMsg>
 {
-    public override ValueTask HandleAsync(GameClient client, PacketHeader header, BuildingOptionReqMsg message)
+    public override async ValueTask HandleAsync(GameClient client, PacketHeader header, BuildingOptionReqMsg message)
     {
         if (client.Player is not { } player)
         {
-            return ValueTask.CompletedTask;
+            return;
         }
 
         if (player.Buildings.Find(message.BuildingId) is not { } building)
         {
-            return Refuse(player, message, "the building does not belong to the player");
+            Refuse(player, message, "the building does not belong to the player");
+            return;
         }
 
         if (templates.Find<BuildingTempInfo>(building.TemplateId) is not { NextGradeTemplateId: not 0 } current
             || templates.Find<BuildingTempInfo>(current.NextGradeTemplateId) is not { } next)
         {
-            return Refuse(player, message, "the building is at its maximum level");
+            Refuse(player, message, "the building is at its maximum level");
+            return;
         }
 
         if (next.PlayerGrades > player.Profile.Grades)
         {
-            return Refuse(player, message, $"it needs player level {next.PlayerGrades}");
+            Refuse(player, message, $"it needs player level {next.PlayerGrades}");
+            return;
         }
 
         if (!PrerequisitesMet(player.Buildings, next))
         {
-            return Refuse(player, message, $"it needs the buildings {next.PreTemplateId}");
+            Refuse(player, message, $"it needs the buildings {next.PreTemplateId}");
+            return;
         }
 
         var now = clock.GetUtcNow().UtcDateTime;
@@ -52,17 +58,23 @@ public sealed class BuildingUpgradeHandler(
 
         if (player.BuildQueue.FindIdle(orderType, now) is not { } order)
         {
-            return Refuse(player, message, $"no idle queue of type {orderType}");
+            Refuse(player, message, $"no idle queue of type {orderType}");
+            return;
         }
 
         var castle = player.Castle;
 
         castle.UpdateGold(templates, player.Buildings, now);
 
-        if (!castle.TrySpend(next.GoldConsume, next.CrystalsConsume))
+        if (castle.Gold < next.GoldConsume || castle.Crystals < next.CrystalsConsume)
         {
-            return Refuse(player, message, "not enough gold or crystals");
+            Refuse(player, message, "not enough gold or crystals");
+            return;
         }
+
+        var unlocked = await creator.CreateUnlockedByAsync(player, next, client.ConnectionAborted);
+
+        castle.TrySpend(next.GoldConsume, next.CrystalsConsume);
 
         _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(castle));
 
@@ -75,11 +87,7 @@ public sealed class BuildingUpgradeHandler(
 
         _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(castle));
         _ = player.SendAsync(Opcode.BuildingOrderInfo, BuildQueuePackets.Started(started));
-        _ = player.SendAsync(Opcode.BuildingInfoList, BuildingPackets.Changed(player, upgraded));
-
-        WarnAboutUnlock(player, next);
-
-        return ValueTask.CompletedTask;
+        _ = player.SendAsync(Opcode.BuildingInfoList, BuildingPackets.Changed(player, [upgraded, .. unlocked]));
     }
 
     private bool PrerequisitesMet(PlayerBuildings buildings, BuildingTempInfo next)
@@ -101,26 +109,6 @@ public sealed class BuildingUpgradeHandler(
         return true;
     }
 
-    private void WarnAboutUnlock(GamePlayer player, BuildingTempInfo next)
-    {
-        if (next.NextTemplateId == 0
-            || templates.Find<BuildingTempInfo>(next.NextTemplateId) is not { } unlocked
-            || player.Buildings.Has(unlocked.SonType, 0))
-        {
-            return;
-        }
-
-        logger.LogWarning(
-            "Player {PlayerId} reached {TemplateId}, which unlocks {UnlockedTemplateId}, but creating buildings is not implemented",
-            player.PlayerId,
-            next.TemplateId,
-            unlocked.TemplateId);
-    }
-
-    private ValueTask Refuse(GamePlayer player, BuildingOptionReqMsg message, string reason)
-    {
+    private void Refuse(GamePlayer player, BuildingOptionReqMsg message, string reason) =>
         logger.LogWarning("Player {PlayerId} could not upgrade building {BuildingId}: {Reason}", player.PlayerId, message.BuildingId, reason);
-
-        return ValueTask.CompletedTask;
-    }
 }

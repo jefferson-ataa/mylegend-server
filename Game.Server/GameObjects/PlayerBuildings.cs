@@ -11,6 +11,16 @@ public sealed class PlayerBuildings(IEnumerable<PlayerBuildings.Building> buildi
     public bool Has(int sonType, int minimumGrade = 1) =>
         _buildings.Exists(building => building.SonType == sonType && building.Grade >= minimumGrade);
 
+    public void Add(Building building)
+    {
+        if (Find(building.Id) is not null)
+        {
+            throw new InvalidOperationException($"Building {building.Id} already belongs to this castle");
+        }
+
+        _buildings.Add(building);
+    }
+
     public void Replace(Building building)
     {
         var index = _buildings.FindIndex(existing => existing.Id == building.Id);

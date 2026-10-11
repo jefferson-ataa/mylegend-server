@@ -6,7 +6,7 @@ namespace Game.Server.Tests.TestSupport;
 
 internal static class TestTemplates
 {
-    internal static readonly BuildingTempInfo[] CaptureBuildings =
+    internal static readonly BuildingTempInfo[] Buildings =
     [
         Building(90101, 9, next: 90102, playerGrades: 1, gold: 0, time: 0, property1: 120),
         Building(90102, 9, next: 90103, playerGrades: 2, gold: 200, time: 10, property1: 280),
@@ -15,6 +15,10 @@ internal static class TestTemplates
         Building(40201, 4, next: 40202, pre: "90101"),
         Building(40202, 4, next: 40203, pre: "90102", gold: 130, time: 10, unlocks: 120101),
         Building(120101, 12, next: 120102, pre: "90101", property2: 900),
+        Building(30101, 3, next: 30102, pre: "90101", property2: 450000),
+        Building(50101, 5, next: 50102, pre: "90101", unlocks: 130400),
+        Building(10101, 1, next: 10102, pre: "90101", property1: 140),
+        Building(130400, 13, next: 130401),
     ];
 
     internal static TemplateCatalog Catalog(IEnumerable<BuildingTempInfo>? buildings = null)
@@ -23,7 +27,7 @@ internal static class TestTemplates
             .UseSqlServer("Server=model-only;Database=model-only;")
             .Options);
 
-        var rows = (buildings ?? CaptureBuildings)
+        var rows = (buildings ?? Buildings)
             .Select((building, index) =>
             {
                 building.RowNumber = index + 1;

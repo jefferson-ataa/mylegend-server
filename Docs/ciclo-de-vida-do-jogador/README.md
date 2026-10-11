@@ -4,6 +4,9 @@ Como um jogador sai do banco, vive em memória enquanto está online e volta par
 o banco. Vale para todo o código em `Game.Server/GameObjects`, `Game.Server/Storage` e `Game.Server/World`.
 
 A regra que guia tudo: **o banco só é lido no login e só é escrito nos saves.**
+A única exceção é uma linha nova cujo id o cliente precisa receber na hora —
+hoje, um prédio criado: o `BuildingCreator` a insere no momento da criação, e
+dali em diante ela segue a regra normal (muda em memória, vai nos saves).
 Entre um e outro, todos os pacotes trabalham sobre o objeto em memória.
 
 | Documento | Assunto |

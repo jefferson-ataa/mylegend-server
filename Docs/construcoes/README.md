@@ -51,6 +51,8 @@ classDiagram
 | `PlayerCastle` | `GameObjects` | ouro, cristais, produção; credita e gasta |
 | `BuildingUpgradeHandler` | `Packets/Handlers` | o upgrade inteiro: valida, debita, aplica e responde |
 | `CastleUpdateHandler` | `Packets/Handlers` | `5015`: credita e manda o `109` |
+| `BuildingCreator` | `Logic` | cria prédios liberados: insere no banco (para ter o id) e põe em memória |
+| `LoginLoadRequestHandler` | `Packets/Handlers` | no primeiro `8224`, cria os prédios liberados por nível antes do `4154` |
 | `LoadBuildOrderHandler` | `Packets/Handlers` | `8279`: manda o `4187` |
 | `CastlePackets`, `BuildingPackets`, `BuildQueuePackets` | `Packets/Sending` | `109`; `4154`/`4130`; `4155`/`4187`/`151` |
 
@@ -103,9 +105,36 @@ A fila é um cooldown: a construção já está no nível novo quando o `151` sa
 Uma vaga está livre quando `BeginTime + NeedTime` já passou
 (`Order.RemainingSeconds`).
 
+## Criação de prédios
+
+O cliente só mostra um prédio que o servidor manda, e usa o `building_id` dele
+em todo pedido seguinte. Como o id vem do `IDENTITY` do banco, o
+`BuildingCreator` **insere a linha na hora** e só então põe o prédio em memória
+— a única escrita fora dos saves (ver `ciclo-de-vida-do-jogador`).
+
+Dois gatilhos:
+
+| Gatilho | Onde | Exemplo |
+|---|---|---|
+| o nível alcançado tem `NextTemplateId` | `BuildingUpgradeHandler`, no mesmo `4130` do upgrade | Quartel nv. 2 → Residência (`120101`); Seminário nv. N → tecnologia no nível 0 |
+| nível do jogador | `LoginLoadRequestHandler`, antes do `4154` | Armazém no nv. 9, Seminário no 18, Refinaria no 24 (**inferido** dos tutoriais) |
+
+Todo prédio criado também aplica o `NextTemplateId` do próprio nível: o
+Seminário nasce no nível 1 e já libera a Produção de Ouro (`50101 → 130400`).
+Nada é criado se o jogador já tem um prédio do mesmo tipo.
+
+No upgrade, a ordem protege contra falha do banco: valida, confere o ouro sem
+gastar, **cria** (a única etapa que pode falhar por I/O), e só então debita e
+aplica. Se a inserção falhar, nada mudou em memória.
+
+Ainda não existe level-up, então o gatilho por nível só roda no login: um
+jogador que passar do nível 9 recebe o Armazém no próximo login.
+
 ## Testes
 
 `BuildingUpgradeTests` reproduz o upgrade da captura de 20/09 pelo handler e
 exige os quatro pacotes **byte a byte** iguais aos do servidor original; também
 cobre as recusas (nada enviado, nada alterado). `PlayerCastleTests` cobre a
 produção, o crédito em unidades inteiras, o limite e o gasto.
+`BuildingCreationIntegrationTests` (SQL Server) cobre a criação por nível, com a
+tecnologia encadeada, e a Residência criada no `4130` do upgrade do Quartel.
