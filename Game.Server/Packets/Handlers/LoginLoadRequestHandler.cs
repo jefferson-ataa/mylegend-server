@@ -1,6 +1,7 @@
 using com.road.yishi.proto.player;
 using Game.Network.Protocol;
 using Game.Server.Enums;
+using Game.Server.Infrastructure;
 using Game.Server.Logic;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
@@ -12,6 +13,8 @@ namespace Game.Server.Packets.Handlers;
 [Packet(Opcode.LoginLoadReq)]
 public sealed class LoginLoadRequestHandler(
     BuildingCreator creator,
+    GameRules rules,
+    TimeProvider clock,
     LoginPackets packets,
     ILogger<LoginLoadRequestHandler> logger) : PacketHandler<PlayerDataMsg>
 {
@@ -26,6 +29,12 @@ public sealed class LoginLoadRequestHandler(
         if (!player.LoginDataSent && message.Castle)
         {
             player.LoginDataSent = true;
+
+            if (!rules.Gold.AccruesOffline.Value)
+            {
+                player.Castle.RestartGoldAccrual(clock.GetUtcNow().UtcDateTime);
+            }
+
             await creator.CreateUnlockedByLevelAsync(player, client.ConnectionAborted);
             packets.SendInitData(player);
             return;

@@ -1,0 +1,83 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Game.Server.Infrastructure;
+
+public sealed record GameRules(GameRules.GoldRules Gold, GameRules.BuildingUnlockRules BuildingUnlocks, GameRules.StarterKitRules StarterKit)
+{
+    public const string FileName = "game-rules.json";
+
+    private static readonly string[] Statuses = ["observed", "inferred", "choice"];
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        RespectRequiredConstructorParameters = true,
+        RespectNullableAnnotations = true,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+    };
+
+    public static GameRules Load(string path)
+    {
+        try
+        {
+            using var stream = File.OpenRead(path);
+            using var document = JsonDocument.Parse(stream);
+
+            foreach (var section in document.RootElement.EnumerateObject())
+            {
+                foreach (var rule in section.Value.EnumerateObject())
+                {
+                    var status = rule.Value.TryGetProperty("status", out var value) ? value.GetString() : null;
+
+                    if (!Statuses.Contains(status))
+                    {
+                        throw new InvalidOperationException(
+                            $"Game rule {section.Name}.{rule.Name} has status '{status}'; expected one of {string.Join(", ", Statuses)}");
+                    }
+                }
+            }
+
+            return document.Deserialize<GameRules>(JsonOptions) ?? throw new InvalidOperationException("The file is empty");
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or InvalidOperationException)
+        {
+            throw new InvalidOperationException($"Could not load the game rules from {path}: {ex.Message}", ex);
+        }
+    }
+
+    public static GameRules LoadDefault() => Load(Path.Combine(AppContext.BaseDirectory, "Data", FileName));
+
+    public sealed record Rule<T>(T Value, string Status, string Description, string Source);
+
+    public sealed record GoldRules(Rule<int> BaseMax, Rule<bool> DepotRaisesMax, Rule<bool> AccruesOffline);
+
+    public sealed record BuildingUnlockRules(
+        Rule<int> DepotPlayerLevel,
+        Rule<int> SeminaryPlayerLevel,
+        Rule<int> RefineryPlayerLevel,
+        Rule<int> NewBuildingProperty1,
+        Rule<int> NewBuildingProperty2);
+
+    public sealed record StarterKitRules(
+        Rule<int> Sex,
+        Rule<int> Pic,
+        Rule<int> Camp,
+        Rule<int> Job,
+        Rule<int> Grades,
+        Rule<int> Gp,
+        Rule<int> GiftToken,
+        Rule<int> NoviceProcess,
+        Rule<string> QuestSiteHex,
+        Rule<int> CastleMapId,
+        Rule<int> CastleOriginX,
+        Rule<int> CastleOriginY,
+        Rule<int> CastleType,
+        Rule<int> CastleState,
+        Rule<int> CastleLeftEnergy,
+        Rule<int> Gold,
+        Rule<int> Crystals,
+        Rule<IReadOnlyList<StarterBuilding>> Buildings);
+
+    public sealed record StarterBuilding(int TemplateId, int Property1, int Property2);
+}

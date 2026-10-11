@@ -71,9 +71,25 @@ public class LoginLoadRequestHandlerTests
         Assert.Null(client.Player);
     }
 
-    private static ValueTask Handle(Game.Server.Network.GameClient client, PlayerDataMsg message) =>
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task OfflineGoldIsKeptOrDroppedAtLoginAccordingToTheRules(bool accruesOffline, bool restarted)
+    {
+        var lastSeen = DateTime.UtcNow.AddHours(-1);
+        var client = FakeClientFactory.Create();
+        client.Player = TestPlayers.Heroi(new RecordingSession(), goldAccruedAt: lastSeen);
+
+        await Handle(client, InitRequest, TestRules.With(accruesOffline: accruesOffline));
+
+        Assert.Equal(restarted, client.Player.Castle.GoldAccruedAt > lastSeen);
+    }
+
+    private static ValueTask Handle(Game.Server.Network.GameClient client, PlayerDataMsg message, GameRules? rules = null) =>
         new LoginLoadRequestHandler(
                 TestServices.OfflineBuildingCreator(),
+                rules ?? TestRules.Default,
+                TimeProvider.System,
                 new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), TimeProvider.System),
                 NullLogger<LoginLoadRequestHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.LoginLoadReq, clientId: 1), message);

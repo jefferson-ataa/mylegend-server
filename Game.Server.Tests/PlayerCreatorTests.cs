@@ -4,6 +4,7 @@ using Game.Database.Users;
 using Game.Database.Users.Entities;
 using Game.Server.Enums;
 using Game.Server.Logic.Creation;
+using Game.Server.Tests.TestSupport;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -16,7 +17,7 @@ public class PlayerCreatorTests
     [Fact]
     public void BuildsTheStarterKitCapturedFromTheOriginalServer()
     {
-        using var creator = CreatorWith(StarterKit.Buildings.Select(building => building.TemplateId));
+        using var creator = CreatorWith(TestRules.Default.StarterKit.Buildings.Value.Select(building => building.TemplateId));
 
         var player = creator.Value.Build(new Account { UserName = "dev" }, "Heroi", (26, 46), Now);
 
@@ -83,7 +84,7 @@ public class PlayerCreatorTests
             .Options);
 
         return new DisposableCreator(
-            new PlayerCreator(userContext, catalog, TimeProvider.System, NullLogger<PlayerCreator>.Instance),
+            new PlayerCreator(userContext, catalog, TestRules.Default, TimeProvider.System, NullLogger<PlayerCreator>.Instance),
             userContext);
     }
 

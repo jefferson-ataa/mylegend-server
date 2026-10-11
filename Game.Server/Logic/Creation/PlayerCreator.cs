@@ -3,16 +3,23 @@ using Game.Database.Templates.Entities;
 using Game.Database.Users;
 using Game.Database.Users.Entities;
 using Game.Server.Enums;
+using Game.Server.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using CastleEntity = Game.Database.Users.Entities.Castle;
 
 namespace Game.Server.Logic.Creation;
 
-public sealed class PlayerCreator(UserDbContext database, TemplateCatalog templates, TimeProvider clock, ILogger<PlayerCreator> logger)
+public sealed class PlayerCreator(
+    UserDbContext database,
+    TemplateCatalog templates,
+    GameRules rules,
+    TimeProvider clock,
+    ILogger<PlayerCreator> logger)
 {
     public const int MaxUserNameLength = 64;
     public const int MaxNickNameLength = 32;
+    public const int QuestSiteLength = 255;
 
     public async Task<PlayerCreationResult> CreateAsync(string userName, string nickName, CancellationToken cancellationToken)
     {
@@ -34,14 +41,16 @@ public sealed class PlayerCreator(UserDbContext database, TemplateCatalog templa
             return PlayerCreationResult.Failed(PlayerCreationFailure.NickNameTaken);
         }
 
+        var kit = rules.StarterKit;
+
         var occupied = (await database.Castles
-                .Where(castle => castle.MapId == StarterKit.CastleMapId)
+                .Where(castle => castle.MapId == kit.CastleMapId.Value)
                 .Select(castle => new { castle.PosX, castle.PosY })
                 .ToListAsync(cancellationToken))
             .Select(position => (position.PosX, position.PosY))
             .ToHashSet();
 
-        if (CastlePositionAllocator.FindFree(StarterKit.CastleOrigin, occupied) is not { } position)
+        if (CastlePositionAllocator.FindFree((kit.CastleOriginX.Value, kit.CastleOriginY.Value), occupied) is not { } position)
         {
             return PlayerCreationResult.Failed(PlayerCreationFailure.NoFreeCastlePosition);
         }
@@ -59,7 +68,7 @@ public sealed class PlayerCreator(UserDbContext database, TemplateCatalog templa
             player.Id,
             nickName,
             userName,
-            StarterKit.CastleMapId,
+            kit.CastleMapId.Value,
             position.PosX,
             position.PosY);
 
@@ -68,7 +77,9 @@ public sealed class PlayerCreator(UserDbContext database, TemplateCatalog templa
 
     internal Player Build(Account account, string nickName, (int PosX, int PosY) position, DateTime now)
     {
-        foreach (var building in StarterKit.Buildings)
+        var kit = rules.StarterKit;
+
+        foreach (var building in kit.Buildings.Value)
         {
             templates.Get<BuildingTempInfo>(building.TemplateId);
         }
@@ -77,28 +88,28 @@ public sealed class PlayerCreator(UserDbContext database, TemplateCatalog templa
         {
             Account = account,
             NickName = nickName,
-            Sex = StarterKit.Sex,
-            Pic = StarterKit.Pic,
-            Camp = StarterKit.Camp,
-            Job = StarterKit.Job,
-            Grades = StarterKit.Grades,
-            Gp = StarterKit.Gp,
-            GiftToken = StarterKit.GiftToken,
-            NoviceProcess = StarterKit.NoviceProcess,
-            QuestSite = StarterKit.CreateQuestSite(),
+            Sex = kit.Sex.Value,
+            Pic = kit.Pic.Value,
+            Camp = kit.Camp.Value,
+            Job = kit.Job.Value,
+            Grades = kit.Grades.Value,
+            Gp = kit.Gp.Value,
+            GiftToken = kit.GiftToken.Value,
+            NoviceProcess = kit.NoviceProcess.Value,
+            QuestSite = QuestSite(kit.QuestSiteHex.Value),
             Castle = new CastleEntity
             {
                 Name = nickName,
-                MapId = StarterKit.CastleMapId,
+                MapId = kit.CastleMapId.Value,
                 PosX = position.PosX,
                 PosY = position.PosY,
-                Type = StarterKit.CastleType,
-                State = StarterKit.CastleState,
-                LeftEnergy = StarterKit.CastleLeftEnergy,
-                Gold = StarterKit.CastleGold,
-                Crystals = StarterKit.CastleCrystals,
+                Type = kit.CastleType.Value,
+                State = kit.CastleState.Value,
+                LeftEnergy = kit.CastleLeftEnergy.Value,
+                Gold = kit.Gold.Value,
+                Crystals = kit.Crystals.Value,
                 GoldAccruedAt = now,
-                Buildings = StarterKit.Buildings
+                Buildings = kit.Buildings.Value
                     .Select(building => new Building
                     {
                         TemplateId = building.TemplateId,
@@ -111,12 +122,21 @@ public sealed class PlayerCreator(UserDbContext database, TemplateCatalog templa
             [
                 new BuildOrder
                 {
-                    OrderId = StarterKit.FirstBuildOrderId,
+                    OrderId = 1,
                     OrderType = (int)BuildOrderType.Building,
                     BeginTime = now,
                     NeedTime = 0,
                 },
             ],
         };
+    }
+
+    private static byte[] QuestSite(string hex)
+    {
+        var questSite = new byte[QuestSiteLength];
+
+        Convert.FromHexString(hex).CopyTo(questSite, 0);
+
+        return questSite;
     }
 }

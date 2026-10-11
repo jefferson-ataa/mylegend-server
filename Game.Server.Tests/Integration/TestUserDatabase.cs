@@ -4,6 +4,7 @@ using Game.Database.Users;
 using Game.Server.Logic.Creation;
 using Game.Server.Packets.Handlers;
 using Game.Server.Storage;
+using Game.Server.Tests.TestSupport;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,6 +36,7 @@ internal sealed class TestUserDatabase : IAsyncDisposable
             .AddDbContext<UserDbContext>(options => options.UseSqlServer(connectionString))
             .AddSingleton(TimeProvider.System)
             .AddSingleton(StarterTemplates())
+            .AddSingleton(TestRules.Default)
             .AddSingleton<PlayerLoadPipeline>()
             .AddSingleton<PlayerSavePipeline>()
             .AddScoped<PlayerCreator>()
@@ -83,7 +85,7 @@ internal sealed class TestUserDatabase : IAsyncDisposable
             .UseSqlServer("Server=model-only;Database=model-only;")
             .Options);
 
-        var buildings = StarterKit.Buildings
+        var buildings = TestRules.Default.StarterKit.Buildings.Value
             .Select((building, index) => (object)new BuildingTempInfo { RowNumber = index + 1, TemplateId = building.TemplateId })
             .ToList();
 

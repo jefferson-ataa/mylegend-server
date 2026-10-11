@@ -32,6 +32,7 @@ internal static class TestServices
         new(
             new UserDbContext(new DbContextOptionsBuilder<UserDbContext>().UseSqlServer("Server=never-opened;Database=never-opened;").Options),
             TestTemplates.Catalog(),
+            TestRules.Default,
             NullLogger<BuildingCreator>.Instance);
 
     internal static WorldManager CreateWorld(

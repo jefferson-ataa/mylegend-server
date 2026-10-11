@@ -1,0 +1,168 @@
+{
+  "gold": {
+    "baseMax": {
+      "value": 10000,
+      "status": "observed",
+      "description": "Gold limit of a castle without a Depot (CastleYieldMsg.gold_max).",
+      "source": "Captures of 2026-09-20 and 2026-10-11: gold_max = 10000 on an account without a Depot."
+    },
+    "depotRaisesMax": {
+      "value": true,
+      "status": "inferred",
+      "description": "When true, a castle with a Depot uses the Depot template's Property2 as its gold limit (450000 at level 1) instead of baseMax.",
+      "source": "BuildingTempInfo of the Depot (301xx) carries Property2 = 450000..13860000 and its Activity text talks about the gold limit; no capture with a Depot exists."
+    },
+    "accruesOffline": {
+      "value": true,
+      "status": "choice",
+      "description": "When true, gold produced while the player was offline is credited on the next login; when false, production restarts at login.",
+      "source": "Server choice following Wartune; not verified against the original server."
+    }
+  },
+  "buildingUnlocks": {
+    "depotPlayerLevel": {
+      "value": 9,
+      "status": "inferred",
+      "description": "Player level at which the server creates the Depot (template 30101).",
+      "source": "newbie.xml, tutorial 27000 node 27015: checks player level >= 9, then waits for building 301 to exist."
+    },
+    "seminaryPlayerLevel": {
+      "value": 18,
+      "status": "inferred",
+      "description": "Player level at which the server creates the Seminary (template 50101), which also unlocks its first technology.",
+      "source": "newbie.xml, tutorial 37000 node 37035 (level >= 18, waits for building 501); OpenGrades.SEMINARY = 18 in the client."
+    },
+    "refineryPlayerLevel": {
+      "value": 24,
+      "status": "inferred",
+      "description": "Player level at which the server creates the Refinery (template 10101).",
+      "source": "newbie.xml, tutorial 42000 node 42035 (level >= 24, waits for building 101); quest 501 'Elevar Refinaria nv.5' requires level 24."
+    },
+    "newBuildingProperty1": {
+      "value": 0,
+      "status": "inferred",
+      "description": "BuildingInfoMsg.propterty1 of a building the server creates.",
+      "source": "Unknown for most buildings; the captures only show the starter buildings."
+    },
+    "newBuildingProperty2": {
+      "value": 0,
+      "status": "inferred",
+      "description": "BuildingInfoMsg.propterty2 of a building the server creates.",
+      "source": "Unknown for most buildings; the captures only show the starter buildings."
+    }
+  },
+  "starterKit": {
+    "sex": {
+      "value": 1,
+      "status": "observed",
+      "description": "PlayerMsg.sex of a new player.",
+      "source": "Capture of 2026-10-11 (account at level 7, not a fresh account)."
+    },
+    "pic": {
+      "value": 2,
+      "status": "observed",
+      "description": "PlayerMsg.pic (portrait) of a new player.",
+      "source": "Capture of 2026-10-11 (account at level 7, not a fresh account)."
+    },
+    "camp": {
+      "value": 1,
+      "status": "observed",
+      "description": "PlayerMsg.camp of a new player.",
+      "source": "Capture of 2026-10-11 (account at level 7, not a fresh account)."
+    },
+    "job": {
+      "value": 2,
+      "status": "observed",
+      "description": "PlayerMsg.job (class) of a new player.",
+      "source": "Capture of 2026-10-11 (account at level 7, not a fresh account)."
+    },
+    "grades": {
+      "value": 7,
+      "status": "inferred",
+      "description": "Player level of a new player.",
+      "source": "Copied from the capture of 2026-10-11, an account already at level 7; the level of a fresh account is unknown."
+    },
+    "gp": {
+      "value": 966,
+      "status": "inferred",
+      "description": "Experience of a new player.",
+      "source": "Copied from the capture of 2026-10-11, an account already at level 7."
+    },
+    "giftToken": {
+      "value": 2,
+      "status": "inferred",
+      "description": "Gift tokens of a new player.",
+      "source": "Copied from the capture of 2026-10-11, an account already played."
+    },
+    "noviceProcess": {
+      "value": 25500,
+      "status": "inferred",
+      "description": "Tutorial step of a new player; must be a saveId of newbie.xml or the client breaks (see Docs/05).",
+      "source": "Copied from the capture of 2026-10-11, an account in the middle of the tutorial."
+    },
+    "questSiteHex": {
+      "value": "0002002080100E0820",
+      "status": "inferred",
+      "description": "First bytes of the quest bit mask of a new player, in hex; the rest of the 255 bytes are zero.",
+      "source": "Copied from the capture of 2026-10-11, an account that already finished some quests."
+    },
+    "castleMapId": {
+      "value": 100000031,
+      "status": "observed",
+      "description": "World map of a new castle.",
+      "source": "Capture of 2026-10-11."
+    },
+    "castleOriginX": {
+      "value": 26,
+      "status": "observed",
+      "description": "X of the first position tried for a new castle; the allocator searches outwards from it.",
+      "source": "Captures of 2026-09-20 and 2026-10-11: castle at (26, 46)."
+    },
+    "castleOriginY": {
+      "value": 46,
+      "status": "observed",
+      "description": "Y of the first position tried for a new castle.",
+      "source": "Captures of 2026-09-20 and 2026-10-11: castle at (26, 46)."
+    },
+    "castleType": {
+      "value": 1,
+      "status": "observed",
+      "description": "BaseCastleMsg.type of a new castle.",
+      "source": "Capture of 2026-10-11."
+    },
+    "castleState": {
+      "value": 1,
+      "status": "observed",
+      "description": "BaseCastleMsg.state of a new castle.",
+      "source": "Capture of 2026-10-11."
+    },
+    "castleLeftEnergy": {
+      "value": 500,
+      "status": "observed",
+      "description": "Transmitter energy of a new castle.",
+      "source": "Capture of 2026-10-11."
+    },
+    "gold": {
+      "value": 10000,
+      "status": "inferred",
+      "description": "Gold of a new castle.",
+      "source": "Copied from the capture of 2026-10-11 (gold full at 10000 on an account at level 7)."
+    },
+    "crystals": {
+      "value": 1000,
+      "status": "inferred",
+      "description": "Crystals of a new castle.",
+      "source": "Captures of 2026-09-20 and 2026-10-11 (1000 on accounts at levels 5 and 7)."
+    },
+    "buildings": {
+      "value": [
+        { "templateId": 40201, "property1": 0, "property2": 0 },
+        { "templateId": 120101, "property1": 900, "property2": 0 },
+        { "templateId": 90103, "property1": 0, "property2": 5 }
+      ],
+      "status": "inferred",
+      "description": "Buildings of a new castle: Barracks 1, Residence 1, Town Hall 3.",
+      "source": "Copied from the capture of 2026-10-11, an account at level 7. Templates say the Residence comes from Barracks level 2, so a fresh account may start without it."
+    }
+  }
+}

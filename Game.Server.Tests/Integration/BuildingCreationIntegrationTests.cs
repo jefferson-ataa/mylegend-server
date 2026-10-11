@@ -52,7 +52,7 @@ public class BuildingCreationIntegrationTests
 
         await using var scope = database.Services.CreateAsyncScope();
         var barracks = player.Buildings.All.Single(building => building.SonType == (int)BuildingType.Barracks);
-        var handler = new BuildingUpgradeHandler(TestTemplates.Catalog(), Creator(scope), TimeProvider.System, NullLogger<BuildingUpgradeHandler>.Instance);
+        var handler = new BuildingUpgradeHandler(TestTemplates.Catalog(), TestRules.Default, Creator(scope), TimeProvider.System, NullLogger<BuildingUpgradeHandler>.Instance);
         GameClient client = FakeClientFactory.Create();
         client.Player = player;
 
@@ -66,5 +66,5 @@ public class BuildingCreationIntegrationTests
     }
 
     private static BuildingCreator Creator(AsyncServiceScope scope) =>
-        new(scope.ServiceProvider.GetRequiredService<UserDbContext>(), TestTemplates.Catalog(), NullLogger<BuildingCreator>.Instance);
+        new(scope.ServiceProvider.GetRequiredService<UserDbContext>(), TestTemplates.Catalog(), TestRules.Default, NullLogger<BuildingCreator>.Instance);
 }

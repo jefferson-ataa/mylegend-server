@@ -98,6 +98,12 @@ Game.Server/
 
 Sem um desses ganhos, **não** se cria classe, serviço, record ou enum: nada de `XxxService`/`XxxUpgrader` com um único chamador, nem `Result`/`FailureReason` que só existe para levar a resposta de uma classe para o handler. Uma parte do handler que precisa de teste próprio vira um método `internal static` do próprio handler (como `LoginRequestHandler.ConsumeLoginSessionAsync`), não uma classe nova. E não se divide uma classe coesa em vários arquivos só para separar papéis.
 
+### 3.2.2 Arquivos de dados e regras inferidas (obrigatória)
+
+- **Nenhum `.json` de dados mora dentro de um projeto.** Todos ficam em `Data/` na raiz da solução, são copiados para `<saída>/Data` no build e lidos do disco em tempo de execução (nada de `EmbeddedResource`) — dá para trocar um valor sem recompilar.
+- **Todo valor que não sai de um template nem do protocolo é um parâmetro do `Data/game-rules.json`**, nunca uma constante no código: o que foi inferido (níveis de liberação, limite de ouro com Armazém), escolhido pelo servidor (produção offline) ou copiado de uma captura (o kit inicial). Cada parâmetro tem `value`, `status` (`observed`, `inferred` ou `choice`), `description` e `source` — de onde o valor veio.
+- O `GameRules` (`Infrastructure/`) carrega o arquivo na inicialização e o servidor **não sobe** se faltar um parâmetro, sobrar um desconhecido ou um `status` for inválido. Parâmetro novo = entrada no JSON + propriedade no record da seção.
+
 ### 3.3 Organização de módulos/serviços
 
 - Cada responsabilidade de infraestrutura grande (rede, banco, scheduler de mundo) deve ser um `IHostedService`/`BackgroundService` registrado no host em `Game.Service/Program.cs`.
@@ -130,6 +136,9 @@ Sem um desses ganhos, **não** se cria classe, serviço, record ou enum: nada de
 LegendOnline/Workspace/Server/LegendOnline/
 ├── LegendOnline.sln
 ├── CLAUDE.md                  # Este documento
+├── Data/                      # arquivos de dados lidos em tempo de execução (copiados para <saída>/Data)
+│   ├── game-rules.json        # regras do jogo que são inferência, escolha ou cópia de captura
+│   └── opcodes.json           # catálogo de opcodes gerado por Examples/mapear-opcodes.js
 ├── Docs/                      # Documentação da solução, uma pasta por assunto
 │   ├── ciclo-de-vida-do-jogador/  # load, memória e save do GamePlayer, com UML (Mermaid)
 │   └── construcoes/           # produção de ouro e upgrade de construção

@@ -4,6 +4,7 @@ using Game.Database.Templates.Entities;
 using Game.Network.Protocol;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
+using Game.Server.Infrastructure;
 using Game.Server.Logic;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
@@ -15,6 +16,7 @@ namespace Game.Server.Packets.Handlers;
 [Packet(Opcode.BuildingUpgrade)]
 public sealed class BuildingUpgradeHandler(
     TemplateCatalog templates,
+    GameRules rules,
     BuildingCreator creator,
     TimeProvider clock,
     ILogger<BuildingUpgradeHandler> logger) : PacketHandler<BuildingOptionReqMsg>
@@ -64,7 +66,7 @@ public sealed class BuildingUpgradeHandler(
 
         var castle = player.Castle;
 
-        castle.UpdateGold(templates, player.Buildings, now);
+        castle.UpdateGold(templates, rules.Gold, player.Buildings, now);
 
         if (castle.Gold < next.GoldConsume || castle.Crystals < next.CrystalsConsume)
         {
@@ -83,7 +85,7 @@ public sealed class BuildingUpgradeHandler(
 
         player.Buildings.Replace(upgraded);
         player.BuildQueue.Replace(started);
-        castle.UpdateGold(templates, player.Buildings, now);
+        castle.UpdateGold(templates, rules.Gold, player.Buildings, now);
 
         _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(castle));
         _ = player.SendAsync(Opcode.BuildingOrderInfo, BuildQueuePackets.Started(started));

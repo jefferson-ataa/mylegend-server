@@ -31,6 +31,7 @@ internal static class ServiceRegistry
             })
             .AddSingleton(ServerSettings.FromEnvironment())
             .AddSingleton(FakeModeSettings.FromEnvironment())
+            .AddSingleton(GameRules.LoadDefault())
             .AddSingleton(TimeProvider.System)
             .AddSingleton<TemplateCatalog>()
             .AddSingleton<PacketHandlerRegistry>()

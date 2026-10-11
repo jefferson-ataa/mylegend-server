@@ -111,7 +111,7 @@ public class BuildingUpgradeTests
 
     private static async Task UpgradeAsync(TimeProvider clock, GamePlayer player, int buildingId)
     {
-        var handler = new BuildingUpgradeHandler(TestTemplates.Catalog(), TestServices.OfflineBuildingCreator(), clock, NullLogger<BuildingUpgradeHandler>.Instance);
+        var handler = new BuildingUpgradeHandler(TestTemplates.Catalog(), TestRules.Default, TestServices.OfflineBuildingCreator(), clock, NullLogger<BuildingUpgradeHandler>.Instance);
         GameClient client = FakeClientFactory.Create();
         client.Player = player;
 

@@ -4,7 +4,7 @@ namespace Game.Server.Packets;
 
 public static class OpcodeCatalog
 {
-    private const string ResourceName = "Game.Server.Packets.opcodes.json";
+    public static readonly string FilePath = Path.Combine(AppContext.BaseDirectory, "Data", "opcodes.json");
 
     private static readonly Dictionary<ushort, OpcodeDescription> Entries = Load();
 
@@ -17,9 +17,12 @@ public static class OpcodeCatalog
     {
         var entries = new Dictionary<ushort, OpcodeDescription>();
 
-        using var stream = typeof(OpcodeCatalog).Assembly.GetManifestResourceStream(ResourceName)
-            ?? throw new InvalidOperationException($"Embedded resource {ResourceName} not found");
+        if (!File.Exists(FilePath))
+        {
+            return entries;
+        }
 
+        using var stream = File.OpenRead(FilePath);
         using var document = JsonDocument.Parse(stream);
 
         foreach (var item in document.RootElement.GetProperty("opcodes").EnumerateArray())

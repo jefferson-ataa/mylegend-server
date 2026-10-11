@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Game.Sniffer.Core.Protocol;
 
-// Opcode -> (name, protobuf message type), loaded from the embedded opcodes.json.
+// Opcode -> (name, protobuf message type), loaded at runtime from Data/opcodes.json next to the executable.
 //
 // That file is GENERATED, not hand-maintained: Examples/mapear-opcodes.js walks the decompiled
 // client and pairs every opcode with the message it carries. See Docs/06-opcodes.md for the
@@ -21,7 +21,7 @@ namespace Game.Sniffer.Core.Protocol;
 // shared with Game.Server/Packets/Opcode.cs.
 public static class OpcodeCatalog
 {
-    private const string ResourceName = "Game.Sniffer.Core.Protocol.opcodes.json";
+    public static readonly string FilePath = Path.Combine(AppContext.BaseDirectory, "Data", "opcodes.json");
 
     private static readonly Dictionary<ushort, OpcodeInfo> Entries = Load();
 
@@ -37,14 +37,14 @@ public static class OpcodeCatalog
     {
         var entries = new Dictionary<ushort, OpcodeInfo>();
 
-        using var stream = typeof(OpcodeCatalog).Assembly.GetManifestResourceStream(ResourceName);
-        if (stream is null)
+        if (!File.Exists(FilePath))
         {
             // Better to run with an empty catalog (every packet renders as "?" plus the generic
             // wire dump) than to take the whole sniffer down over a packaging mistake.
             return entries;
         }
 
+        using var stream = File.OpenRead(FilePath);
         using var doc = JsonDocument.Parse(stream);
         if (!doc.RootElement.TryGetProperty("opcodes", out var list)) return entries;
 

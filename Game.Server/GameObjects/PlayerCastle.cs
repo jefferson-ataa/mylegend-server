@@ -1,5 +1,6 @@
 using Game.Database.Templates;
 using Game.Database.Templates.Entities;
+using Game.Server.Infrastructure;
 using Game.Server.Enums;
 
 namespace Game.Server.GameObjects;
@@ -19,8 +20,6 @@ public sealed class PlayerCastle(
     int crystals,
     DateTime goldAccruedAt) : PlayerComponent
 {
-    public const int BaseGoldMax = 10000;
-
     public int CastleId { get; } = castleId;
 
     public string Name { get; } = name;
@@ -49,7 +48,7 @@ public sealed class PlayerCastle(
 
     public int GoldYield { get; private set; }
 
-    public int GoldMax { get; private set; } = BaseGoldMax;
+    public int GoldMax { get; private set; }
 
     public int MaxPopulation { get; private set; }
 
@@ -64,10 +63,21 @@ public sealed class PlayerCastle(
         Changed();
     }
 
-    public void UpdateGold(TemplateCatalog templates, PlayerBuildings buildings, DateTime utcNow)
+    public void UpdateGold(TemplateCatalog templates, GameRules.GoldRules rules, PlayerBuildings buildings, DateTime utcNow)
     {
-        MeasureProduction(templates, buildings);
+        MeasureProduction(templates, rules, buildings);
         AccrueGold(utcNow);
+    }
+
+    public void RestartGoldAccrual(DateTime utcNow)
+    {
+        if (GoldAccruedAt == utcNow)
+        {
+            return;
+        }
+
+        GoldAccruedAt = utcNow;
+        Changed();
     }
 
     public bool TrySpend(int gold, int crystals)
@@ -89,10 +99,10 @@ public sealed class PlayerCastle(
         return true;
     }
 
-    private void MeasureProduction(TemplateCatalog templates, PlayerBuildings buildings)
+    private void MeasureProduction(TemplateCatalog templates, GameRules.GoldRules rules, PlayerBuildings buildings)
     {
         GoldYield = 0;
-        GoldMax = BaseGoldMax;
+        GoldMax = rules.BaseMax.Value;
         MaxPopulation = 0;
 
         foreach (var building in buildings.All)
@@ -107,7 +117,7 @@ public sealed class PlayerCastle(
                 case BuildingType.TownHall or BuildingType.Refinery:
                     GoldYield += template.Property1;
                     break;
-                case BuildingType.Depot:
+                case BuildingType.Depot when rules.DepotRaisesMax.Value:
                     GoldMax = Math.Max(GoldMax, template.Property2);
                     break;
                 case BuildingType.Residence:

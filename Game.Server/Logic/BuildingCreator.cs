@@ -4,6 +4,7 @@ using Game.Database.Users;
 using Game.Database.Users.Entities;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
+using Game.Server.Infrastructure;
 using Microsoft.Extensions.Logging;
 
 namespace Game.Server.Logic;
@@ -11,20 +12,22 @@ namespace Game.Server.Logic;
 public sealed class BuildingCreator(
     UserDbContext database,
     TemplateCatalog templates,
+    GameRules rules,
     ILogger<BuildingCreator> logger)
 {
-    private static readonly (BuildingType Type, int PlayerLevel)[] UnlockedByPlayerLevel =
-    [
-        (BuildingType.Depot, 9),
-        (BuildingType.Seminary, 18),
-        (BuildingType.Refinery, 24),
-    ];
-
     public async Task<IReadOnlyList<PlayerBuildings.Building>> CreateUnlockedByLevelAsync(GamePlayer player, CancellationToken cancellationToken)
     {
+        var unlocks = rules.BuildingUnlocks;
+        (BuildingType Type, int PlayerLevel)[] unlockedByLevel =
+        [
+            (BuildingType.Depot, unlocks.DepotPlayerLevel.Value),
+            (BuildingType.Seminary, unlocks.SeminaryPlayerLevel.Value),
+            (BuildingType.Refinery, unlocks.RefineryPlayerLevel.Value),
+        ];
+
         var created = new List<PlayerBuildings.Building>();
 
-        foreach (var (type, playerLevel) in UnlockedByPlayerLevel)
+        foreach (var (type, playerLevel) in unlockedByLevel)
         {
             if (player.Profile.Grades >= playerLevel && !player.Buildings.Has((int)type, 0))
             {
@@ -71,6 +74,8 @@ public sealed class BuildingCreator(
         {
             CastleId = player.Castle.CastleId,
             TemplateId = template.TemplateId,
+            Property1 = rules.BuildingUnlocks.NewBuildingProperty1.Value,
+            Property2 = rules.BuildingUnlocks.NewBuildingProperty2.Value,
         };
 
         database.Buildings.Add(row);

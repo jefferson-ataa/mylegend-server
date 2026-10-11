@@ -11,8 +11,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <!-- Gerado por Examples/mapear-opcodes.js; ver Docs/11-ferramentas.md. -->
-      <EmbeddedResource Include="Protocol\opcodes.json" LogicalName="Game.Sniffer.Core.Protocol.opcodes.json" />
+      <None Include="..\Data\opcodes.json" LinkBase="Data" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
     <ItemGroup>

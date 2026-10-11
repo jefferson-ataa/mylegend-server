@@ -60,6 +60,9 @@ O crédito de ouro fica no `PlayerCastle` porque dois handlers o usam (o `5015`
 e o upgrade); o `109` fica no `CastlePackets` pelo mesmo motivo. O resto do
 upgrade só serve ao `8203`, então mora no handler (`CLAUDE.md` §3.2.1).
 
+Os valores em `código` abaixo são parâmetros do `Data/game-rules.json`
+(`CLAUDE.md` §3.2.2).
+
 ## Produção de ouro
 
 O ouro não corre num timer: ele é **creditado sob demanda** por
@@ -68,7 +71,9 @@ O ouro não corre num timer: ele é **creditado sob demanda** por
 também produz offline.
 
 - Produção por hora: `Property1` da Prefeitura e da Refinaria.
-- Limite: 10.000, ou o `Property2` do Armazém se ele existir.
+- Limite: `gold.baseMax` (10.000), ou o `Property2` do Armazém se ele existir e
+  `gold.depotRaisesMax` estiver ligado.
+- Offline: com `gold.accruesOffline` desligado, a produção recomeça no login.
 - População máxima: `Property2` da Residência.
 - Só unidades inteiras entram; `GoldAccruedAt` avança só o tempo que elas
   custaram, e a fração fica para o próximo crédito.
@@ -117,7 +122,7 @@ Dois gatilhos:
 | Gatilho | Onde | Exemplo |
 |---|---|---|
 | o nível alcançado tem `NextTemplateId` | `BuildingUpgradeHandler`, no mesmo `4130` do upgrade | Quartel nv. 2 → Residência (`120101`); Seminário nv. N → tecnologia no nível 0 |
-| nível do jogador | `LoginLoadRequestHandler`, antes do `4154` | Armazém no nv. 9, Seminário no 18, Refinaria no 24 (**inferido** dos tutoriais) |
+| nível do jogador | `LoginLoadRequestHandler`, antes do `4154` | Armazém, Seminário e Refinaria nos níveis de `buildingUnlocks` (9, 18, 24 — **inferido** dos tutoriais) |
 
 Todo prédio criado também aplica o `NextTemplateId` do próprio nível: o
 Seminário nasce no nível 1 e já libera a Produção de Ouro (`50101 → 130400`).

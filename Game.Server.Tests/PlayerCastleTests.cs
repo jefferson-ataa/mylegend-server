@@ -18,9 +18,22 @@ public class PlayerCastleTests
     {
         var castle = Castle(gold: 4848);
 
-        castle.UpdateGold(TestTemplates.Catalog(), CaptureBuildings, Start);
+        castle.UpdateGold(TestTemplates.Catalog(), TestRules.Default.Gold, CaptureBuildings, Start);
 
-        Assert.Equal((440, PlayerCastle.BaseGoldMax, 900), (castle.GoldYield, castle.GoldMax, castle.MaxPopulation));
+        Assert.Equal((440, 10000, 900), (castle.GoldYield, castle.GoldMax, castle.MaxPopulation));
+    }
+
+    [Theory]
+    [InlineData(true, 450000)]
+    [InlineData(false, 10000)]
+    public void TheDepotRaisesTheGoldLimitOnlyWhenTheRuleSaysSo(bool depotRaisesMax, int expected)
+    {
+        var castle = Castle(gold: 4848);
+        var withDepot = new PlayerBuildings([.. CaptureBuildings.All, new PlayerBuildings.Building(5300, 30101, 0, 0)]);
+
+        castle.UpdateGold(TestTemplates.Catalog(), TestRules.With(depotRaisesMax: depotRaisesMax).Gold, withDepot, Start);
+
+        Assert.Equal(expected, castle.GoldMax);
     }
 
     [Fact]
@@ -32,10 +45,10 @@ public class PlayerCastleTests
 
         for (var second = 1; second <= 90; second++)
         {
-            steps.UpdateGold(templates, CaptureBuildings, Start.AddSeconds(second));
+            steps.UpdateGold(templates, TestRules.Default.Gold, CaptureBuildings, Start.AddSeconds(second));
         }
 
-        once.UpdateGold(templates, CaptureBuildings, Start.AddSeconds(90));
+        once.UpdateGold(templates, TestRules.Default.Gold, CaptureBuildings, Start.AddSeconds(90));
 
         Assert.Equal(4848 + 11, steps.Gold);
         Assert.Equal(once.Gold, steps.Gold);
@@ -47,14 +60,14 @@ public class PlayerCastleTests
         var templates = TestTemplates.Catalog();
         var castle = Castle(gold: 9999);
 
-        castle.UpdateGold(templates, CaptureBuildings, Start.AddHours(1));
-        castle.UpdateGold(templates, CaptureBuildings, Start.AddHours(2));
+        castle.UpdateGold(templates, TestRules.Default.Gold, CaptureBuildings, Start.AddHours(1));
+        castle.UpdateGold(templates, TestRules.Default.Gold, CaptureBuildings, Start.AddHours(2));
 
         Assert.Equal(10000, castle.Gold);
         Assert.Equal(Start.AddHours(2), castle.GoldAccruedAt);
 
         Assert.True(castle.TrySpend(440, 0));
-        castle.UpdateGold(templates, CaptureBuildings, Start.AddHours(2).AddMinutes(30));
+        castle.UpdateGold(templates, TestRules.Default.Gold, CaptureBuildings, Start.AddHours(2).AddMinutes(30));
 
         Assert.Equal(10000 - 440 + 220, castle.Gold);
     }
