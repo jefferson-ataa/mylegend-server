@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
+using com.road.yishi.proto.building;
 using com.road.yishi.proto.player;
 using Game.Network.Processing;
 using Game.Network.Protocol;
@@ -64,6 +65,16 @@ public class FakeLoginFlowTests
 
             Assert.Equal(1001, playerMsg.PlayerId);
             Assert.NotNull(playerMsg.QuestSite);
+
+            var buildings = Serializer.Deserialize<BuildingInfoListMsg>(packets[7].Body);
+
+            Assert.Equal([40201, 120101, 90103], buildings.Buildings.Select(building => building.TemplateId));
+            Assert.Equal([402, 1201, 901], buildings.Buildings.Select(building => building.SonType));
+
+            var buildOrder = Assert.Single(Serializer.Deserialize<BuildOrderList>(packets[8].Body).BuildOrders);
+
+            Assert.Equal(1, buildOrder.OrderId);
+            Assert.Equal(0, buildOrder.NeedTime);
         }
         finally
         {

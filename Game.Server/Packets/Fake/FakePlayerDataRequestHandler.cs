@@ -25,7 +25,14 @@ public sealed class FakePlayerDataRequestHandler(ILogger<FakePlayerDataRequestHa
     private const int CastlePosY = 10;
     private const int CastleTemplateId = 1;
     private const string CastleName = "Castelo";
-    private const int LeftEnergy = 100;
+    private const int LeftEnergy = 500;
+
+    private static readonly (int Id, int TemplateId, int Property1, int Property2)[] StarterBuildings =
+    [
+        (5271, 40201, 0, 0),
+        (5270, 120101, 900, 0),
+        (5269, 90103, 0, 5),
+    ];
 
     public override ValueTask HandleAsync(GameClient client, PacketHeader header, PlayerDataMsg message)
     {
@@ -119,9 +126,34 @@ public sealed class FakePlayerDataRequestHandler(ILogger<FakePlayerDataRequestHa
             VipType = 1,
         });
 
-        _ = client.SendAsync(Opcode.LoadBuild, new BuildingInfoListMsg { Result = true });
+        var buildings = new BuildingInfoListMsg { Result = true };
+        buildings.Buildings.AddRange(StarterBuildings.Select(building => new BuildingInfoMsg
+        {
+            UserId = PlayerId,
+            BuildingId = building.Id,
+            CastleId = 0,
+            CreatedDate = "",
+            IsExist = false,
+            TemplateId = building.TemplateId,
+            SonType = building.TemplateId / 100,
+            Propterty1 = building.Property1,
+            Propterty2 = building.Property2,
+        }));
 
-        _ = client.SendAsync(Opcode.LoadBuildOrder, new BuildOrderList());
+        _ = client.SendAsync(Opcode.LoadBuild, buildings);
+
+        var buildOrders = new BuildOrderList();
+        buildOrders.BuildOrders.Add(new OrderInfoMsg
+        {
+            OrderId = 1,
+            OrderType = 1,
+            RemainTime = 0,
+            UserId = PlayerId,
+            BeginTime = now,
+            NeedTime = 0,
+        });
+
+        _ = client.SendAsync(Opcode.LoadBuildOrder, buildOrders);
 
         _ = client.SendAsync(Opcode.LoadFriendList, new FriendRelationList { MaxPage = 1, CurPage = 1 });
 
