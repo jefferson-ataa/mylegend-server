@@ -7,10 +7,14 @@ Este documento é a referência contínua para o desenvolvimento do GameServer d
 O **LegendOnline** é um **GameServer para um MMORPG no estilo dos jogos de 2010-2011** (arquitetura cliente-servidor clássica, protocolos binários proprietários, mundo persistente simulado no servidor). O projeto está sendo reconstruído/modernizado em **.NET (net10.0)**.
 
 - **Ponto de entrada do processo**: `Game.Service/Program.cs`. É o host executável (`OutputType=Exe`) responsável por inicializar o processo, configurar logging, carregar configuração e subir os serviços do jogo.
-- **Núcleo do domínio do jogo**: `Game.Server`, uma biblioteca de classes (`Class Library`) que concentrará a lógica de simulação, protocolo de rede, entidades e regras de negócio do MMORPG. Hoje é um esqueleto (`Class1.cs`) — todo o domínio ainda será construído aqui.
-- Solução gerenciada por `LegendOnline.sln`, contendo os dois projetos acima.
+- **Núcleo do domínio do jogo**: `Game.Server`, biblioteca com o `GameServer`, o despacho de pacotes por opcode, os handlers e as entidades de mundo (`GamePlayer`).
+- **Transporte**: `Game.Network` — listener, conexões, enquadramento, cifra, fila de envio e o policy file do Flash. Não conhece o domínio.
+- **Mensagens**: `Game.Proto` — classes protobuf-net geradas a partir dos `.proto` reconstruídos do cliente.
+- **Persistência**: `Game.Database` — EF Core com MySQL e SQL Server; ainda sem entidades.
+- **Ferramentas**: `Game.Sniffer` / `Game.Sniffer.Viewer` — captura passiva e visualização do tráfego.
+- Solução gerenciada por `LegendOnline.sln`.
 
-Estado atual: **projeto em estágio inicial (bootstrap)**. As diretrizes abaixo devem ser aplicadas desde os primeiros commits para evitar retrabalho estrutural mais adiante.
+Estado atual: **login completo com o cliente real em `FAKE_MODE`**, sem persistência. O estado detalhado e os próximos passos ficam em `G:\LegendOnline\Docs\09-servidor-dotnet.md`.
 
 ## 2. Estratégia Híbrida de Tecnologia
 
@@ -43,6 +47,7 @@ O objetivo é usar o melhor do .NET moderno **sem quebrar a compatibilidade com 
 ### 3.1 Convenções de código
 
 - **Idioma do código: en-US (obrigatório).** Comentários, mensagens de log, mensagens de exceção e identificadores devem ser escritos em inglês. Isso vale também para comentários em arquivos de apoio versionados (`.env.example`, `.gitignore`, scripts). A documentação do projeto (`CLAUDE.md`, README) e a comunicação da equipe permanecem em português.
+- **Sem comentários desnecessários no código (regra obrigatória).** Não comentar o que o código já diz, não explicar o protocolo nem justificar decisões em comentários — isso vai para a documentação em `G:\LegendOnline\Docs`. Na dúvida, não comente.
 - Seguir as convenções padrão do C#/.NET: `PascalCase` para tipos/métodos/propriedades públicas, `camelCase` para variáveis locais e parâmetros, `_camelCase` para campos privados.
 - Um tipo público por arquivo, nome do arquivo igual ao nome do tipo (`Class1.cs` deve ser renomeado assim que ganhar responsabilidade real).
 - `namespace` por pasta, refletindo a organização física do módulo (ex.: `Game.Server.Network`, `Game.Server.World`, `Game.Server.Combat`).
@@ -95,18 +100,44 @@ Regras de dependência: `Network`/`Persistence`/`Protocol` não devem depender d
 
 ```
 LegendOnline/Workspace/Server/LegendOnline/
-├── LegendOnline.sln          # Solução .NET, referencia todos os projetos
-├── CLAUDE.md                 # Este documento
-├── .gitignore
-├── Game.Service/              # Host/processo executável (entry point)
-│   ├── Program.cs             # Bootstrap: .env, logging, roteamento de comandos de CLI
-│   ├── WindowsServiceInstaller.cs  # Rotinas de install/uninstall do Serviço do Windows
-│   ├── .env.example           # Template de variáveis de ambiente (o .env real não é versionado)
-│   └── Game.Service.csproj
-└── Game.Server/                # Biblioteca de domínio do MMORPG
-    ├── Class1.cs               # Placeholder — remover ao introduzir o primeiro módulo real
-    └── Game.Server.csproj
+├── LegendOnline.sln
+├── CLAUDE.md                  # Este documento
+├── .config/dotnet-tools.json  # protogen e dotnet-ef como ferramentas locais
+├── Game.Service/              # Host executável: bootstrap, CLI, DI, Serviço do Windows
+│   ├── Bootstrap/             # Etapas de inicialização descobertas por [BootstrapStep]
+│   ├── Hosting/               # ServiceRegistry (DI), GameServerRunner, /stop, Ctrl+C
+│   └── .env.example           # Template de variáveis (o .env real não é versionado)
+├── Game.Server/               # Domínio
+│   ├── GameServer.cs          # Sobe o listener do jogo e o policy server da 843
+│   ├── Packets/Dispatch/      # [Packet], [FakePacket], IPacketHandler<T>, PacketHandlerRegistry
+│   ├── Packets/Handlers/      # Handlers reais
+│   ├── Packets/Fake/          # Handlers do FAKE_MODE (dados fabricados)
+│   ├── World/                 # GamePlayer, IPlayerSession
+│   └── Infrastructure/        # ServerSettings
+├── Game.Network/              # Transporte (sem dependência do domínio)
+│   ├── Clients/               # BaseClient (leitura, fila de envio), ClientPool
+│   ├── Processing/            # ClientDataProcessor: enquadramento e despacho sequencial
+│   ├── Protocol/              # PacketHeader, StreamCipher
+│   ├── Policy/                # FlashPolicy, FlashPolicyServer (porta 843)
+│   └── Server/                # BaseServer: accept, desligamento
+├── Game.Proto/                # Messages/*.proto → Generated/*.cs (gerado no build, não versionado)
+├── Game.Database/             # DbContext, migrations MySQL e SQL Server
+├── Game.Sniffer*/             # Captura e visualização de tráfego
+└── *.Tests/                   # xUnit, um projeto espelho por projeto testado
 ```
+
+### Build num clone novo
+
+`Game.Proto/Generated` não é versionado. O `Game.Proto.csproj` regenera as classes a partir de `Messages/*.proto` antes do build sempre que um `.proto` muda (via `dotnet tool restore` + `protogen`), então `dotnet build` basta. O `generate-protos.bat` faz o mesmo à mão.
+
+### Handlers de pacote
+
+- **Toda classe dentro de uma pasta `Handlers/` termina em `Handler`**, inclusive auxiliares que não são handlers de pacote (ex.: `LoginKeyExchangeHandler`).
+- Um handler é uma classe com `[Packet(Opcode.X)]` (ou `[FakePacket]`) que implementa **exatamente um** `IPacketHandler<TMessage>`; o registry descobre por reflexão na inicialização.
+- **Uma instância nova por pacote, num escopo de DI próprio.** Dependências entram pelo construtor (`ILogger<T>`, repositórios, `DbContext`). Estado por conexão vai no `GameClient`/`GamePlayer`, nunca em campos do handler.
+- `HandleAsync` é aguardado antes de o próximo pacote da mesma conexão ser decifrado — a ordem faz parte do protocolo. I/O deve usar `client.ConnectionAborted`.
+- Exceção num handler (ou corpo que o protobuf não decodifica) é logada com opcode, cliente e corpo, e a conexão continua.
+- `client.SendAsync(...)` só enfileira; não precisa ser aguardado. Falhas de escrita são logadas pela fila de envio, que desconecta o cliente.
 
 ### Onde adicionar novos componentes
 

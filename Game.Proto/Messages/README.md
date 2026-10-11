@@ -1,14 +1,14 @@
 # Protos do Legend Online
 
 Arquivos `.proto` reconstruídos por engenharia reversa a partir das classes
-ActionScript decompiladas em `C:\LegendOnline\Decs`.
+ActionScript decompiladas em `G:\LegendOnline\Decs`.
 
 **Gerados automaticamente — não edite à mão.** Para mudar algo, mude o extrator
 e rode de novo:
 
 ```bash
-node C:/LegendOnline/Examples/extrair-protos.js
-node C:/LegendOnline/Examples/validar-protos.js
+node G:/LegendOnline/Examples/extrair-protos.js
+node G:/LegendOnline/Examples/validar-protos.js
 ```
 
 O extrator apaga e reescreve todos os `.proto` a cada execução.
