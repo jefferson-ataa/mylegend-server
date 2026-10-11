@@ -1,13 +1,10 @@
 using com.road.yishi.proto.building;
 using Game.Network.Protocol;
+using Game.Server.GameObjects;
+using Game.Server.Logic;
 using Game.Server.Packets;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Handlers;
-using Game.Server.Players;
-using Game.Server.Players.BuildQueue;
-using Game.Server.Players.Buildings;
-using Game.Server.Players.Castle;
-using Game.Server.Players.Profile;
 using Game.Server.Tests.TestSupport;
 using Microsoft.Extensions.Logging.Abstractions;
 using ProtoBuf;

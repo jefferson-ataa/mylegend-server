@@ -1,4 +1,4 @@
-using Game.Server.Players.BuildQueue;
+using Game.Server.GameObjects;
 using Microsoft.EntityFrameworkCore;
 
 namespace Game.Server.Tests.Integration;

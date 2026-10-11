@@ -44,12 +44,12 @@ classDiagram
     BuildingUpgrader ..> TemplateCatalog : NextGradeTemplateId, requisitos
 ```
 
-| Peça | Arquivo | Papel |
+| Peça | Pasta | Papel |
 |---|---|---|
-| `PlayerCastle` | `Players/Castle` | guarda ouro, cristais e até quando a produção foi creditada |
-| `CastleEconomy` | `Players/Castle` | soma a produção dos templates e monta o `109` |
-| `BuildingUpgrader` | `Players/Buildings` | valida, debita e aplica o upgrade |
-| `BuildingPackets`, `BuildQueuePackets` | `Players/Buildings`, `Players/BuildQueue` | `4154`/`4130` e `4155`/`4187`/`151` |
+| `PlayerCastle` | `GameObjects` | guarda ouro, cristais e até quando a produção foi creditada |
+| `CastleEconomy` | `Logic` | soma a produção dos templates e monta o `109` |
+| `BuildingUpgrader` | `Logic` | valida, debita e aplica o upgrade |
+| `BuildingPackets`, `BuildQueuePackets` | `Packets/Sending` | `4154`/`4130` e `4155`/`4187`/`151` |
 | handlers | `Packets/Handlers` | `CastleUpdateHandler` (`5015`), `BuildingUpgradeHandler` (`8203`), `LoadBuildOrderHandler` (`8279`) |
 
 ## Produção de ouro

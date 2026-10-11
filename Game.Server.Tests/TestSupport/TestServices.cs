@@ -2,7 +2,7 @@ using System.Net;
 using Game.Server.Infrastructure;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Fake;
-using Game.Server.Players.Storage;
+using Game.Server.Storage;
 using Game.Server.Tests.Fixtures;
 using Game.Server.World;
 using Microsoft.Extensions.DependencyInjection;

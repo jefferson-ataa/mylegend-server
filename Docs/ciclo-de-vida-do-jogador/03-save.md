@@ -3,7 +3,7 @@
 # Save
 
 Todo save passa por um único método,
-[PlayerSavePipeline.SaveAsync](../../Game.Server/Players/Storage/PlayerSavePipeline.cs).
+[PlayerSavePipeline.SaveAsync](../../Game.Server/Storage/PlayerSavePipeline.cs).
 O que muda é **quem chama** e **o que acontece depois**.
 
 ## Os quatro momentos

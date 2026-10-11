@@ -1,5 +1,5 @@
-using Game.Server.Players.Buildings;
-using Game.Server.Players.Castle;
+using Game.Server.GameObjects;
+using Game.Server.Logic;
 using Game.Server.Tests.TestSupport;
 
 namespace Game.Server.Tests;

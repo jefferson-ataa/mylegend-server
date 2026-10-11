@@ -1,0 +1,113 @@
+using System.Globalization;
+using com.road.yishi.proto.army;
+using com.road.yishi.proto.farm;
+using com.road.yishi.proto.player;
+using com.road.yishi.proto.simple;
+using Game.Server.GameObjects;
+using Game.Server.Infrastructure;
+
+namespace Game.Server.Packets.Sending;
+
+public sealed class LoginPackets(ServerSettings settings, BuildQueuePackets buildQueue, TimeProvider clock)
+{
+    public const int ColosseumChallengeCount = 10;
+
+    public PlayerMsg PlayerInfo(GamePlayer player)
+    {
+        var profile = player.Profile;
+
+        return ProtoPresence.MarkAll(new PlayerMsg
+        {
+            PlayerId = player.PlayerId,
+            NickName = profile.NickName,
+            Sex = profile.Sex,
+            Pic = profile.Pic,
+            Camp = profile.Camp,
+            Point = profile.Point,
+            GiftToken = profile.GiftToken,
+            QuestSiteLen = profile.QuestSite.Length,
+            QuestSite = profile.QuestSite.ToArray(),
+            Grades = profile.Grades,
+            Gp = profile.Gp,
+            Repute = profile.Repute,
+            NoviceProcess = profile.NoviceProcess,
+            Job = profile.Job,
+            ServerName = settings.ServerName,
+            signDate = Format(LocalNow()),
+            Order = new PlayerOrderMsg { PlayerId = player.PlayerId },
+        });
+    }
+
+    public void SendInitData(GamePlayer player)
+    {
+        var now = LocalNow();
+
+        _ = player.SendAsync(Opcode.SendVersion, ProtoPresence.MarkAll(new VersionMsg()));
+
+        _ = player.SendAsync(Opcode.SendSysProperty, new SystemPropertyMsg
+        {
+            SysCurtime = Format(now),
+            sysstarTime = Format(settings.OpenedAt),
+        });
+
+        _ = player.SendAsync(Opcode.ChallengeTime, ProtoPresence.MarkAll(new ChallengeCoolTimeMsg
+        {
+            TotalCount = ColosseumChallengeCount,
+            totalbuyCount = ColosseumChallengeCount,
+        }));
+
+        _ = player.SendAsync(Opcode.ChallengeTime, ProtoPresence.MarkAll(new ChallengeCoolTimeMsg
+        {
+            ChallengeCount = ColosseumChallengeCount,
+            Type = 1,
+        }));
+
+        _ = player.SendAsync(Opcode.LoadBuild, BuildingPackets.Loaded(player));
+        _ = player.SendAsync(Opcode.LoadBuildOrder, buildQueue.List(player));
+        _ = player.SendAsync(Opcode.LoadCastle, Castle(player));
+        _ = player.SendAsync(Opcode.LoadWater, new LoadFarmRsp());
+        _ = player.SendAsync(Opcode.LoadFriendList, ProtoPresence.MarkAll(new FriendRelationList()));
+        _ = player.SendAsync(Opcode.SnsReq, ProtoPresence.MarkAll(new SNSInfoMsg()));
+
+        _ = player.SendAsync(Opcode.PlayerAasRefresh, ProtoPresence.MarkAll(new PlayerAASRefreshMsg
+        {
+            isCloseAAS = true,
+        }));
+    }
+
+    public void SendLoginState(GamePlayer player) =>
+        _ = player.SendAsync(Opcode.PlayerLoginState, new LoginStateMsg
+        {
+            PlayerId = player.PlayerId,
+            State = RestorableState(player.Profile.LoginState),
+        });
+
+    private static BaseCastleMsg Castle(GamePlayer player)
+    {
+        var castle = player.Castle;
+
+        return ProtoPresence.MarkAll(new BaseCastleMsg
+        {
+            Id = castle.CastleId,
+            MapId = castle.MapId,
+            PosX = castle.PosX,
+            PosY = castle.PosY,
+            TemplateId = castle.TemplateId,
+            Type = castle.Type,
+            OccupyPlayerId = player.PlayerId,
+            OccupyPlayerName = player.Profile.NickName,
+            State = castle.State,
+            CastleName = castle.Name,
+            LeftEnergy = castle.LeftEnergy,
+            Grade = player.Profile.Grades,
+            VipType = castle.VipType,
+        });
+    }
+
+    private static int RestorableState(int loginState) =>
+        (ClientState)loginState is ClientState.CampaignMap or ClientState.Battle ? (int)ClientState.Castle : loginState;
+
+    private DateTime LocalNow() => clock.GetLocalNow().DateTime;
+
+    private static string Format(DateTime value) => value.ToString(ServerSettings.DateFormat, CultureInfo.InvariantCulture);
+}

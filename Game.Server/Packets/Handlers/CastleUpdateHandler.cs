@@ -1,7 +1,7 @@
 using Game.Network.Protocol;
+using Game.Server.Logic;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
-using Game.Server.Players.Castle;
 
 namespace Game.Server.Packets.Handlers;
 

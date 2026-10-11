@@ -1,0 +1,51 @@
+using Game.Server.Packets;
+
+namespace Game.Server.GameObjects;
+
+public sealed class GamePlayer(int playerId)
+{
+    private readonly Dictionary<Type, PlayerComponent> _components = [];
+
+    public int PlayerId { get; } = playerId;
+
+    public IPlayerSession? Session { get; private set; }
+
+    public SemaphoreSlim Lock { get; } = new(1, 1);
+
+    public bool LoginDataSent { get; set; }
+
+    public bool LoginStateSent { get; set; }
+
+    internal DateTime NextSaveAt { get; set; }
+
+    public IReadOnlyCollection<PlayerComponent> Components => _components.Values;
+
+    public PlayerProfile Profile => Get<PlayerProfile>();
+
+    public PlayerCastle Castle => Get<PlayerCastle>();
+
+    public PlayerBuildings Buildings => Get<PlayerBuildings>();
+
+    public PlayerBuildQueue BuildQueue => Get<PlayerBuildQueue>();
+
+    public TComponent Get<TComponent>()
+        where TComponent : PlayerComponent =>
+        Find(typeof(TComponent)) as TComponent
+            ?? throw new InvalidOperationException($"Player {PlayerId} has no {typeof(TComponent).Name} loaded");
+
+    public Task SendAsync<TMessage>(Opcode opcode, TMessage message) =>
+        Session?.SendAsync(opcode, message, PlayerId) ?? Task.CompletedTask;
+
+    internal PlayerComponent? Find(Type componentType) => _components.GetValueOrDefault(componentType);
+
+    internal void Add(PlayerComponent component) => _components.Add(component.GetType(), component);
+
+    internal void Bind(IPlayerSession session)
+    {
+        Session = session;
+        LoginDataSent = false;
+        LoginStateSent = false;
+    }
+
+    internal void Unbind() => Session = null;
+}

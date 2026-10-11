@@ -1,5 +1,5 @@
 using Game.Database.Configuration;
-using Game.Server.Players.Creation;
+using Game.Server.Logic.Creation;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 

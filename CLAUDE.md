@@ -54,34 +54,36 @@ O objetivo é usar o melhor do .NET moderno **sem quebrar a compatibilidade com 
 - **Sem comentários desnecessários no código (regra obrigatória).** Não comentar o que o código já diz, não explicar o protocolo nem justificar decisões em comentários — isso vai para a documentação em `G:\LegendOnline\Docs`. Na dúvida, não comente.
 - Seguir as convenções padrão do C#/.NET: `PascalCase` para tipos/métodos/propriedades públicas, `camelCase` para variáveis locais e parâmetros, `_camelCase` para campos privados.
 - Um tipo público por arquivo, nome do arquivo igual ao nome do tipo. **Exceção:** tipos pequenos que só servem a um dono (o enum de falha de um resultado, o record de uma linha de configuração) ficam **aninhados** no dono — ex.: `PlayerCreationResult.FailureReason`, `StarterKit.BuildingEntry`. Não criar arquivo para tipo de 3 linhas com um único consumidor.
-- `namespace` por pasta, refletindo a organização física (ex.: `Game.Server.Players.Creation`).
+- `namespace` por pasta, refletindo a organização física (ex.: `Game.Server.Logic.Creation`).
 - Preferir imutabilidade (`readonly`, `record`) para DTOs de pacotes e dados de configuração.
 - Evitar `static` mutável/estado global — usar DI para compartilhar dependências entre serviços.
 
-### 3.2 Organização por funcionalidade (obrigatória)
+### 3.2 Organização das pastas (obrigatória)
 
-`Game.Server` é organizado **por funcionalidade**, não por camada técnica. Tudo que implementa uma funcionalidade fica junto, numa pasta com o nome dela; nada de pastas genéricas como `Persistence/`, `Services/`, `Models/`, `Helpers/` ou `Utils/`.
+`Game.Server` é organizado pelo **papel** de cada peça, e cada pasta responde a uma pergunta só:
 
 ```
 Game.Server/
-├── Infrastructure/    # configuração do servidor
+├── Infrastructure/    # configuração do servidor (ServerSettings)
 ├── Network/           # GameServer, GameClient, GameClientDataProcessor
-├── Packets/           # opcodes, despacho, handlers, envio
-├── Players/           # GamePlayer, IPlayerSession
-│   ├── Storage/       # infraestrutura de load/save: PlayerComponent, atributos, pipelines
-│   ├── Profile/       # um componente = estado + loader + saver na mesma pasta
-│   ├── Castle/
-│   ├── Buildings/
-│   ├── BuildQueue/
-│   ├── Authentication/
+├── Packets/           # como as coisas entram e saem pela rede
+│   ├── Dispatch/      # [Packet], registry, log de opcodes sem handler
+│   ├── Handlers/      # todos os handlers de pacote
+│   ├── Fake/          # FAKE_MODE
+│   └── Sending/       # envio e quem monta as mensagens (LoginPackets, BuildingPackets...)
+├── GameObjects/       # o que o jogador tem: GamePlayer, PlayerComponent e os componentes (PlayerProfile, PlayerCastle...)
+├── Storage/           # como os GameObjects vão e voltam do banco: pipelines, atributos, um loader e um saver por componente
+├── Logic/             # o que o jogo faz com eles: CastleEconomy, BuildingUpgrader, LoginAuthenticator
 │   └── Creation/      # criação de jogador: PlayerCreator, StarterKit, posição do castelo
-└── World/             # WorldManager: jogadores em memória, login duplicado, logout
+└── World/             # quem está online: WorldManager, PlayerSaveScheduler
 ```
 
-- Uma funcionalidade nova ganha uma pasta própria dentro do agregado a que pertence (`Players/Creation`), ou uma pasta de primeiro nível se for um sistema do jogo (`Consortia/`, `Farm/`, `Battle/`).
-- Uma pasta só ganha subpastas quando passa a ter mais de uma funcionalidade dentro.
-- Nenhum arquivo solto na raiz do projeto.
-- Os handlers de pacote ficam em `Packets/Handlers` (com o sufixo `Handler`, ver abaixo) e chamam a funcionalidade; a regra de negócio não mora no handler.
+- Um componente novo do jogador é uma classe em `GameObjects/` mais o seu loader e o seu saver em `Storage/`.
+- Uma regra nova vai em `Logic/`; ela só ganha subpasta quando junta várias classes de um mesmo assunto (como `Creation/`).
+- Os handlers ficam em `Packets/Handlers` (com o sufixo `Handler`, ver abaixo) e chamam a regra em `Logic/`; a regra de negócio não mora no handler.
+- Quem monta mensagem protobuf fica em `Packets/Sending`, com o sufixo `Packets`.
+- Não dividir um arquivo só para separar papéis: uma classe que faz uma coisa coesa fica inteira.
+- Nenhum arquivo solto na raiz do projeto; nada de pastas genéricas como `Services/`, `Models/`, `Helpers/` ou `Utils/`.
 
 ### 3.3 Organização de módulos/serviços
 
@@ -123,12 +125,14 @@ LegendOnline/Workspace/Server/LegendOnline/
 │   ├── Bootstrap/             # Etapas de inicialização descobertas por [BootstrapStep]
 │   ├── Hosting/               # ServiceRegistry (DI), GameServerRunner, /stop, Ctrl+C
 │   └── .env.example           # Template de variáveis (o .env real não é versionado)
-├── Game.Server/               # Domínio, organizado por funcionalidade (§3.2)
+├── Game.Server/               # Domínio, organizado pelo papel de cada peça (§3.2)
 │   ├── Infrastructure/        # ServerSettings
 │   ├── Network/               # GameServer (listener do jogo e policy da 843), GameClient, GameClientDataProcessor
-│   ├── Packets/               # Opcode, Dispatch/ ([Packet], registry), Handlers/, Fake/ (FAKE_MODE), Sending/
-│   ├── Players/               # GamePlayer; Storage/ (load/save), um componente por pasta, Authentication/, Creation/
-│   └── World/                 # WorldManager
+│   ├── Packets/               # Opcode, Dispatch/ ([Packet], registry), Handlers/, Fake/ (FAKE_MODE), Sending/ (envio e montagem das mensagens)
+│   ├── GameObjects/           # GamePlayer e os componentes do jogador em memória
+│   ├── Storage/               # load/save: pipelines e um loader/saver por componente
+│   ├── Logic/                 # regras do jogo; Creation/ (criação de jogador)
+│   └── World/                 # WorldManager, PlayerSaveScheduler
 ├── Game.Network/              # Transporte (sem dependência do domínio)
 │   ├── Clients/               # BaseClient (leitura, fila de envio), ClientPool
 │   ├── Processing/            # ClientDataProcessor: enquadramento e despacho sequencial
@@ -158,7 +162,7 @@ LegendOnline/Workspace/Server/LegendOnline/
 
 ### Ciclo de vida do jogador
 
-O jogador é lido do banco só no login e escrito só nos saves (periódico, logout, `/stop`); entre um e outro, tudo acontece no `GamePlayer` em memória. Antes de mexer em `Players/` ou `World/`, ou de criar um componente novo, leia `Docs/ciclo-de-vida-do-jogador/` — o fluxo, as regras da trava e o passo a passo de um componente estão lá.
+O jogador é lido do banco só no login e escrito só nos saves (periódico, logout, `/stop`); entre um e outro, tudo acontece no `GamePlayer` em memória. Antes de mexer em `GameObjects/`, `Storage/` ou `World/`, ou de criar um componente novo, leia `Docs/ciclo-de-vida-do-jogador/` — o fluxo, as regras da trava e o passo a passo de um componente estão lá.
 
 ### Documentação da solução
 
@@ -166,7 +170,7 @@ O jogador é lido do banco só no login e escrito só nos saves (periódico, log
 
 ### Onde adicionar novos componentes
 
-- **Lógica de jogo e regras de negócio** → dentro de `Game.Server`, na pasta da funcionalidade (ver seção 3.2).
+- **Lógica de jogo e regras de negócio** → `Game.Server/Logic` (ver seção 3.2).
 - **Entidades, mappings e migrations** → `Game.Database` (`Users/` ou `Templates/`).
 - **Configuração de bootstrap, registro de serviços no DI, hosting** → em `Game.Service/Program.cs` (ou arquivos de extensão chamados a partir dele, ex.: `ServiceCollectionExtensions.cs`).
 - **Um novo processo/serviço independente** (ex.: Login Server, Gateway) → novo projeto na raiz da solução (`LegendOnline/Workspace/Server/LegendOnline/<NomeDoServico>/`), adicionado ao `LegendOnline.sln`.

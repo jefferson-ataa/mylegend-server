@@ -71,14 +71,15 @@ sobe e a mensagem diz qual componente está errado.
 
 ### 1. A pasta
 
-Uma pasta em `Game.Server/Players` com o nome da funcionalidade, guardando o
-estado, o loader e o saver juntos:
+O estado vai em `GameObjects/`, junto dos outros componentes; o loader e o
+saver, em `Storage/`:
 
 ```
-Game.Server/Players/Inventory/
-├── PlayerInventory.cs
-├── InventoryLoader.cs
-└── InventorySaver.cs
+Game.Server/
+├── GameObjects/PlayerInventory.cs
+└── Storage/
+    ├── InventoryLoader.cs
+    └── InventorySaver.cs
 ```
 
 ### 2. O estado

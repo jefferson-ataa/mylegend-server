@@ -1,7 +1,7 @@
 using Game.Network.Protocol;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
-using Game.Server.Players.BuildQueue;
+using Game.Server.Packets.Sending;
 
 namespace Game.Server.Packets.Handlers;
 

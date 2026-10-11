@@ -48,7 +48,7 @@ sequenceDiagram
 |---|---|
 | Handler do `20001` | [LoginRequestHandler.cs](../../Game.Server/Packets/Handlers/LoginRequestHandler.cs) |
 | Login no mundo | `WorldManager.LoginAsync` em [WorldManager.cs](../../Game.Server/World/WorldManager.cs) |
-| Leitura do banco | `PlayerLoadPipeline.LoadAsync` em [PlayerLoadPipeline.cs](../../Game.Server/Players/Storage/PlayerLoadPipeline.cs) |
+| Leitura do banco | `PlayerLoadPipeline.LoadAsync` em [PlayerLoadPipeline.cs](../../Game.Server/Storage/PlayerLoadPipeline.cs) |
 
 ## Os loaders
 

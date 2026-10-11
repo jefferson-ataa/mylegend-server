@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
-using Game.Server.Players.Storage;
+using Game.Server.GameObjects;
+using Game.Server.Storage;
 
 namespace Game.Server.Tests.Fixtures;
 

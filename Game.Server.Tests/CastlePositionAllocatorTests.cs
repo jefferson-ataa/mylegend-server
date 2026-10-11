@@ -1,4 +1,5 @@
-using Game.Server.Players.Creation;
+using Game.Server.Logic.Creation;
+
 
 namespace Game.Server.Tests;
 

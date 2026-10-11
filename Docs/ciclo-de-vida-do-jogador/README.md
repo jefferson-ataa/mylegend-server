@@ -1,7 +1,7 @@
 # Ciclo de vida do jogador
 
 Como um jogador sai do banco, vive em memória enquanto está online e volta para
-o banco. Vale para todo o código em `Game.Server/Players` e `Game.Server/World`.
+o banco. Vale para todo o código em `Game.Server/GameObjects`, `Game.Server/Storage` e `Game.Server/World`.
 
 A regra que guia tudo: **o banco só é lido no login e só é escrito nos saves.**
 Entre um e outro, todos os pacotes trabalham sobre o objeto em memória.
@@ -39,14 +39,14 @@ flowchart TD
 
 | Peça | Arquivo |
 |---|---|
-| Jogador em memória | [GamePlayer.cs](../../Game.Server/Players/GamePlayer.cs) |
-| Base dos componentes (versões) | [PlayerComponent.cs](../../Game.Server/Players/Storage/PlayerComponent.cs) |
-| Load | [PlayerLoadPipeline.cs](../../Game.Server/Players/Storage/PlayerLoadPipeline.cs) |
-| Save | [PlayerSavePipeline.cs](../../Game.Server/Players/Storage/PlayerSavePipeline.cs) |
+| Jogador em memória | [GamePlayer.cs](../../Game.Server/GameObjects/GamePlayer.cs) |
+| Base dos componentes (versões) | [PlayerComponent.cs](../../Game.Server/GameObjects/PlayerComponent.cs) |
+| Load | [PlayerLoadPipeline.cs](../../Game.Server/Storage/PlayerLoadPipeline.cs) |
+| Save | [PlayerSavePipeline.cs](../../Game.Server/Storage/PlayerSavePipeline.cs) |
 | Jogadores online, login, logout | [WorldManager.cs](../../Game.Server/World/WorldManager.cs) |
 | Save periódico | [PlayerSaveScheduler.cs](../../Game.Server/World/PlayerSaveScheduler.cs) |
 | Logout e save no desligamento | [GameServer.cs](../../Game.Server/Network/GameServer.cs) |
-| Componentes | `Players/Profile`, `Players/Castle`, `Players/Buildings`, `Players/BuildQueue` |
+| Componentes | `GameObjects/` (estado) e `Storage/` (loader e saver de cada um) |
 
 ## Configuração
 

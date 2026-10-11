@@ -1,4 +1,4 @@
-using Game.Server.Players.Storage;
+using Game.Server.Storage;
 using Game.Server.Tests.Fixtures;
 using Game.Server.Tests.TestSupport;
 using Microsoft.Extensions.DependencyInjection;

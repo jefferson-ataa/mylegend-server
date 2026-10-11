@@ -2,7 +2,7 @@ using Game.Database.Templates;
 using Game.Database.Templates.Entities;
 using Game.Database.Users;
 using Game.Database.Users.Entities;
-using Game.Server.Players.Creation;
+using Game.Server.Logic.Creation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 

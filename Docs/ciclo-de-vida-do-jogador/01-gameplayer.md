@@ -2,7 +2,7 @@
 
 # O `GamePlayer` e os componentes
 
-[GamePlayer.cs](../../Game.Server/Players/GamePlayer.cs) é o jogador **em
+[GamePlayer.cs](../../Game.Server/GameObjects/GamePlayer.cs) é o jogador **em
 memória** enquanto está online. Ele não conhece o banco: só guarda estado.
 
 ```mermaid
@@ -99,7 +99,7 @@ classDiagram
 ## Componentes e versões
 
 Cada componente herda
-[PlayerComponent](../../Game.Server/Players/Storage/PlayerComponent.cs), que
+[PlayerComponent](../../Game.Server/GameObjects/PlayerComponent.cs), que
 guarda dois contadores:
 
 - **versão atual** — sobe 1 a cada mutação. Toda mutação chama `Changed()`

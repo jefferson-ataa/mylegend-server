@@ -1,9 +1,9 @@
 using Game.Database.Templates;
 using Game.Database.Templates.Entities;
 using Game.Database.Users;
-using Game.Server.Players.Authentication;
-using Game.Server.Players.Creation;
-using Game.Server.Players.Storage;
+using Game.Server.Logic;
+using Game.Server.Logic.Creation;
+using Game.Server.Storage;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

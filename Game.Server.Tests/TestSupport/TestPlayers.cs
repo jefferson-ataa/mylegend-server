@@ -1,8 +1,5 @@
-using Game.Server.Players;
-using Game.Server.Players.BuildQueue;
-using Game.Server.Players.Buildings;
-using Game.Server.Players.Castle;
-using Game.Server.Players.Profile;
+using Game.Server.GameObjects;
+
 
 namespace Game.Server.Tests.TestSupport;
 
