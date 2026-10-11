@@ -76,7 +76,7 @@ public sealed class LoginRequestHandler(
         var keyHash = key.ToLowerInvariant();
 
         var consumed = await database.LoginSessions
-            .Where(session => session.PlayerId == playerId && session.KeyHash == keyHash && session.ExpiresAt > utcNow)
+            .Where(session => session.PlayerId == playerId && session.KeyHash == keyHash && session.ExpiresAt > utcNow && session.Player.NickName != "")
             .ExecuteDeleteAsync(cancellationToken);
 
         return consumed == 1;

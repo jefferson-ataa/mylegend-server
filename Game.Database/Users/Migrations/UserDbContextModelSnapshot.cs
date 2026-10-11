@@ -275,7 +275,8 @@ namespace Game.Database.Users.Migrations
                     b.HasIndex("AccountId");
 
                     b.HasIndex("NickName")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[NickName] <> N''");
 
                     b.ToTable("Player", (string)null);
                 });

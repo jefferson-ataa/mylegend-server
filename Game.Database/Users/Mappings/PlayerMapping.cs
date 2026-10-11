@@ -14,7 +14,7 @@ internal sealed class PlayerMapping : IEntityTypeConfiguration<Player>
         builder.Property(player => player.QuestSite).HasDefaultValueSql("0x");
         builder.Property(player => player.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
 
-        builder.HasIndex(player => player.NickName).IsUnique();
+        builder.HasIndex(player => player.NickName).IsUnique().HasFilter("[NickName] <> N''");
 
         builder.HasOne(player => player.Castle)
             .WithOne(castle => castle.Player)
