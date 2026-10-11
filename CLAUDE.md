@@ -10,11 +10,11 @@ O **LegendOnline** é um **GameServer para um MMORPG no estilo dos jogos de 2010
 - **Núcleo do domínio do jogo**: `Game.Server`, biblioteca com o `GameServer`, o despacho de pacotes por opcode, os handlers e as entidades de mundo (`GamePlayer`).
 - **Transporte**: `Game.Network` — listener, conexões, enquadramento, cifra, fila de envio e o policy file do Flash. Não conhece o domínio.
 - **Mensagens**: `Game.Proto` — classes protobuf-net geradas a partir dos `.proto` reconstruídos do cliente.
-- **Persistência**: `Game.Database` — EF Core com MySQL e SQL Server; ainda sem entidades.
+- **Persistência**: `Game.Database` — EF Core 10 com SQL Server, dois bancos: `Db_Wartune_User` (contas e jogadores) e `Db_Wartune` (templates importados do `tempinfos`). Modelo e convenções em `G:\LegendOnline\Docs\13-banco-de-dados.md`.
 - **Ferramentas**: `Game.Sniffer` / `Game.Sniffer.Viewer` — captura passiva e visualização do tráfego.
 - Solução gerenciada por `LegendOnline.sln`.
 
-Estado atual: **login completo com o cliente real em `FAKE_MODE`**, sem persistência. O estado detalhado e os próximos passos ficam em `G:\LegendOnline\Docs\09-servidor-dotnet.md`.
+Estado atual: **login completo com o cliente real em `FAKE_MODE`**; o modelo inicial do banco existe, mas o login real ainda não o usa. O estado detalhado e os próximos passos ficam em `G:\LegendOnline\Docs\09-servidor-dotnet.md`.
 
 ## 2. Estratégia Híbrida de Tecnologia
 
@@ -36,6 +36,10 @@ O objetivo é usar o melhor do .NET moderno **sem quebrar a compatibilidade com 
 - **Formatos de dados legados** (tabelas de itens, mapas, scripts de quest, etc.) devem continuar sendo lidos nos formatos originais. Conversões para formatos modernos (JSON, etc.) só devem ocorrer como camada de import/export, nunca substituindo silenciosamente o formato de origem usado pelas ferramentas de conteúdo existentes.
 - **Comportamento de simulação** (fórmulas de dano, taxas de drop, timers de respawn, física de movimento) deve ser bit-a-bit/comportamentalmente compatível com o servidor original, a menos que uma mudança de design seja explicitamente aprovada — jogadores da era 2010-2011 percebem qualquer desvio de "feeling".
 - Nunca "modernizar" um sistema legado só por preferência estética de código. Modernizar é justificado por manutenibilidade, performance ou correção comprovada — não por gosto.
+
+### 2.2.1 Decisões registradas
+
+- **Templates no banco (2026-10-11).** Os dados estáticos do `tempinfos` passam a ter o `Db_Wartune` como fonte da verdade, como no servidor original da 7Road; o XML do cliente passará a ser gerado a partir do banco. A importação preserva cada valor exatamente (verificado em 868.297 valores). As entidades em `Game.Database/Templates/Entities` e o `TemplateTables.cs` são **gerados** por `G:\LegendOnline\SharedTools\TemplateGen\gerar-templates.py` — não edite à mão.
 
 ### 2.3 Regra de decisão rápida
 
@@ -121,7 +125,9 @@ LegendOnline/Workspace/Server/LegendOnline/
 │   ├── Policy/                # FlashPolicy, FlashPolicyServer (porta 843)
 │   └── Server/                # BaseServer: accept, desligamento
 ├── Game.Proto/                # Messages/*.proto → Generated/*.cs (gerado no build, não versionado)
-├── Game.Database/             # DbContext, migrations MySQL e SQL Server
+├── Game.Database/
+│   ├── Users/                 # UserDbContext (Db_Wartune_User): Entities/, Mappings/ (Fluent API), Migrations/
+│   └── Templates/             # TemplateDbContext (Db_Wartune): Entities/ geradas, Import/, Migrations/
 ├── Game.Sniffer*/             # Captura e visualização de tráfego
 └── *.Tests/                   # xUnit, um projeto espelho por projeto testado
 ```
