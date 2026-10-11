@@ -1,0 +1,34 @@
+using Game.Database.Users.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Game.Database.Users.Mappings;
+
+internal sealed class PlayerMapping : IEntityTypeConfiguration<Player>
+{
+    public void Configure(EntityTypeBuilder<Player> builder)
+    {
+        builder.ToTable(nameof(Player));
+
+        builder.Property(player => player.NickName).HasMaxLength(32);
+        builder.Property(player => player.QuestSite).HasDefaultValueSql("0x");
+        builder.Property(player => player.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+
+        builder.HasIndex(player => player.NickName).IsUnique();
+
+        builder.HasOne(player => player.Castle)
+            .WithOne(castle => castle.Player)
+            .HasForeignKey<Castle>(castle => castle.PlayerId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne(player => player.LoginSession)
+            .WithOne(session => session.Player)
+            .HasForeignKey<LoginSession>(session => session.PlayerId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(player => player.BuildOrders)
+            .WithOne(order => order.Player)
+            .HasForeignKey(order => order.PlayerId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}

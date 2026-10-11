@@ -1,5 +1,6 @@
 using Game.Database.Configuration;
-using Game.Database.Contexts;
+using Game.Database.Templates;
+using Game.Database.Users;
 using Game.Server;
 using Game.Server.Infrastructure;
 using Game.Server.Packets.Dispatch;
@@ -40,25 +41,16 @@ internal static class ServiceRegistry
     {
         var database = DatabaseSettings.FromEnvironment();
 
-        if (database is null)
+        services.AddSingleton(database);
+
+        if (database.UserConnectionString is { } userConnectionString)
         {
-            return;
+            services.AddDbContext<UserDbContext>(options => options.UseSqlServer(userConnectionString));
         }
 
-        switch (database.Driver)
+        if (database.TemplateConnectionString is { } templateConnectionString)
         {
-            case DatabaseDriver.SqlServer:
-                services.AddDbContext<GameDbContext, SqlServerGameDbContext>(options =>
-                    options.UseSqlServer(database.ConnectionString));
-                break;
-
-            case DatabaseDriver.MySql:
-                services.AddDbContext<GameDbContext, MySqlGameDbContext>(options =>
-                    options.UseMySql(database.ConnectionString, MySqlServerVersionPolicy.Default));
-                break;
-
-            default:
-                throw new InvalidOperationException($"Unhandled database driver {database.Driver}");
+            services.AddDbContext<TemplateDbContext>(options => options.UseSqlServer(templateConnectionString));
         }
     }
 }

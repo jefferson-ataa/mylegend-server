@@ -1,0 +1,24 @@
+using Game.Database.Users.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace Game.Database.Users;
+
+public sealed class UserDbContext(DbContextOptions<UserDbContext> options) : DbContext(options)
+{
+    public DbSet<Account> Accounts => Set<Account>();
+
+    public DbSet<Player> Players => Set<Player>();
+
+    public DbSet<LoginSession> LoginSessions => Set<LoginSession>();
+
+    public DbSet<Castle> Castles => Set<Castle>();
+
+    public DbSet<Building> Buildings => Set<Building>();
+
+    public DbSet<BuildOrder> BuildOrders => Set<BuildOrder>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+        modelBuilder.ApplyConfigurationsFromAssembly(
+            typeof(UserDbContext).Assembly,
+            type => type.Namespace == typeof(Mappings.AccountMapping).Namespace);
+}
