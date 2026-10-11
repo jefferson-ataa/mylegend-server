@@ -181,6 +181,7 @@ LegendOnline/Workspace/Server/LegendOnline/
 
 - **Toda classe dentro de uma pasta `Handlers/` termina em `Handler`**, inclusive auxiliares que não são handlers de pacote (ex.: `LoginKeyExchangeHandler`).
 - Um handler é uma classe com `[Packet(Opcode.X)]` (ou `[FakePacket]`) que implementa **exatamente um** `IPacketHandler<TMessage>`; o registry descobre por reflexão na inicialização.
+- **Handler que precisa do jogador logado herda `PlayerPacketHandler<TMessage>`** e implementa `HandleAsync(GameClient client, GamePlayer player, TMessage message)`: a base checa `client.Player` uma vez e ignora o pacote que chega antes do login. Não repita `if (client.Player is not { } player) return;` num handler. `PacketHandler<TMessage>` fica só para quem roda antes do login (o `20001`).
 - **Uma instância nova por pacote, num escopo de DI próprio.** Dependências entram pelo construtor (`ILogger<T>`, repositórios, `DbContext`). Estado por conexão vai no `GameClient`/`GamePlayer`, nunca em campos do handler.
 - `HandleAsync` é aguardado antes de o próximo pacote da mesma conexão ser decifrado — a ordem faz parte do protocolo. I/O deve usar `client.ConnectionAborted`.
 - Exceção num handler (ou corpo que o protobuf não decodifica) é logada com opcode, cliente e corpo, e a conexão continua.

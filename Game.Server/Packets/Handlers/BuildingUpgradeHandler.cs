@@ -1,7 +1,6 @@
 using com.road.yishi.proto.building;
 using Game.Database.Templates;
 using Game.Database.Templates.Entities;
-using Game.Network.Protocol;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
@@ -19,15 +18,10 @@ public sealed class BuildingUpgradeHandler(
     GameRules rules,
     BuildingCreator creator,
     TimeProvider clock,
-    ILogger<BuildingUpgradeHandler> logger) : PacketHandler<BuildingOptionReqMsg>
+    ILogger<BuildingUpgradeHandler> logger) : PlayerPacketHandler<BuildingOptionReqMsg>
 {
-    public override async ValueTask HandleAsync(GameClient client, PacketHeader header, BuildingOptionReqMsg message)
+    protected override async ValueTask HandleAsync(GameClient client, GamePlayer player, BuildingOptionReqMsg message)
     {
-        if (client.Player is not { } player)
-        {
-            return;
-        }
-
         if (player.Buildings.Find(message.BuildingId) is not { } building)
         {
             Refuse(player, message, "the building does not belong to the player");

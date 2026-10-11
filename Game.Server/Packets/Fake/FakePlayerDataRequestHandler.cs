@@ -4,8 +4,8 @@ using com.road.yishi.proto.farm;
 using com.road.yishi.proto.player;
 using com.road.yishi.proto.simple;
 using Game.Network.Clients;
-using Game.Network.Protocol;
 using Game.Server.Enums;
+using Game.Server.GameObjects;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Sending;
@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging;
 namespace Game.Server.Packets.Fake;
 
 [FakePacket(Opcode.LoginLoadReq)]
-public sealed class FakePlayerDataRequestHandler(ILogger<FakePlayerDataRequestHandler> logger) : PacketHandler<PlayerDataMsg>
+public sealed class FakePlayerDataRequestHandler(ILogger<FakePlayerDataRequestHandler> logger) : PlayerPacketHandler<PlayerDataMsg>
 {
     private const int PlayerId = 1001;
     private const string NickName = "Jogador";
@@ -36,15 +36,8 @@ public sealed class FakePlayerDataRequestHandler(ILogger<FakePlayerDataRequestHa
         (5269, 90103, 0, 5),
     ];
 
-    public override ValueTask HandleAsync(GameClient client, PacketHeader header, PlayerDataMsg message)
+    protected override ValueTask HandleAsync(GameClient client, GamePlayer player, PlayerDataMsg message)
     {
-        if (client.Player is not { } player)
-        {
-            logger.LogWarning("[FAKE MODE] Ignoring loginDataReq from client {ClientId} before LoginReqMsg", client.Id);
-
-            return ValueTask.CompletedTask;
-        }
-
         if (player.LoginDataSent)
         {
             logger.LogWarning(

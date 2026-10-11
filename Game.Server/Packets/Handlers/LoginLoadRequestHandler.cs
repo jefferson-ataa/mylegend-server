@@ -1,6 +1,6 @@
 using com.road.yishi.proto.player;
-using Game.Network.Protocol;
 using Game.Server.Enums;
+using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
 using Game.Server.Logic;
 using Game.Server.Network;
@@ -16,16 +16,10 @@ public sealed class LoginLoadRequestHandler(
     GameRules rules,
     TimeProvider clock,
     LoginPackets packets,
-    ILogger<LoginLoadRequestHandler> logger) : PacketHandler<PlayerDataMsg>
+    ILogger<LoginLoadRequestHandler> logger) : PlayerPacketHandler<PlayerDataMsg>
 {
-    public override async ValueTask HandleAsync(GameClient client, PacketHeader header, PlayerDataMsg message)
+    protected override async ValueTask HandleAsync(GameClient client, GamePlayer player, PlayerDataMsg message)
     {
-        if (client.Player is not { } player)
-        {
-            logger.LogWarning("Ignoring loginDataReq from client {ClientId} before login", client.Id);
-            return;
-        }
-
         if (!player.LoginDataSent && message.Castle)
         {
             player.LoginDataSent = true;

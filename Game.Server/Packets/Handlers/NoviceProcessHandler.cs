@@ -1,8 +1,8 @@
 using com.road.yishi.proto.novice;
 using Game.Database.Templates;
 using Game.Database.Templates.Newbie;
-using Game.Network.Protocol;
 using Game.Server.Enums;
+using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
@@ -14,15 +14,10 @@ namespace Game.Server.Packets.Handlers;
 public sealed class NoviceProcessHandler(
     TemplateCatalog templates,
     GameRules rules,
-    ILogger<NoviceProcessHandler> logger) : PacketHandler<NoviceReqMsgMsg>
+    ILogger<NoviceProcessHandler> logger) : PlayerPacketHandler<NoviceReqMsgMsg>
 {
-    public override ValueTask HandleAsync(GameClient client, PacketHeader header, NoviceReqMsgMsg message)
+    protected override ValueTask HandleAsync(GameClient client, GamePlayer player, NoviceReqMsgMsg message)
     {
-        if (client.Player is not { } player)
-        {
-            return ValueTask.CompletedTask;
-        }
-
         var current = player.Profile.NoviceProcess;
         var saved = message.NoviceProcess;
 

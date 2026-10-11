@@ -1,6 +1,5 @@
 using Game.Database.Users;
 using Game.Database.Users.Entities;
-using Game.Network.Protocol;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
@@ -17,15 +16,10 @@ public sealed class BuildingInitHandler(
     BuildingCreator creator,
     BuildQueuePackets queuePackets,
     GameRules rules,
-    TimeProvider clock) : PacketHandler<EmptyMessage>
+    TimeProvider clock) : PlayerPacketHandler<EmptyMessage>
 {
-    public override async ValueTask HandleAsync(GameClient client, PacketHeader header, EmptyMessage message)
+    protected override async ValueTask HandleAsync(GameClient client, GamePlayer player, EmptyMessage message)
     {
-        if (client.Player is not { } player)
-        {
-            return;
-        }
-
         var created = await creator.CreateMissingAsync(player, rules.Tutorial.InitialCastleBuildings.Value, client.ConnectionAborted);
 
         if (created.Count > 0)
