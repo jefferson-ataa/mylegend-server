@@ -1,0 +1,29 @@
+using Game.Server.Players;
+using Game.Server.Players.BuildQueue;
+using Game.Server.Players.Buildings;
+using Game.Server.Players.Castle;
+using Game.Server.Players.Profile;
+
+namespace Game.Server.Tests.TestSupport;
+
+internal static class TestPlayers
+{
+    internal static GamePlayer Heroi(RecordingSession session, DateTime? orderBeginUtc = null, int orderNeedTime = 0, int loginState = 0)
+    {
+        var player = new GamePlayer(1);
+        var questSite = new byte[255];
+        questSite[1] = 2;
+
+        player.Add(new PlayerProfile("Heroi", 1, 2, 1, 2, 7, 966, 0, 0, 2, 25500, questSite, loginState));
+        player.Add(new PlayerCastle(765959, "Heroi", 100000031, 26, 46, 0, 1, 1, 500, 0));
+        player.Add(new PlayerBuildings([
+            new PlayerBuildings.Building(5271, 40201, 0, 0),
+            new PlayerBuildings.Building(5270, 120101, 900, 0),
+            new PlayerBuildings.Building(5269, 90103, 0, 5),
+        ]));
+        player.Add(new PlayerBuildQueue([new PlayerBuildQueue.Order(10, 1, 1, orderBeginUtc ?? DateTime.UtcNow, orderNeedTime)]));
+        player.Bind(session);
+
+        return player;
+    }
+}

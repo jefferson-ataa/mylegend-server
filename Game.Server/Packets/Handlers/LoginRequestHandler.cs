@@ -3,6 +3,7 @@ using Game.Network.Protocol;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Players.Authentication;
+using Game.Server.Players.Login;
 using Game.Server.World;
 using Microsoft.Extensions.Logging;
 
@@ -12,6 +13,7 @@ namespace Game.Server.Packets.Handlers;
 public sealed class LoginRequestHandler(
     LoginAuthenticator authenticator,
     WorldManager world,
+    LoginPackets packets,
     ILogger<LoginRequestHandler> logger) : PacketHandler<LoginReqMsg>
 {
     public override async ValueTask HandleAsync(GameClient client, PacketHeader header, LoginReqMsg message)
@@ -46,6 +48,8 @@ public sealed class LoginRequestHandler(
         }
 
         client.Player = player;
+
+        _ = player.SendAsync(Opcode.PlayerInfo, packets.PlayerInfo(player));
 
         logger.LogInformation(
             "Player {PlayerId} '{NickName}' logged in from client {ClientId}",

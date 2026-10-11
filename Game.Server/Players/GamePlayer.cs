@@ -19,6 +19,8 @@ public sealed class GamePlayer(int playerId)
 
     public bool LoginDataSent { get; set; }
 
+    public bool LoginStateSent { get; set; }
+
     public IReadOnlyCollection<PlayerComponent> Components => _components.Values;
 
     public PlayerProfile Profile => Get<PlayerProfile>();
@@ -45,6 +47,7 @@ public sealed class GamePlayer(int playerId)
     {
         Session = session;
         LoginDataSent = false;
+        LoginStateSent = false;
     }
 
     internal void Unbind() => Session = null;

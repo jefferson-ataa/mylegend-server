@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 
 namespace Game.Server.Infrastructure;
@@ -9,6 +10,8 @@ public sealed class ServerSettings
     private const string TransportBufferSizeVariable = "TRANSPORT_BUFFER_SIZE";
     private const string MaxConnectedClientsVariable = "MAX_CONNECTED_CLIENTS";
     private const string FlashPolicyPortVariable = "FLASH_POLICY_PORT";
+    private const string ServerNameVariable = "SERVER_NAME";
+    private const string OpenedAtVariable = "SERVER_OPEN_DATE";
 
     private const int DefaultPort = 5004;
     private const int DefaultTransportBufferSize = 4096;
@@ -16,13 +19,25 @@ public sealed class ServerSettings
 
     private const int DefaultFlashPolicyPort = 843;
 
-    internal ServerSettings(IPAddress address, int port, int transportBufferSize, int maxConnectedClients, int? flashPolicyPort)
+    public const string DateFormat = "yyyy-MM-dd HH:mm:ss";
+    public const string DefaultServerName = "LegendOnline";
+
+    internal ServerSettings(
+        IPAddress address,
+        int port,
+        int transportBufferSize,
+        int maxConnectedClients,
+        int? flashPolicyPort,
+        string serverName = DefaultServerName,
+        DateTime? openedAt = null)
     {
         Address = address;
         Port = port;
         TransportBufferSize = transportBufferSize;
         MaxConnectedClients = maxConnectedClients;
         FlashPolicyPort = flashPolicyPort;
+        ServerName = serverName;
+        OpenedAt = openedAt ?? DateTime.Now;
     }
 
     public IPAddress Address { get; }
@@ -34,6 +49,10 @@ public sealed class ServerSettings
     public int MaxConnectedClients { get; }
 
     public int? FlashPolicyPort { get; }
+
+    public string ServerName { get; }
+
+    public DateTime OpenedAt { get; }
 
     public static ServerSettings FromEnvironment() =>
         new(
@@ -47,7 +66,25 @@ public sealed class ServerSettings
                 Environment.GetEnvironmentVariable(MaxConnectedClientsVariable),
                 MaxConnectedClientsVariable,
                 DefaultMaxConnectedClients),
-            ParseOptionalPort(Environment.GetEnvironmentVariable(FlashPolicyPortVariable), FlashPolicyPortVariable, DefaultFlashPolicyPort));
+            ParseOptionalPort(Environment.GetEnvironmentVariable(FlashPolicyPortVariable), FlashPolicyPortVariable, DefaultFlashPolicyPort),
+            Environment.GetEnvironmentVariable(ServerNameVariable) is { Length: > 0 } serverName ? serverName.Trim() : DefaultServerName,
+            ParseOpenedAt(Environment.GetEnvironmentVariable(OpenedAtVariable)));
+
+    private static DateTime? ParseOpenedAt(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        if (!DateTime.TryParseExact(value.Trim(), DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var openedAt))
+        {
+            throw new InvalidOperationException(
+                $"Environment variable {OpenedAtVariable} is not a '{DateFormat}' date: '{value}'");
+        }
+
+        return openedAt;
+    }
 
     private static IPAddress ParseAddress(string? value)
     {

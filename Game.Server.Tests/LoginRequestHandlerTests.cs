@@ -1,8 +1,11 @@
+using System.Net;
 using com.road.yishi.proto.player;
 using Game.Database.Users;
+using Game.Server.Infrastructure;
 using Game.Server.Packets;
 using Game.Server.Packets.Handlers;
 using Game.Server.Players.Authentication;
+using Game.Server.Players.Login;
 using Game.Server.Tests.TestSupport;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -26,6 +29,7 @@ public class LoginRequestHandlerTests
         var handler = new LoginRequestHandler(
             new LoginAuthenticator(database, new AuthenticationSettings(false), TimeProvider.System, NullLogger<LoginAuthenticator>.Instance),
             TestServices.CreateWorld(services),
+            new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), TimeProvider.System),
             NullLogger<LoginRequestHandler>.Instance);
         var client = FakeClientFactory.Create();
 

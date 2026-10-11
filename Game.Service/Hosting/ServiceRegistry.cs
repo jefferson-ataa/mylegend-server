@@ -8,6 +8,7 @@ using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Fake;
 using Game.Server.Players.Authentication;
 using Game.Server.Players.Creation;
+using Game.Server.Players.Login;
 using Game.Server.Players.Storage;
 using Game.Server.World;
 using Microsoft.EntityFrameworkCore;
@@ -37,6 +38,7 @@ internal static class ServiceRegistry
             .AddSingleton<PlayerLoadPipeline>()
             .AddSingleton<PlayerSavePipeline>()
             .AddSingleton<WorldManager>()
+            .AddSingleton<LoginPackets>()
             .AddSingleton<GameServer>();
 
         AddDatabase(services);

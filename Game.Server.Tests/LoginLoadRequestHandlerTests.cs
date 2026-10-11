@@ -1,0 +1,79 @@
+using System.Net;
+using com.road.yishi.proto.player;
+using Game.Server.Infrastructure;
+using Game.Server.Packets;
+using Game.Server.Packets.Handlers;
+using Game.Server.Players.Login;
+using Game.Server.Tests.TestSupport;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace Game.Server.Tests;
+
+public class LoginLoadRequestHandlerTests
+{
+    private static readonly PlayerDataMsg InitRequest = new() { Castle = true, Build = true, Friend = true };
+    private static readonly PlayerDataMsg LoginOverRequest = new() { Quest = true, Shop = true, Active = true };
+
+    [Fact]
+    public async Task TheFirstRequestSendsTheInitDataAndTheLoginOverRequestSendsTheLoginState()
+    {
+        var session = new RecordingSession();
+        var client = FakeClientFactory.Create();
+        client.Player = TestPlayers.Heroi(session);
+
+        await Handle(client, InitRequest);
+
+        Assert.Equal(11, session.Sent.Count);
+        Assert.DoesNotContain(session.Sent, sent => sent.Opcode == Opcode.PlayerLoginState);
+
+        await Handle(client, LoginOverRequest);
+
+        Assert.Equal(Opcode.PlayerLoginState, session.Sent.Last().Opcode);
+        Assert.Equal(12, session.Sent.Count);
+    }
+
+    [Fact]
+    public async Task RepeatedRequestsSendNothingMore()
+    {
+        var session = new RecordingSession();
+        var client = FakeClientFactory.Create();
+        client.Player = TestPlayers.Heroi(session);
+
+        await Handle(client, InitRequest);
+        await Handle(client, LoginOverRequest);
+        await Handle(client, InitRequest);
+        await Handle(client, LoginOverRequest);
+        await Handle(client, new PlayerDataMsg { User = true });
+
+        Assert.Equal(12, session.Sent.Count);
+    }
+
+    [Fact]
+    public async Task TheLoginStateWaitsForTheInitData()
+    {
+        var session = new RecordingSession();
+        var client = FakeClientFactory.Create();
+        client.Player = TestPlayers.Heroi(session);
+
+        await Handle(client, LoginOverRequest);
+
+        Assert.Empty(session.Sent);
+    }
+
+    [Fact]
+    public async Task ARequestBeforeLoginIsIgnored()
+    {
+        var client = FakeClientFactory.Create();
+
+        await Handle(client, InitRequest);
+
+        Assert.True(client.IsConnected);
+        Assert.Null(client.Player);
+    }
+
+    private static ValueTask Handle(Game.Server.Network.GameClient client, PlayerDataMsg message) =>
+        new LoginLoadRequestHandler(
+                new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), TimeProvider.System),
+                NullLogger<LoginLoadRequestHandler>.Instance)
+            .HandleAsync(client, TestPacketHeader.For(Opcode.LoginLoadReq, clientId: 1), message);
+}

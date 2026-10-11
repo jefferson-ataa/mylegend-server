@@ -9,7 +9,7 @@ namespace Game.Server.Tests;
 public class PacketHandlerRegistryTests
 {
     [Theory]
-    [InlineData(false, new[] { Opcode.LoginGateway })]
+    [InlineData(false, new[] { Opcode.LoginGateway, Opcode.LoginLoadReq })]
     [InlineData(true, new[] { Opcode.LoginGateway, Opcode.LoginLoadReq })]
     public void RegistersTheLoginHandlersOfTheServerAssembly(bool fakeModeEnabled, Opcode[] expected)
     {
