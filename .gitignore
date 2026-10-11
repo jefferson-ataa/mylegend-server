@@ -38,3 +38,5 @@ Desktop.ini
 
 # Generated from Game.Proto/Messages/*.proto - run Game.Proto/generate-protos.bat
 Game.Proto/Generated/
+# Claude Code desktop tab state (per user)
+**/.idea/**/claudeCodeTabState.xml
