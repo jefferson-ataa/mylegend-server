@@ -76,6 +76,9 @@ internal sealed class GameServiceBootstrapper
             case ServiceCommand.ImportTemplates:
                 return await TemplateImportRunner.RunAsync(options.TemplateDirectory!);
 
+            case ServiceCommand.ImportNewbie:
+                return await TemplateImportRunner.RunNewbieAsync(options.NewbieFile!);
+
             case ServiceCommand.CreatePlayer:
                 return await PlayerCreationRunner.RunAsync(options.UserName!, options.NickName!);
 

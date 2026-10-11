@@ -69,6 +69,7 @@ internal static class ServiceRegistry
         {
             services.AddDbContext<TemplateDbContext>(options => options.UseSqlServer(templateConnectionString));
             services.AddScoped<TemplateImporter>();
+            services.AddScoped<NewbieImporter>();
         }
     }
 }

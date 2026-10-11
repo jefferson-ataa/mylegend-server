@@ -20,11 +20,11 @@ public sealed class TemplateCatalog
     {
         var rows = new Dictionary<Type, IReadOnlyList<object>>();
 
-        foreach (var table in TemplateTables.All)
+        foreach (var entityType in context.Model.GetEntityTypes().Select(entityType => entityType.ClrType))
         {
-            rows[table.EntityType] = await (Task<IReadOnlyList<object>>)typeof(TemplateCatalog)
+            rows[entityType] = await (Task<IReadOnlyList<object>>)typeof(TemplateCatalog)
                 .GetMethod(nameof(ReadTableAsync), BindingFlags.NonPublic | BindingFlags.Static)!
-                .MakeGenericMethod(table.EntityType)
+                .MakeGenericMethod(entityType)
                 .Invoke(null, [context, cancellationToken])!;
         }
 

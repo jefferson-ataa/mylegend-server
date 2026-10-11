@@ -1,3 +1,4 @@
+using Game.Database.Templates.Newbie;
 using Microsoft.EntityFrameworkCore;
 
 namespace Game.Database.Templates;
@@ -10,5 +11,9 @@ public sealed class TemplateDbContext(DbContextOptions<TemplateDbContext> option
         {
             modelBuilder.Entity(table.EntityType);
         }
+
+        modelBuilder.Entity<NewbieNode>();
+        modelBuilder.Entity<NewbiePreload>();
+        modelBuilder.Entity<NewbiePreloadResource>();
     }
 }

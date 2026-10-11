@@ -41,4 +41,32 @@ internal static class TemplateImportRunner
 
         return 0;
     }
+
+    internal static async Task<int> RunNewbieAsync(string file)
+    {
+        if (!File.Exists(file))
+        {
+            Log.Error("{File} does not exist - point --import-newbie at the decompressed newbie.xml", file);
+            return 1;
+        }
+
+        await using var provider = ServiceRegistry.BuildProvider();
+
+        if (provider.GetRequiredService<DatabaseSettings>().TemplateConnectionString is null)
+        {
+            Log.Error("{Variable} is not set", DatabaseSettings.TemplateConnectionStringVariable);
+            return 1;
+        }
+
+        await using var scope = provider.CreateAsyncScope();
+
+        var context = scope.ServiceProvider.GetRequiredService<TemplateDbContext>();
+
+        Log.Information("Applying template database migrations");
+        await context.Database.MigrateAsync();
+
+        await scope.ServiceProvider.GetRequiredService<NewbieImporter>().ImportAsync(file, CancellationToken.None);
+
+        return 0;
+    }
 }

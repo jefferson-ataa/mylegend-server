@@ -6,7 +6,7 @@ internal static class CommandLineParser
 {
     private static readonly HashSet<string> KnownOptions = new(StringComparer.OrdinalIgnoreCase)
     {
-        "help", "install", "uninstall", "name", "displayName", "description", "import-templates", "create-player", "nick",
+        "help", "install", "uninstall", "name", "displayName", "description", "import-templates", "import-newbie", "create-player", "nick",
     };
 
     private static readonly HashSet<string> CreatePlayerOptions = new(StringComparer.OrdinalIgnoreCase)
@@ -47,6 +47,25 @@ internal static class CommandLineParser
             {
                 Command = ServiceCommand.ImportTemplates,
                 TemplateDirectory = templateDirectory,
+            });
+        }
+
+        if (options.TryGetValue("import-newbie", out var newbieFile))
+        {
+            if (options.Count > 1)
+            {
+                return CommandLineParseResult.Failure("Option --import-newbie cannot be combined with other options");
+            }
+
+            if (string.IsNullOrWhiteSpace(newbieFile))
+            {
+                return CommandLineParseResult.Failure("Option --import-newbie requires a file: --import-newbie=<path to newbie.xml>");
+            }
+
+            return CommandLineParseResult.Success(new CommandLineOptions
+            {
+                Command = ServiceCommand.ImportNewbie,
+                NewbieFile = newbieFile,
             });
         }
 
