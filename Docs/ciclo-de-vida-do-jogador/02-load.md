@@ -20,6 +20,7 @@ sequenceDiagram
     H->>H: troca as chaves de cifra
     H->>DB: DELETE LoginSession (consome a sessão)
     DB-->>H: apagou 1 linha: autenticado
+    H->>DB: PlayerCreator.CompleteAsync (castelo e quest_site, se faltarem)
     H->>W: LoginAsync(playerId, client)
     W->>W: trava do PlayerId
 
@@ -45,8 +46,21 @@ sequenceDiagram
 | Passo | Código |
 |---|---|
 | Handler do `20001` | [LoginRequestHandler.cs](../../Game.Server/Packets/Handlers/LoginRequestHandler.cs) |
+| Completar o personagem criado pelo HTTP | `PlayerCreator.CompleteAsync` em [PlayerCreator.cs](../../Game.Server/Logic/Creation/PlayerCreator.cs) |
 | Login no mundo | `WorldManager.LoginAsync` em [WorldManager.cs](../../Game.Server/World/WorldManager.cs) |
 | Leitura do banco | `PlayerLoadPipeline.LoadAsync` em [PlayerLoadPipeline.cs](../../Game.Server/Storage/PlayerLoadPipeline.cs) |
+
+### Personagem criado pelo HTTP
+
+O `/visualizeregister` (PHP) grava só o perfil: o personagem chega ao primeiro
+`20001` **sem castelo** e com `QuestSite` vazio, e o `CastleLoader` não
+carregaria. Antes do `LoginAsync`, o handler chama
+`PlayerCreator.CompleteAsync(playerId, rules.NewAccountKit)`, que — só para
+personagem **registrado** (`NickName` não vazio) — cria o castelo numa posição
+livre com os valores do `newAccountKit` (sem prédios nem fila, que nascem no
+`8281`) e completa o `QuestSite` até 255 bytes. É uma escrita no banco antes
+do load, como a do `BuildingCreator`: a linha nova precisa existir para ser
+carregada. Personagem já completo custa um `SELECT`.
 
 ## Os loaders
 
