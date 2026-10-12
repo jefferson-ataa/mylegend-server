@@ -118,4 +118,8 @@ public enum Opcode : ushort
     BuildingInfoList = 4130,
     BuildingOrderInfo = 151,
     BuildingOrderSend = 4187,
+    BuildOrderQuick = 5172,
+    BuildOrderQuickDone = 102,
+    BuildOrderAdd = 5175,
+    BuildOrderAdded = 104,
 }

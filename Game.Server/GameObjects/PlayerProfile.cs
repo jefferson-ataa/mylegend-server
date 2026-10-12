@@ -40,7 +40,7 @@ public sealed class PlayerProfile(
 
     public int Repute { get; } = repute;
 
-    public int Point { get; } = point;
+    public int Point { get; private set; } = point;
 
     public int GiftToken { get; private set; } = giftToken;
 
@@ -108,6 +108,22 @@ public sealed class PlayerProfile(
         }
 
         Weary -= amount;
+        Changed();
+
+        return true;
+    }
+
+    public bool SpendDiamonds(int cost, bool boundFirst)
+    {
+        var bound = boundFirst ? Math.Min(GiftToken, cost) : 0;
+
+        if (cost - bound > Point)
+        {
+            return false;
+        }
+
+        GiftToken -= bound;
+        Point -= cost - bound;
         Changed();
 
         return true;

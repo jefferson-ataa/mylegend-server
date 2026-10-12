@@ -766,5 +766,25 @@
       "description": "When true, the soldier technologies (effects 120-124 and 220-224: life, attack, defence, magic, resistance; Property1 x level) raise the troop attributes in percent (effect_per of the PropertyMsg); when false, as flat points (effect_data). The hero technologies (141-146, 241-246) always add flat points.",
       "source": "No capture of a player with military technologies (they come with the Seminary at level 18). The client sums effect_data before and effect_per after the base (Decs/2(Legend.swf)/scripts/mvc/module/armyII/PawnProperty.as:27-43); +5 life per level would be little against the 323 life of the first spearman, so percent is the guess."
     }
+  },
+  "buildQueue": {
+    "quickSecondsPerDiamond": {
+      "value": 600,
+      "status": "inferred",
+      "description": "Speeding up a queue (5172) costs ceil(remaining seconds / quickSecondsPerDiamond) diamonds.",
+      "source": "The client shows ceil(remainTime / 600) in four places and no XML has a price (Decs/2(Legend.swf)/scripts/yishi/manager/BuildingManager.as:399; Docs/17 §5)."
+    },
+    "maxBuildingQueues": {
+      "value": 2,
+      "status": "inferred",
+      "description": "Most building queues (order_type 1) a player can have; 5175 buys one more up to this.",
+      "source": "The client limits the building queues to 2 (BuildingModel.as:18-32; Docs/17 §4)."
+    },
+    "extraQueuePrice": {
+      "value": 100,
+      "status": "inferred",
+      "description": "Diamonds of an extra building queue (5175).",
+      "source": "Client constant of the buy queue frame (Docs/17 §4: \"Comprar fila de construcao ... por 100 diamantes\")."
+    }
   }
 }

@@ -17,7 +17,8 @@ public sealed record GameRules(
     GameRules.OuterCityRules OuterCity,
     GameRules.ItemRules Items,
     GameRules.CampaignRules Campaigns,
-    GameRules.TechnologyRules Technology)
+    GameRules.TechnologyRules Technology,
+    GameRules.BuildQueueRules BuildQueue)
 {
     public const string FileName = "game-rules.json";
 
@@ -97,6 +98,8 @@ public sealed record GameRules(
     public sealed record StarterBuilding(int TemplateId, int Property1, int Property2);
 
     public sealed record TutorialRules(Rule<IReadOnlyList<int>> InitialCastleBuildings, Rule<bool> NoviceProcessOnlyForward, Rule<int> SpecialBattleBeforeNovice);
+
+    public sealed record BuildQueueRules(Rule<int> QuickSecondsPerDiamond, Rule<int> MaxBuildingQueues, Rule<int> ExtraQueuePrice);
 
     public sealed record TechnologyRules(Rule<bool> SoldierEffectsArePercent);
 

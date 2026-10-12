@@ -14,13 +14,14 @@ internal static class TestPlayers
         DateTime? goldAccruedAt = null,
         IEnumerable<PlayerItems.Item>? items = null,
         int weary = 0,
-        string nickName = "Heroi")
+        string nickName = "Heroi",
+        int point = 0)
     {
         var player = new GamePlayer(1);
         var questSite = new byte[255];
         questSite[1] = 2;
 
-        player.Add(new PlayerProfile(nickName, 1, 2, 1, 2, 7, 966, 0, 0, 2, 25500, questSite, loginState, weary: weary, wearyRechargedAt: DateTime.Now));
+        player.Add(new PlayerProfile(nickName, 1, 2, 1, 2, 7, 966, 0, point, 2, 25500, questSite, loginState, weary: weary, wearyRechargedAt: DateTime.Now));
         player.Add(new PlayerCastle(765959, "Heroi", 100000031, 26, 46, 0, 1, 1, 500, 0, gold, 1000, goldAccruedAt ?? DateTime.UtcNow));
         player.Add(new PlayerBuildings([
             new PlayerBuildings.Building(5271, 40201, 0, 0),
