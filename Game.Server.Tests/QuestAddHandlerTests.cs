@@ -1,3 +1,4 @@
+using com.road.yishi.proto.campaign;
 using com.road.yishi.proto.quest;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
@@ -67,6 +68,37 @@ public class QuestAddHandlerTests
         Assert.False(player.Quests.IsDirty);
     }
 
+    [Fact]
+    public async Task AcceptingQuest40OnTheFirstTrainingMapOpensThePortalBeforeTheQuestUpdate()
+    {
+        var session = new RecordingSession();
+        var player = TestPlayers.Novato(session);
+        player.Profile.FinishQuest(30);
+        player.Campaign.Enter(10001, 24, 66);
+
+        await HandleAsync(player, [40]);
+
+        Assert.Equal([Opcode.CampaignNodeUpdate, Opcode.QuestUpdated], session.Sent.Select(sent => sent.Opcode));
+
+        var node = Assert.IsType<CampaignNodeUpdateMsg>(session.Sent.First().Message);
+
+        Assert.Equal((27660, 1, 2336, 0), (node.NodeId, node.NodeState, node.sonType, node.Param1));
+        Assert.True(Guid.TryParse(node.UuId, out _));
+        Assert.False(node.ShouldSerializeUserId());
+    }
+
+    [Fact]
+    public async Task AcceptingQuest40OutsideTheTrainingMapOpensNothing()
+    {
+        var session = new RecordingSession();
+        var player = TestPlayers.Novato(session);
+        player.Profile.FinishQuest(30);
+
+        await HandleAsync(player, [40]);
+
+        Assert.Equal([Opcode.QuestUpdated], session.Sent.Select(sent => sent.Opcode));
+    }
+
     private static async Task HandleAsync(GamePlayer player, int[] questIds, GameRules? rules = null)
     {
         GameClient client = FakeClientFactory.Create();
@@ -77,6 +109,8 @@ public class QuestAddHandlerTests
                 rules ?? TestRules.Default,
                 TimeProvider.System,
                 new QuestPackets(TimeProvider.System),
+                TestCampaignNodes.Scripts,
+                new CampaignScriptPackets(TestCampaignNodes.Default, NullLogger<CampaignScriptPackets>.Instance),
                 NullLogger<QuestAddHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.QuestAdd), new QuestAddedMsg { QuestIds = questIds });
     }

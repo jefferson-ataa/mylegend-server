@@ -21,6 +21,21 @@ public sealed class CampaignScriptPackets(CampaignNodes campaignNodes, ILogger<C
         }
     }
 
+    public void OpenNode(GamePlayer player, int campDataId, int state)
+    {
+        var mapId = player.Campaign.MapId;
+        var node = campaignNodes.Of(mapId).FirstOrDefault(candidate => candidate.CampDataId == campDataId);
+
+        _ = player.SendAsync(Opcode.CampaignNodeUpdate, new CampaignNodeUpdateMsg
+        {
+            NodeId = node?.NodeId ?? campDataId,
+            NodeState = state,
+            UuId = Guid.NewGuid().ToString(),
+            Param1 = 0,
+            sonType = node?.SonType ?? 0,
+        });
+    }
+
     private void Send(GamePlayer player, CampaignScripts.ScriptAction action)
     {
         var campaign = player.Campaign;

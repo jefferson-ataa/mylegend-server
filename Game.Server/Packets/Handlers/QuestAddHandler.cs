@@ -17,6 +17,8 @@ public sealed class QuestAddHandler(
     GameRules rules,
     TimeProvider clock,
     QuestPackets packets,
+    CampaignScripts campaignScripts,
+    CampaignScriptPackets campaignScriptPackets,
     ILogger<QuestAddHandler> logger) : PlayerPacketHandler<QuestAddedMsg>
 {
     protected override ValueTask HandleAsync(GameClient client, GamePlayer player, QuestAddedMsg message)
@@ -40,6 +42,14 @@ public sealed class QuestAddHandler(
 
         if (accepted.Count > 0)
         {
+            var unlocks = campaignScripts.QuestUnlocks
+                .Where(unlock => player.Campaign.IsOn(unlock.MapId) && accepted.Any(quest => quest.QuestId == unlock.QuestId));
+
+            foreach (var unlock in unlocks)
+            {
+                campaignScriptPackets.OpenNode(player, unlock.CampDataId, unlock.State);
+            }
+
             _ = player.SendAsync(Opcode.QuestUpdated, packets.Updated(player, accepted));
 
             logger.LogInformation(
