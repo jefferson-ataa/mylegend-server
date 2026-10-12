@@ -68,6 +68,7 @@ public sealed class BuildingUpgradeHandler(
             return;
         }
 
+        var queues = player.BuildQueue.All.Count;
         var unlocked = await creator.CreateUnlockedByAsync(player, next, client.ConnectionAborted);
 
         castle.TrySpend(next.GoldConsume, next.CrystalsConsume);
@@ -84,6 +85,7 @@ public sealed class BuildingUpgradeHandler(
         _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(player));
         _ = player.SendAsync(Opcode.BuildingOrderInfo, BuildQueuePackets.Started(started));
         _ = player.SendAsync(Opcode.BuildingInfoList, BuildingPackets.Changed(player, [upgraded, .. unlocked]));
+        BuildQueuePackets.SendAddedSince(player, queues);
     }
 
     private bool PrerequisitesMet(PlayerBuildings buildings, BuildingTempInfo next)

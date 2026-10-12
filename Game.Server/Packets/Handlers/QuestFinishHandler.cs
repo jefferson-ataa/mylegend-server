@@ -26,7 +26,6 @@ public sealed class QuestFinishHandler(
     BuildingCreator creator,
     ItemCreator itemCreator,
     ItemPackets itemPackets,
-    BuildQueuePackets queuePackets,
     QuestTracker tracker,
     ILogger<QuestFinishHandler> logger) : PlayerPacketHandler<QuestFinishedReqMsg>
 {
@@ -122,10 +121,7 @@ public sealed class QuestFinishHandler(
                 _ = player.SendAsync(Opcode.BuildingInfoList, BuildingPackets.Changed(player, created));
             }
 
-            if (player.BuildQueue.All.Count != queues)
-            {
-                _ = player.SendAsync(Opcode.BuildingOrderSend, queuePackets.List(player));
-            }
+            BuildQueuePackets.SendAddedSince(player, queues);
         }
 
         logger.LogInformation(

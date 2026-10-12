@@ -1,5 +1,6 @@
 using System.Globalization;
 using com.road.yishi.proto.building;
+using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
 
@@ -23,6 +24,22 @@ public sealed class BuildQueuePackets(TimeProvider clock)
         })));
 
         return message;
+    }
+
+    public static OrderInfoMsg Added(PlayerBuildQueue.Order order) =>
+        new()
+        {
+            OrderId = order.OrderId,
+            OrderType = order.OrderType,
+            RemainTime = 0,
+        };
+
+    public static void SendAddedSince(GamePlayer player, int known)
+    {
+        foreach (var order in player.BuildQueue.All.Skip(known))
+        {
+            _ = player.SendAsync(Opcode.BuildOrderAdded, Added(order));
+        }
     }
 
     public static OrderInfoMsg Started(PlayerBuildQueue.Order order) =>

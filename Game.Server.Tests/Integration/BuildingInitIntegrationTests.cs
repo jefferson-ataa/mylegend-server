@@ -32,14 +32,15 @@ public class BuildingInitIntegrationTests
         await InitAsync(database, player);
 
         var buildings = Assert.IsType<BuildingInfoListMsg>(session.Sent.Single(sent => sent.Opcode == Opcode.BuildingInfoList).Message);
-        var queue = Assert.IsType<BuildOrderList>(session.Sent.Single(sent => sent.Opcode == Opcode.BuildingOrderSend).Message);
+        var queue = Assert.IsType<OrderInfoMsg>(session.Sent.Single(sent => sent.Opcode == Opcode.BuildOrderAdded).Message);
 
         Assert.Equal([90101, 120101, 40201], buildings.Buildings.Select(building => building.TemplateId));
         Assert.Equal(
-            [Opcode.ArmyPawnUpdated, Opcode.BuildingInfoList],
-            session.Sent.Where(sent => sent.Opcode is Opcode.ArmyPawnUpdated or Opcode.BuildingInfoList).Select(sent => sent.Opcode));
+            [Opcode.ArmyPawnUpdated, Opcode.BuildingInfoList, Opcode.BuildOrderAdded],
+            session.Sent.Select(sent => sent.Opcode));
         Assert.Equal([10101], Assert.IsType<ArmyPawnUpdatedMsg>(session.Sent.Single(sent => sent.Opcode == Opcode.ArmyPawnUpdated).Message).ArmyPawns.Select(pawn => pawn.TempateId));
-        Assert.Equal((1, (int)BuildOrderType.Building, 0), (queue.BuildOrders.Single().OrderId, queue.BuildOrders.Single().OrderType, queue.BuildOrders.Single().RemainTime));
+        Assert.Equal((1, (int)BuildOrderType.Building, 0), (queue.OrderId, queue.OrderType, queue.RemainTime));
+        Assert.Equal("080110011800", Convert.ToHexString(TestPackets.Serialize(queue)));
 
         var reloaded = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!;
 
@@ -71,7 +72,6 @@ public class BuildingInitIntegrationTests
         var handler = new BuildingInitHandler(
             context,
             new BuildingCreator(context, templates, TestRules.Default, TimeProvider.System, NullLogger<BuildingCreator>.Instance),
-            new BuildQueuePackets(TimeProvider.System),
             new ArmyPackets(templates, TestRules.Default),
             TestRules.Default,
             TimeProvider.System);

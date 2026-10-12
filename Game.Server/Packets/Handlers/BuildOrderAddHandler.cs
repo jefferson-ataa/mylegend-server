@@ -48,7 +48,7 @@ public sealed class BuildOrderAddHandler(
 
         queue.Add(new PlayerBuildQueue.Order(row.Id, row.OrderId, row.OrderType, row.BeginTime, row.NeedTime));
 
-        _ = player.SendAsync(Opcode.BuildOrderAdded, new OrderInfoMsg { OrderId = row.OrderId, OrderType = row.OrderType, RemainTime = 0 });
+        _ = player.SendAsync(Opcode.BuildOrderAdded, BuildQueuePackets.Added(player.BuildQueue.All[^1]));
         _ = player.SendAsync(Opcode.PlayerInfo, loginPackets.PlayerInfo(player));
 
         player.OnDiamondsSpent(rules.BuildQueue.ExtraQueuePrice.Value);

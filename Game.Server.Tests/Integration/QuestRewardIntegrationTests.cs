@@ -70,7 +70,6 @@ public class QuestRewardIntegrationTests
                 new BuildingCreator(users, catalog, TestRules.Default, TimeProvider.System, NullLogger<BuildingCreator>.Instance),
                 new ItemCreator(users, TestRules.Default, new Random(0), NullLogger<ItemCreator>.Instance),
                 new ItemPackets(TestRules.Default),
-                new BuildQueuePackets(TimeProvider.System),
                 TestQuests.Tracker(),
                 NullLogger<QuestFinishHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.QuestFinish), new QuestFinishedReqMsg { TemplateId = questId });

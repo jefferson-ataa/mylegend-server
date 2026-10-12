@@ -98,7 +98,6 @@ public class RepeatableQuestTests
                 TestServices.OfflineBuildingCreator(),
                 TestServices.OfflineItemCreator(),
                 new ItemPackets(TestRules.Default),
-                new BuildQueuePackets(clock),
                 TestQuests.Tracker(),
                 NullLogger<QuestFinishHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.QuestFinish), new QuestFinishedReqMsg { TemplateId = 300 });

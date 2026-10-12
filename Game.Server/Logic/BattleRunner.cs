@@ -25,7 +25,6 @@ public sealed class BattleRunner(
     GameRules rules,
     IServiceScopeFactory scopes,
     ItemPackets itemPackets,
-    BuildQueuePackets queuePackets,
     Random random,
     TimeProvider clock,
     ILogger<BattleRunner> logger)
@@ -339,10 +338,7 @@ public sealed class BattleRunner(
             _ = player.SendAsync(Opcode.BuildingInfoList, BuildingPackets.Changed(player, created));
         }
 
-        if (player.BuildQueue.All.Count != queues)
-        {
-            _ = player.SendAsync(Opcode.BuildingOrderSend, queuePackets.List(player));
-        }
+        BuildQueuePackets.SendAddedSince(player, queues);
     }
 
     private static TimeSpan FrameTime(double frames) => TimeSpan.FromSeconds(frames / PlayerBattle.Fight.FramesPerSecond);

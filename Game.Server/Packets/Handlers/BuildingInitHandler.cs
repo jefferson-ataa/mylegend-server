@@ -14,13 +14,13 @@ namespace Game.Server.Packets.Handlers;
 public sealed class BuildingInitHandler(
     UserDbContext database,
     BuildingCreator creator,
-    BuildQueuePackets queuePackets,
     ArmyPackets armyPackets,
     GameRules rules,
     TimeProvider clock) : PlayerPacketHandler<EmptyMessage>
 {
     protected override async ValueTask HandleAsync(GameClient client, GamePlayer player, EmptyMessage message)
     {
+        var queues = player.BuildQueue.All.Count;
         var created = await creator.CreateMissingAsync(player, rules.Tutorial.InitialCastleBuildings.Value, client.ConnectionAborted);
 
         if (created.Count > 0)
@@ -31,6 +31,7 @@ public sealed class BuildingInitHandler(
 
         if (player.BuildQueue.All.Any(order => order.OrderType == (int)BuildOrderType.Building))
         {
+            BuildQueuePackets.SendAddedSince(player, queues);
             return;
         }
 
@@ -48,6 +49,6 @@ public sealed class BuildingInitHandler(
 
         player.BuildQueue.Add(new PlayerBuildQueue.Order(row.Id, row.OrderId, row.OrderType, row.BeginTime, row.NeedTime));
 
-        _ = player.SendAsync(Opcode.BuildingOrderSend, queuePackets.List(player));
+        BuildQueuePackets.SendAddedSince(player, queues);
     }
 }
