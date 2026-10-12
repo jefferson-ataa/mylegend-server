@@ -66,6 +66,8 @@ public class Quest60FlowTests
                 new QuestPackets(TimeProvider.System),
                 new PlayerPackets(TestTemplates.Catalog()),
                 TestServices.OfflineBuildingCreator(),
+                TestServices.OfflineItemCreator(),
+                new ItemPackets(TestRules.Default),
                 NullLogger<QuestFinishHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.QuestFinish), new QuestFinishedReqMsg { TemplateId = questId });
     }

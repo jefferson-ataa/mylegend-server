@@ -98,6 +98,16 @@ internal static class TestTemplates
         new() { RowNumber = 6, TemplateId = 2060201, TemplateName = "Pacote do Nv. 5", MasterType = 2, SonType = 298, Job = "2", NeedGrades = 5, MaxCount = 1, Property1 = 90205 },
     ];
 
+    internal static readonly QuestGoods[] TutorialQuestGoods =
+    [
+        new() { RowNumber = 1, TemplateId = 50, RewardItemID = 1041002, RewardItemCount = 1, ToJob = 1 },
+        new() { RowNumber = 2, TemplateId = 50, RewardItemID = 1042002, RewardItemCount = 1, ToJob = 2 },
+        new() { RowNumber = 3, TemplateId = 50, RewardItemID = 1043002, RewardItemCount = 1, ToJob = 3 },
+        new() { RowNumber = 4, TemplateId = 45, RewardItemID = 2060101, RewardItemCount = 1, ToJob = 1 },
+        new() { RowNumber = 5, TemplateId = 45, RewardItemID = 2060201, RewardItemCount = 1, ToJob = 2 },
+        new() { RowNumber = 6, TemplateId = 45, RewardItemID = 2060301, RewardItemCount = 1, ToJob = 3 },
+    ];
+
     internal static readonly SkillPropertyTempInfo[] SkillProperties =
     [
         new() { RowNumber = 311, TemplateId = 70202, AddType = true, Agility = 2 },
@@ -117,7 +127,7 @@ internal static class TestTemplates
         new() { RowNumber = 1, CampaignId = 1, CampaignName = "Mapa Iniciante", Capacity = 1 },
     ];
 
-    internal static TemplateCatalog Catalog(IEnumerable<BuildingTempInfo>? buildings = null)
+    internal static TemplateCatalog Catalog(IEnumerable<BuildingTempInfo>? buildings = null, IEnumerable<QuestGoods>? questGoods = null)
     {
         using var context = new TemplateDbContext(new DbContextOptionsBuilder<TemplateDbContext>()
             .UseSqlServer("Server=model-only;Database=model-only;")
@@ -150,6 +160,7 @@ internal static class TestTemplates
                 : entity.ClrType == typeof(MapPhysicsTempInfo) ? [.. Lands]
                 : entity.ClrType == typeof(ItemTempInfo) ? [.. Items]
                 : entity.ClrType == typeof(SkillPropertyTempInfo) ? [.. SkillProperties]
+                : entity.ClrType == typeof(QuestGoods) ? [.. questGoods ?? []]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;

@@ -552,6 +552,30 @@
       "status": "observed",
       "description": "111 notice (channel 7) after a campaign collect node gives an item; {0} is the TemplateName.",
       "source": "Capture Records/2026-10-11/22-53-47 #329: \"Obtido Arco Huno do Santuário\"."
+    },
+    "questRewardsBound": {
+      "value": true,
+      "status": "observed",
+      "description": "Bind flag of the items a finished quest gives (QuestGoods).",
+      "source": "Capture Records/2026-10-11/22-53-47 #453 (quest 45, 2060201) and #556 (quest 50, 1042002): bind = true."
+    },
+    "obtainedMessage": {
+      "value": "Obtido: {0}",
+      "status": "observed",
+      "description": "111 notice (channel 7) after items are given by a quest or a pack; {0} is the list of obtainedItemFormat joined by obtainedSeparator.",
+      "source": "Capture Records/2026-10-11/22-53-47 #458 \"Obtido: Pacote do Nv. 5 x1\", #558 \"Obtido: Casaco de Batalha x1\", #633 \"Obtido: Diamante vinculado x2, 3,000 ouro, Anel Verde x1, Emblema Brilhante x1, Pacote do Nv. 10 x1\"."
+    },
+    "obtainedItemFormat": {
+      "value": "{0} x{1}",
+      "status": "observed",
+      "description": "One item of the obtainedMessage list; {0} is the TemplateName, {1} the count.",
+      "source": "Capture Records/2026-10-11/22-53-47 #458, #558, #633."
+    },
+    "obtainedSeparator": {
+      "value": ", ",
+      "status": "observed",
+      "description": "Separator of the obtainedMessage list.",
+      "source": "Capture Records/2026-10-11/22-53-47 #633."
     }
   }
 }

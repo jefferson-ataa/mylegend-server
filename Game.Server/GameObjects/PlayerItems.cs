@@ -8,6 +8,9 @@ public sealed class PlayerItems(IEnumerable<PlayerItems.Item> items) : PlayerCom
 
     public IReadOnlyList<Item> All => _items;
 
+    public int FreeCount(BagType bagType, int size) =>
+        size - _items.Count(item => item.BagType == (int)bagType && item.ObjectId == 0 && item.Pos >= 0 && item.Pos < size);
+
     public int? FreePosition(BagType bagType, int size)
     {
         var taken = _items.Where(item => item.BagType == (int)bagType && item.ObjectId == 0).Select(item => item.Pos).ToHashSet();

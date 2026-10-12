@@ -1,3 +1,6 @@
+using System.Globalization;
+using com.road.yishi.proto.chat;
+using com.road.yishi.proto.item;
 using com.road.yishi.proto.quest;
 using Game.Database.Templates;
 using Game.Database.Templates.Entities;
@@ -20,8 +23,13 @@ public sealed class QuestFinishHandler(
     QuestPackets packets,
     PlayerPackets playerPackets,
     BuildingCreator creator,
+    ItemCreator itemCreator,
+    ItemPackets itemPackets,
     ILogger<QuestFinishHandler> logger) : PlayerPacketHandler<QuestFinishedReqMsg>
 {
+    private const int NoticeChannel = 7;
+    private const int AnyJob = 0;
+
     private static readonly HashSet<int> CountedConditionTypes =
     [
         3, 4, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 24, 25, 26, 30, 31, 35, 36, 40, 41, 42, 43, 44, 45, 46, 47, 48,
@@ -55,6 +63,15 @@ public sealed class QuestFinishHandler(
             return;
         }
 
+        var rewards = RewardItems(player, questId, message.RewardItemId);
+        var cells = rewards.Sum(reward => Stacks(reward.Template, reward.Count).Count());
+
+        if (cells > player.Items.FreeCount(BagType.General, rules.Items.GeneralBagSize.Value))
+        {
+            logger.LogWarning("Player {PlayerId} has no room in the bag for the {Cells} rewards of quest {QuestId}", player.PlayerId, cells, questId);
+            return;
+        }
+
         var castle = player.Castle;
         castle.UpdateGold(templates, rules.Gold, player.Buildings, clock.GetUtcNow().UtcDateTime);
         castle.Earn(template.RewardGold, template.RewardCrystal, rules.Quests.RewardGoldCappedByMax.Value);
@@ -69,6 +86,12 @@ public sealed class QuestFinishHandler(
         }
 
         _ = player.SendAsync(Opcode.QuestUpdated, packets.Updated(player, []));
+
+        if (rewards.Count > 0)
+        {
+            await GiveAsync(client, player, rewards);
+        }
+
         _ = player.SendAsync(Opcode.QuestFinished, new QuestFinishedRspMsg { TemplateId = questId });
 
         if (template.RewardPlayGP > 0)
@@ -87,14 +110,66 @@ public sealed class QuestFinishHandler(
         }
 
         logger.LogInformation(
-            "Player {PlayerId} finished quest {QuestId}: {Gold} gold, {Crystals} crystals, {Gp} GP ({Levels} levels up, now level {Grades}); item rewards are not credited yet",
+            "Player {PlayerId} finished quest {QuestId}: {Gold} gold, {Crystals} crystals, {Gp} GP ({Levels} levels up, now level {Grades}), {Items} item rewards",
             player.PlayerId,
             questId,
             template.RewardGold,
             template.RewardCrystal,
             template.RewardPlayGP,
             levels,
-            player.Profile.Grades);
+            player.Profile.Grades,
+            rewards.Count);
+    }
+
+    private List<(ItemTempInfo Template, int Count)> RewardItems(GamePlayer player, int questId, int selectedItemId)
+    {
+        var job = templates.Get<GameHeroTempInfo>(player.Profile.Pic).Job;
+
+        return templates.All<QuestGoods>()
+            .Where(goods => goods.TemplateId == questId
+                && (goods.ToJob == AnyJob || goods.ToJob == job)
+                && (!goods.IsSelect || goods.RewardItemID == selectedItemId))
+            .OrderBy(goods => goods.RowNumber)
+            .Select(goods => (templates.Get<ItemTempInfo>(goods.RewardItemID), goods.RewardItemCount))
+            .ToList();
+    }
+
+    private static IEnumerable<int> Stacks(ItemTempInfo template, int count)
+    {
+        var stack = Math.Max(1, template.MaxCount);
+
+        for (var left = count; left > 0; left -= stack)
+        {
+            yield return Math.Min(left, stack);
+        }
+    }
+
+    private async Task GiveAsync(GameClient client, GamePlayer player, List<(ItemTempInfo Template, int Count)> rewards)
+    {
+        var moved = new ItemMovedListMsg();
+
+        foreach (var (template, count) in rewards)
+        {
+            foreach (var stack in Stacks(template, count))
+            {
+                if (await itemCreator.CreateInBagAsync(player, template, stack, rules.Items.QuestRewardsBound.Value, client.ConnectionAborted) is { } item)
+                {
+                    moved.Moveds.Add(itemPackets.Moved(player.PlayerId, item, isNew: true));
+                }
+            }
+        }
+
+        var items = rules.Items;
+        var obtained = string.Join(
+            items.ObtainedSeparator.Value,
+            rewards.Select(reward => string.Format(CultureInfo.InvariantCulture, items.ObtainedItemFormat.Value, reward.Template.TemplateName, reward.Count)));
+
+        _ = player.SendAsync(Opcode.ItemMoved, moved);
+        _ = player.SendAsync(Opcode.ChatNotice, new ChatChannelMsg
+        {
+            Channel = NoticeChannel,
+            EncodeMsg = string.Format(CultureInfo.InvariantCulture, items.ObtainedMessage.Value, obtained),
+        });
     }
 
     private bool IsMet(GamePlayer player, PlayerQuests.Quest quest, QuestConditionInfo condition, int index)

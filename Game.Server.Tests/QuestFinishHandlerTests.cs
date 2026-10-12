@@ -1,3 +1,4 @@
+using Game.Database.Templates.Entities;
 using com.road.yishi.proto.castle;
 using com.road.yishi.proto.player;
 using com.road.yishi.proto.quest;
@@ -108,21 +109,38 @@ public class QuestFinishHandlerTests
         Assert.True(player.Profile.HasFinishedQuest(500));
     }
 
+    [Fact]
+    public async Task AQuestWhoseItemsDoNotFitInTheBagIsNotFinished()
+    {
+        var session = new RecordingSession();
+        var fullBag = Enumerable.Range(0, 42).Select(pos => new PlayerItems.Item(pos + 1, 2060201, 1, 0, pos, 1, true, 0));
+        var player = TestPlayers.Heroi(session, items: fullBag);
+        Accept(player, 50);
+
+        await HandleAsync(player, 50, questGoods: TestTemplates.TutorialQuestGoods);
+
+        Assert.False(player.Profile.HasFinishedQuest(50));
+        Assert.NotNull(player.Quests.Find(50));
+        Assert.Empty(session.Sent);
+    }
+
     private static void Accept(GamePlayer player, int questId) =>
         player.Quests.Add(new PlayerQuests.Quest(questId, 0, 0, 0, 0, 0, DateTime.UtcNow));
 
-    private static async Task HandleAsync(GamePlayer player, int questId, GameRules? rules = null)
+    private static async Task HandleAsync(GamePlayer player, int questId, GameRules? rules = null, IEnumerable<QuestGoods>? questGoods = null)
     {
         GameClient client = FakeClientFactory.Create();
         client.Player = player;
 
         await new QuestFinishHandler(
-                TestTemplates.Catalog(),
+                TestTemplates.Catalog(questGoods: questGoods),
                 rules ?? TestRules.Default,
                 TimeProvider.System,
                 new QuestPackets(TimeProvider.System),
                 new PlayerPackets(TestTemplates.Catalog()),
                 TestServices.OfflineBuildingCreator(),
+                TestServices.OfflineItemCreator(),
+                new ItemPackets(TestRules.Default),
                 NullLogger<QuestFinishHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.QuestFinish), new QuestFinishedReqMsg { TemplateId = questId });
     }
