@@ -180,8 +180,8 @@ A entidade e o mapping em `Game.Database/Users` e uma migration do
 ## Ordem
 
 O `Order` define a sequência do load e do save. Use múltiplos de 10 e deixe
-antes quem os outros precisam: hoje perfil (0), castelo (10), construções (20) e
-fila (30).
+antes quem os outros precisam: hoje perfil (0), castelo (10), construções (20),
+fila (30) e missões (40).
 
 ## Testes
 

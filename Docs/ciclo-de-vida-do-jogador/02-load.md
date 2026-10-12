@@ -74,6 +74,7 @@ chama na ordem do `Order`.
 | 10 | `CastleLoader` | `Castle` | `PlayerCastle` |
 | 20 | `BuildingsLoader` | `Building` do castelo | `PlayerBuildings` |
 | 30 | `BuildQueueLoader` | `BuildOrder` | `PlayerBuildQueue` |
+| 40 | `QuestsLoader` | `Quest` (missões aceitas) | `PlayerQuests` |
 
 - Cada load cria **um escopo de DI** e todos os loaders compartilham o mesmo
   `UserDbContext` dele. As consultas são `AsNoTracking`: nada fica rastreado pelo
