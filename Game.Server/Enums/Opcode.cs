@@ -27,6 +27,10 @@ public enum Opcode : ushort
     CampaignTraining = 5127,
     RoomCreated = 125,
     RoomEnter = 21,
+    OuterCityPhysics = 8201,
+    OuterCityPhysicList = 4129,
+    OuterCityArmies = 5181,
+    OuterCityArmyGrid = 169,
     EnterCastle = 8747,
 
     InviteInfoList = 8209,

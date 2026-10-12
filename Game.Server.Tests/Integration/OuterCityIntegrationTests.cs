@@ -1,0 +1,46 @@
+using com.road.yishi.proto.army;
+using Game.Database.Users;
+using Game.Server.Enums;
+using Game.Server.Network;
+using Game.Server.Packets.Handlers;
+using Game.Server.Tests.TestSupport;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace Game.Server.Tests.Integration;
+
+public class OuterCityIntegrationTests
+{
+    [SqlServerFact]
+    public async Task TheRequestedScreensCarryTheOwnCastleAndTheNeighbours()
+    {
+        await using var database = await TestUserDatabase.CreateAsync();
+        var playerId = await database.CreatePlayerAsync("Heroi");
+        var neighbourId = await database.CreatePlayerAsync("Vizinho");
+        var player = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!;
+        var session = new RecordingSession();
+        player.Bind(session);
+
+        var near = await RequestAsync(database, player, "0_0,0_1");
+        var far = await RequestAsync(database, player, "3_3");
+
+        Assert.Equal("0_0,0_1", near.ReqGrid);
+        Assert.Equal([playerId, neighbourId], near.BaseCastles.Select(castle => castle.OccupyPlayerId).Order());
+        Assert.Equal("Vizinho", near.BaseCastles.Single(castle => castle.OccupyPlayerId == neighbourId).OccupyPlayerName);
+        Assert.Empty(far.BaseCastles);
+        Assert.Empty(near.WildLands);
+    }
+
+    private static async Task<PhysicListUpdateMsg> RequestAsync(TestUserDatabase database, Game.Server.GameObjects.GamePlayer player, string screens)
+    {
+        GameClient client = FakeClientFactory.Create();
+        client.Player = player;
+
+        await using var scope = database.Services.CreateAsyncScope();
+
+        await new OuterCityPhysicsHandler(scope.ServiceProvider.GetRequiredService<UserDbContext>(), NullLogger<OuterCityPhysicsHandler>.Instance)
+            .HandleAsync(client, TestPacketHeader.For(Opcode.OuterCityPhysics), new PhysicUpdateReqMsg { MapId = player.Castle.MapId, ReqGrid = screens });
+
+        return Assert.IsType<PhysicListUpdateMsg>(((RecordingSession)player.Session!).Sent.Last().Message);
+    }
+}

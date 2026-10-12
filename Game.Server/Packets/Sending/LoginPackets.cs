@@ -85,27 +85,8 @@ public sealed class LoginPackets(ServerSettings settings, BuildQueuePackets buil
             State = RestorableState(player.Profile.LoginState),
         });
 
-    private static BaseCastleMsg Castle(GamePlayer player)
-    {
-        var castle = player.Castle;
-
-        return ProtoPresence.MarkAll(new BaseCastleMsg
-        {
-            Id = castle.CastleId,
-            MapId = castle.MapId,
-            PosX = castle.PosX,
-            PosY = castle.PosY,
-            TemplateId = castle.TemplateId,
-            Type = castle.Type,
-            OccupyPlayerId = player.PlayerId,
-            OccupyPlayerName = player.Profile.NickName,
-            State = castle.State,
-            CastleName = castle.Name,
-            LeftEnergy = castle.LeftEnergy,
-            Grade = player.Profile.Grades,
-            VipType = castle.VipType,
-        });
-    }
+    private static BaseCastleMsg Castle(GamePlayer player) =>
+        CastlePackets.Base(player.Castle, player.PlayerId, player.Profile.NickName, player.Profile.Grades);
 
     private static int RestorableState(int loginState) =>
         (ClientState)loginState is ClientState.CampaignMap or ClientState.Battle ? (int)ClientState.Castle : loginState;
