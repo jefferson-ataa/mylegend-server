@@ -39,8 +39,10 @@ public sealed class QuestFinishHandler(
 
     private static readonly HashSet<int> ClientOnlyConditionTypes =
     [
-        5, 6, 10, 21, 22, 27, 28, 29, 32, 33, 34, 37, 38, 39, 49, 51, 76, 78, 85,
+        5, 6, 10, 21, 22, 29, 33, 34, 37, 38, 39, 51, 76, 78, 85,
     ];
+
+    private static readonly HashSet<int> ItemConditionTypes = [27, 28, 32, 49];
 
     protected override async ValueTask HandleAsync(GameClient client, GamePlayer player, QuestFinishedReqMsg message)
     {
@@ -72,6 +74,13 @@ public sealed class QuestFinishHandler(
             return;
         }
 
+        var handedIn = rules.Quests.ItemConditionsConsumeItems.Value
+            ? conditions
+                .Where(condition => ItemConditionTypes.Contains(condition.CondictionType))
+                .SelectMany(condition => player.Items.TakeFromBag(int.Parse(condition.Para1, CultureInfo.InvariantCulture), condition.Para2))
+                .ToList()
+            : [];
+
         var castle = player.Castle;
         castle.UpdateGold(templates, rules.Gold, player.Buildings, clock.GetUtcNow().UtcDateTime);
         castle.Earn(template.RewardGold, template.RewardCrystal, rules.Quests.RewardGoldCappedByMax.Value);
@@ -86,6 +95,15 @@ public sealed class QuestFinishHandler(
         }
 
         _ = player.SendAsync(Opcode.QuestUpdated, packets.Updated(player, []));
+
+        if (handedIn.Count > 0)
+        {
+            var taken = new ItemMovedListMsg();
+            taken.Moveds.AddRange(handedIn.Select(hand => hand.Left is { } left
+                ? itemPackets.Moved(player.PlayerId, left, isNew: false)
+                : ItemPackets.Removed(hand.Taken.BagType, hand.Taken.ObjectId, hand.Taken.Pos)));
+            _ = player.SendAsync(Opcode.ItemMoved, taken);
+        }
 
         if (rewards.Count > 0)
         {
@@ -186,6 +204,11 @@ public sealed class QuestFinishHandler(
                     .Any(building => building.SonType == para1 && building.BuildingGrade >= condition.Para2);
             case (int)QuestConditionType.TutorialStep:
                 return player.Profile.NoviceProcess > para1;
+        }
+
+        if (ItemConditionTypes.Contains(condition.CondictionType))
+        {
+            return player.Items.CountInBag(para1) >= condition.Para2;
         }
 
         if (CountedConditionTypes.Contains(condition.CondictionType))

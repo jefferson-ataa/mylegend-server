@@ -1,3 +1,4 @@
+using com.road.yishi.proto.item;
 using Game.Database.Templates.Entities;
 using com.road.yishi.proto.castle;
 using com.road.yishi.proto.player;
@@ -121,6 +122,45 @@ public class QuestFinishHandlerTests
 
         Assert.False(player.Profile.HasFinishedQuest(50));
         Assert.NotNull(player.Quests.Find(50));
+        Assert.Empty(session.Sent);
+    }
+
+    [Fact]
+    public async Task AQuestThatAsksForItemsTakesThemFromTheBag()
+    {
+        var session = new RecordingSession();
+        var player = TestPlayers.Heroi(session, items:
+        [
+            new PlayerItems.Item(1, 2100001, 1, 0, 0, 5, true, 0),
+            new PlayerItems.Item(2, 1012002, 1, 0, 1, 1, true, 70202),
+            new PlayerItems.Item(3, 2100001, 1, 0, 2, 4, true, 0),
+        ]);
+        Accept(player, 82);
+
+        await HandleAsync(player, 82);
+
+        Assert.True(player.Profile.HasFinishedQuest(82));
+        Assert.Equal([(2, 1012002, 1), (3, 2100001, 1)], player.Items.All.Select(item => (item.Id, item.TemplateId, item.Count)));
+
+        var taken = Assert.IsType<ItemMovedListMsg>(session.Sent.Single(sent => sent.Opcode == Opcode.ItemMoved).Message);
+
+        Assert.Equal([(0, (int?)null), (2, (int?)1)], taken.Moveds.Select(moved => (moved.ChangePos, moved.Item?.Count)));
+        var opcodes = session.Sent.Select(sent => sent.Opcode).ToList();
+
+        Assert.True(opcodes.IndexOf(Opcode.ItemMoved) < opcodes.IndexOf(Opcode.QuestFinished));
+    }
+
+    [Fact]
+    public async Task WithTooFewItemsTheQuestIsNotFinishedAndTheBagIsUntouched()
+    {
+        var session = new RecordingSession();
+        var player = TestPlayers.Heroi(session, items: [new PlayerItems.Item(1, 2100001, 1, 0, 0, 7, true, 0)]);
+        Accept(player, 82);
+
+        await HandleAsync(player, 82);
+
+        Assert.False(player.Profile.HasFinishedQuest(82));
+        Assert.Equal(7, Assert.Single(player.Items.All).Count);
         Assert.Empty(session.Sent);
     }
 

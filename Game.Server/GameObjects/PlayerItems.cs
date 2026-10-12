@@ -11,6 +11,28 @@ public sealed class PlayerItems(IEnumerable<PlayerItems.Item> items) : PlayerCom
 
     public IReadOnlyCollection<int> Removed => _removed;
 
+    public int CountInBag(int templateId) =>
+        _items.Where(item => item.BagType == (int)BagType.General && item.ObjectId == 0 && item.TemplateId == templateId).Sum(item => item.Count);
+
+    public IReadOnlyList<(Item Taken, Item? Left)> TakeFromBag(int templateId, int count)
+    {
+        var taken = new List<(Item, Item?)>();
+
+        foreach (var item in _items.Where(item => item.BagType == (int)BagType.General && item.ObjectId == 0 && item.TemplateId == templateId).OrderBy(item => item.Pos).ToList())
+        {
+            if (count <= 0)
+            {
+                break;
+            }
+
+            var used = Math.Min(count, item.Count);
+            taken.Add((item, Consume(item.Id, used)));
+            count -= used;
+        }
+
+        return taken;
+    }
+
     public int FreeCount(BagType bagType, int size) =>
         size - _items.Count(item => item.BagType == (int)bagType && item.ObjectId == 0 && item.Pos >= 0 && item.Pos < size);
 
