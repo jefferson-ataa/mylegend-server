@@ -1,5 +1,6 @@
 using System.Net;
 using com.road.yishi.proto.player;
+using com.road.yishi.proto.simple;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
@@ -34,6 +35,27 @@ public class ClientStateHandlerTests
 
         Assert.Equal(0, client.Player.Profile.LoginState);
         Assert.False(client.Player.Profile.IsDirty);
+    }
+
+    [Fact]
+    public async Task BackOnTheCampaignMapAfterAVictoryTheClientGetsTheExperienceAnimationOnce()
+    {
+        var session = new RecordingSession();
+        var client = FakeClientFactory.Create();
+        client.Player = TestPlayers.Novato(session);
+        client.Player.Battle.GpToShow = 5;
+
+        await Handle(client, (int)ClientState.Battle);
+        Assert.Empty(session.Sent);
+
+        await Handle(client, (int)ClientState.CampaignMap);
+        await Handle(client, (int)ClientState.CampaignMap);
+
+        var (opcode, message) = Assert.Single(session.Sent);
+        var movie = Assert.IsType<FightOverMoiveMsg>(message);
+
+        Assert.Equal(Opcode.FightOverMovie, opcode);
+        Assert.Equal((5, 0, 0), (movie.Gp, movie.Gold, movie.Strategy));
     }
 
     [Theory]

@@ -61,6 +61,7 @@ public class BattleFinishTests
         Assert.Equal((40, 60, (int)ArmyState.Idle), (army.CurPosX, army.CurPosY, army.State));
         Assert.Equal(5, player.Profile.Gp);
         Assert.Equal(2, player.Battle.HeroSp);
+        Assert.Equal(5, player.Battle.GpToShow);
         Assert.Null(player.Battle.Current);
     }
 

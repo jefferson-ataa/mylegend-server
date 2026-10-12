@@ -8,6 +8,8 @@ public sealed class PlayerBattle
 
     public int HeroSp { get; set; }
 
+    public int GpToShow { get; set; }
+
     public Fight Start(int mapId, CampaignScripts.Node node, CampaignScripts.ScriptAction setup)
     {
         Current = new Fight(Guid.NewGuid().ToString(), mapId, node.CampDataId, setup, node.OnVictory);

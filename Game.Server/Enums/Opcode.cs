@@ -49,6 +49,7 @@ public enum Opcode : ushort
     BattleUseSkill = 10008,
     BattleSkill = 75,
     BattleStop = 69,
+    FightOverMovie = 4382,
     RoomCreated = 125,
     RoomEnter = 21,
     CampaignNodeList = 127,

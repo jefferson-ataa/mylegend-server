@@ -1,4 +1,5 @@
 using com.road.yishi.proto.player;
+using com.road.yishi.proto.simple;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Network;
@@ -19,6 +20,12 @@ public sealed class ClientStateHandler(ILogger<ClientStateHandler> logger) : Pla
         }
 
         player.Profile.SetLoginState(message.State);
+
+        if ((ClientState)message.State == ClientState.CampaignMap && player.Battle.GpToShow > 0)
+        {
+            _ = player.SendAsync(Opcode.FightOverMovie, new FightOverMoiveMsg { Gp = player.Battle.GpToShow, Gold = 0, Strategy = 0 });
+            player.Battle.GpToShow = 0;
+        }
 
         return ValueTask.CompletedTask;
     }

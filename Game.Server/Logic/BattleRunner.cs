@@ -89,6 +89,8 @@ public sealed class BattleRunner(
         battle.End();
         battle.HeroSp = setup.OverLivings?.FirstOrDefault(living => living.LivingId == setup.PlayerLivingId)?.Sp ?? battle.HeroSp;
 
+        battle.GpToShow = setup.GpBonus;
+
         var levels = player.Profile.GainExperience(templates, setup.GpBonus, rules.Experience.DiscardAtMaxLevel.Value);
 
         _ = player.SendAsync(Opcode.BattleOver, BattlePackets.Over(fight));
