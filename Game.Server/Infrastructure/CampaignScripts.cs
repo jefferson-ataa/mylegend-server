@@ -91,7 +91,11 @@ public sealed class CampaignScripts
         int GpBonus = 0,
         int MapTempId = 0,
         int BattleScene = 0,
-        int? PlayerSp = null);
+        int? PlayerSp = null,
+        IReadOnlyList<int>? ArmyLivingIds = null,
+        IReadOnlyList<int>? ArmyPositions = null,
+        int ArmyCastTime = 0,
+        IReadOnlyList<int>? ArmySkillIds = null);
 
     public sealed record BattleOrder(
         int Frame,
