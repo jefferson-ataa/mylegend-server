@@ -39,7 +39,7 @@ internal static class TestCampaignNodes
             TimeProvider.System,
             NullLogger<Game.Server.Packets.Handlers.CampaignArriveHandler>.Instance);
 
-    internal static BattleRunner Runner(TimeProvider? clock = null)
+    internal static BattleRunner Runner(TimeProvider? clock = null, IServiceScopeFactory? scopes = null)
     {
         var armyPackets = new ArmyPackets(TestTemplates.Catalog(), TestRules.Default);
 
@@ -53,7 +53,9 @@ internal static class TestCampaignNodes
             Default,
             TestTemplates.Catalog(),
             TestRules.Default,
-            new ServiceCollection().BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(),
+            scopes ?? new ServiceCollection().BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(),
+            new ItemPackets(TestRules.Default),
+            new Random(0),
             clock ?? TimeProvider.System,
             NullLogger<BattleRunner>.Instance);
     }

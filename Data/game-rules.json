@@ -403,6 +403,20 @@
       "status": "inferred",
       "description": "When true, finishing a quest with item conditions (types 27, 28, 32 and 49: Para2 units of item Para1 in the bag) takes those units out of the bag.",
       "source": "No capture of such a hand-in (Docs/24 §9). The reference server (DDTank, Quests/CollectCondition.cs) removes the items on Finish (RemoveTemplateFromMinSlot); the quest texts ask to collect and bring the items (90 \"colete 8 dentes do lobo\", 102 \"Colete madeira x20\")."
+    },
+    "battleDrops": {
+      "value": [
+        {
+          "questId": 90,
+          "itemId": 2100001,
+          "mapId": 1011,
+          "count": 2,
+          "chancePercent": 100
+        }
+      ],
+      "status": "choice",
+      "description": "Quest items that drop after a won campaign battle on mapId for a player who has questId accepted and fewer of itemId in the bag than the quest asks: count units with chancePercent, stacked in the bag.",
+      "source": "Quest 90 \"Dente do Lobo\" asks to \"Derrote os lobos e colete [8 dentes do lobo]\" (QuestTempInfo, Docs/24 §9); the capture ends before any tooth drops. Two teeth per wolf give the 8 in one run of the five wolves of Toca dos Lobos. The reference server (DDTank, Quests/CollectCondition.cs) also drops only while the quest is open and short of items."
     }
   },
   "experience": {

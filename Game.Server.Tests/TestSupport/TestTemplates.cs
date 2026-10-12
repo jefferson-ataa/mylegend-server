@@ -50,6 +50,7 @@ internal static class TestTemplates
         Quest(13, 50, pre: "45", gold: 1000, gp: 4000),
         Quest(14, 51, pre: "50", gold: 1000, gp: 3000),
         Quest(15, 70, gp: 2000),
+        Quest(16, 90, gp: 3000),
     ];
 
     internal static readonly QuestConditionInfo[] QuestConditions =
@@ -68,6 +69,7 @@ internal static class TestTemplates
         new() { RowNumber = 34, TemplateId = 52, CondictionType = 3, Para1 = "1", Para2 = 200 },
         new() { RowNumber = 35, TemplateId = 60, CondictionType = 7, Para1 = "2006", Para2 = 2 },
         new() { RowNumber = 36, TemplateId = 70, CondictionType = 14, Para1 = "1001", Para2 = 1 },
+        new() { RowNumber = 37, TemplateId = 90, CondictionType = 27, Para1 = "2100001", Para2 = 8 },
     ];
 
     internal static readonly UpGradeTempInfo[] Upgrades =
@@ -101,6 +103,7 @@ internal static class TestTemplates
         new() { RowNumber = 6, TemplateId = 2060201, TemplateName = "Pacote do Nv. 5", MasterType = 2, SonType = 298, Job = "2", NeedGrades = 5, MaxCount = 1, Property1 = 90205 },
         new() { RowNumber = 7, TemplateId = 2060202, TemplateName = "Pacote do Nv. 10", MasterType = 2, SonType = 298, Job = "2", NeedGrades = 10, MaxCount = 1, Property1 = 90210 },
         new() { RowNumber = 11, TemplateId = 2040101, TemplateName = "Gema da Sorte Nv. 1", MasterType = 2, SonType = 204, Job = "0", NeedGrades = 1, MaxCount = 999, Property1 = 10 },
+        new() { RowNumber = 12, TemplateId = 2100001, TemplateName = "Dente do Lobo", MasterType = 2, SonType = 210, Job = "0", NeedGrades = 1, MaxCount = 999 },
         new() { RowNumber = 9, TemplateId = 2030501, TemplateName = "Poção de Energia Básico", MasterType = 2, SonType = 203, Job = "0", NeedGrades = 1, MaxCount = 999, Property1 = 5, Property2 = 10 },
         new() { RowNumber = 10, TemplateId = 2030503, TemplateName = "Poção de Energia Avançado", MasterType = 2, SonType = 203, Job = "0", NeedGrades = 1, MaxCount = 999, Property1 = 5, Property2 = 50 },
         new() { RowNumber = 8, TemplateId = 1080002, TemplateName = "Emblema Brilhante", MasterType = 1, SonType = 108, Sexs = 2, Job = "1,2", NeedGrades = 8, MaxCount = 1, Attack = 12, RandomSkillCount = 1 },

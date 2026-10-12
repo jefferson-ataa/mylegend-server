@@ -1,6 +1,7 @@
 using System.Globalization;
 using com.road.yishi.proto.army;
 using com.road.yishi.proto.campaign;
+using com.road.yishi.proto.chat;
 using com.road.yishi.proto.item;
 using Game.Database.Templates;
 using Game.Database.Templates.Entities;
@@ -24,10 +25,13 @@ public sealed class BattleRunner(
     TemplateCatalog templates,
     GameRules rules,
     IServiceScopeFactory scopes,
+    ItemPackets itemPackets,
+    Random random,
     TimeProvider clock,
     ILogger<BattleRunner> logger)
 {
     private const int EnemySide = 2;
+    private const int SystemChatChannel = 3;
     private const string SingleCampaignScene = "SINGLE_CAMPAIGN_MAP_SCENE";
 
     public void Start(GamePlayer player, PlayerBattle.Fight fight)
@@ -139,6 +143,11 @@ public sealed class BattleRunner(
         scriptPackets.OpenNode(player, fight.CampDataId, (int)CampaignNodeState.Destroyed);
         player.Campaign.Destroy(fight.CampDataId, Damage(setup, enemies: true), Damage(setup, enemies: false));
         _ = player.SendAsync(Opcode.CampaignArmy, ArmyPackets.CampaignPosition(player, (int)ArmyState.Idle));
+
+        if (!player.Campaign.WithoutGains)
+        {
+            await DropQuestItemsAsync(player, fight.MapId, cancellationToken);
+        }
 
         var opened = fight.OnVictory.Where(action => action.Type == CampaignActionType.NodeState && player.Campaign.IsOn(fight.MapId));
 
@@ -275,6 +284,55 @@ public sealed class BattleRunner(
         });
 
         logger.LogInformation("Player {PlayerId} occupied land {LandId} at ({PosX}, {PosY})", player.PlayerId, landId, land.PosX, land.PosY);
+    }
+
+    private async Task DropQuestItemsAsync(GamePlayer player, int mapId, CancellationToken cancellationToken)
+    {
+        foreach (var drop in rules.Quests.BattleDrops.Value.Where(drop => drop.MapId == mapId && player.Quests.Find(drop.QuestId) is not null))
+        {
+            var itemId = drop.ItemId.ToString(CultureInfo.InvariantCulture);
+            var needed = templates.All<QuestConditionInfo>()
+                .Where(condition => condition.TemplateId == drop.QuestId && condition.Para1 == itemId)
+                .Select(condition => condition.Para2)
+                .DefaultIfEmpty(0)
+                .Max();
+
+            if (player.Items.CountInBag(drop.ItemId) >= needed || random.Next(100) >= drop.ChancePercent
+                || templates.Find<ItemTempInfo>(drop.ItemId) is not { } template)
+            {
+                continue;
+            }
+
+            var (stacked, left) = player.Items.AddToStacks(drop.ItemId, drop.Count, Math.Max(1, template.MaxCount));
+            var moved = new ItemMovedListMsg();
+            moved.Moveds.AddRange(stacked.Select(item => itemPackets.Moved(player.PlayerId, item, isNew: true)));
+
+            if (left > 0)
+            {
+                await using var scope = scopes.CreateAsyncScope();
+
+                if (await scope.ServiceProvider.GetRequiredService<ItemCreator>().CreateInBagAsync(player, template, left, rules.Items.QuestRewardsBound.Value, cancellationToken) is { } created)
+                {
+                    moved.Moveds.Add(itemPackets.Moved(player.PlayerId, created, isNew: true));
+                }
+            }
+
+            if (moved.Moveds.Count == 0)
+            {
+                continue;
+            }
+
+            var items = rules.Items;
+            _ = player.SendAsync(Opcode.ItemMoved, moved);
+            _ = player.SendAsync(Opcode.ChatChannel, new ChatChannelMsg
+            {
+                Channel = SystemChatChannel,
+                EncodeMsg = string.Format(
+                    CultureInfo.InvariantCulture,
+                    items.ObtainedMessage.Value,
+                    string.Format(CultureInfo.InvariantCulture, items.ObtainedItemFormat.Value, template.TemplateName, drop.Count)),
+            });
+        }
     }
 
     private async Task CreateUnlockedBuildingsAsync(GamePlayer player, int levels, CancellationToken cancellationToken)

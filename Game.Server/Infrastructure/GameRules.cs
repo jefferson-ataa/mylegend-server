@@ -163,5 +163,11 @@ public sealed record GameRules(
 
     public sealed record HeroGrowth(int Job, int Power, int Agility, int Intellect, int Physique, int Captain);
 
-    public sealed record QuestRules(Rule<bool> EnforceEndDate, Rule<bool> RewardGoldCappedByMax, Rule<bool> ItemConditionsConsumeItems);
+    public sealed record QuestRules(
+        Rule<bool> EnforceEndDate,
+        Rule<bool> RewardGoldCappedByMax,
+        Rule<bool> ItemConditionsConsumeItems,
+        Rule<IReadOnlyList<QuestDrop>> BattleDrops);
+
+    public sealed record QuestDrop(int QuestId, int ItemId, int MapId, int Count, int ChancePercent);
 }

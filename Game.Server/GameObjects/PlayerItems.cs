@@ -33,6 +33,33 @@ public sealed class PlayerItems(IEnumerable<PlayerItems.Item> items) : PlayerCom
         return taken;
     }
 
+    public (IReadOnlyList<Item> Stacked, int Left) AddToStacks(int templateId, int count, int maxCount)
+    {
+        var stacked = new List<Item>();
+
+        for (var index = 0; index < _items.Count && count > 0; index++)
+        {
+            var item = _items[index];
+
+            if (item.BagType != (int)BagType.General || item.ObjectId != 0 || item.TemplateId != templateId || item.Count >= maxCount)
+            {
+                continue;
+            }
+
+            var added = Math.Min(count, maxCount - item.Count);
+            _items[index] = item with { Count = item.Count + added };
+            stacked.Add(_items[index]);
+            count -= added;
+        }
+
+        if (stacked.Count > 0)
+        {
+            Changed();
+        }
+
+        return (stacked, count);
+    }
+
     public int FreeCount(BagType bagType, int size) =>
         size - _items.Count(item => item.BagType == (int)bagType && item.ObjectId == 0 && item.Pos >= 0 && item.Pos < size);
 
