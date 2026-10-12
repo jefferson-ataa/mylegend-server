@@ -29,6 +29,13 @@ public sealed class ItemPackets(GameRules rules)
         }
     }
 
+    public static ItemMoveUpdateMsg Removed(int bagType, int objectId, int pos) => new()
+    {
+        ChangeType = bagType,
+        ChangeObjId = objectId,
+        ChangePos = pos,
+    };
+
     public ItemMoveUpdateMsg Moved(int playerId, PlayerItems.Item item, bool isNew) => new()
     {
         ChangeType = item.BagType,

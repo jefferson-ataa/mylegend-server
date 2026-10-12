@@ -10,6 +10,8 @@ namespace Game.Server.Packets.Sending;
 public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
 {
     private const int CastleFightPos = 3;
+    private const int WeaponSlot = 0;
+    private const int ClothSlot = 2;
 
     public ArmyMsg Serial(GamePlayer player)
     {
@@ -33,8 +35,8 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
             fightingCapacity = 0,
             gpOrder = 0,
             Grades = profile.Grades,
-            Arm = "",
-            Cloth = "",
+            Arm = Avatar(player, WeaponSlot),
+            Cloth = Avatar(player, ClothSlot),
             mounttempId = 0,
             Wing = "",
             Hat = "",
@@ -78,8 +80,8 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
                 fightingCapacity = 0,
                 gpOrder = 0,
                 Grades = profile.Grades,
-                Arm = "",
-                Cloth = "",
+                Arm = Avatar(player, WeaponSlot),
+                Cloth = Avatar(player, ClothSlot),
                 Job = templates.Get<GameHeroTempInfo>(profile.Pic).Job,
                 ChangeSharp = 0,
                 herotempId = profile.Pic,
@@ -131,16 +133,23 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
         var growth = hero.GrowthByJob.Value.FirstOrDefault(row => row.Job == template.Job) ?? new GameRules.HeroGrowth(template.Job, 0, 0, 0, 0, 0);
         var levels = Math.Max(0, profile.Grades - 1);
 
+        var bonus = EquipmentBonus(player);
+
         var power = template.Power + levels * growth.Power;
         var agility = template.Agility + levels * growth.Agility;
         var intellect = template.Intellect + levels * growth.Intellect;
         var physique = template.Physique + levels * growth.Physique;
         var captain = template.Captain + levels * growth.Captain;
-        var phyAttack = template.Attack + power * hero.AttackPerPower.Value;
-        var phyDefence = template.Defence + power * hero.DefencePerPower.Value + agility * hero.DefencePerAgility.Value;
-        var magicAttack = template.MagicAttack + intellect * hero.MagicAttackPerIntellect.Value;
-        var magicDefence = template.MagicDefence + agility * hero.MagicDefencePerAgility.Value + intellect * hero.MagicDefencePerIntellect.Value;
-        var live = template.Live + physique * hero.LivePerPhysique.Value + profile.Grades * hero.LivePerGrade.Value;
+        var totalPower = power + bonus.Power;
+        var totalAgility = agility + bonus.Agility;
+        var totalIntellect = intellect + bonus.Intellect;
+        var totalPhysique = physique + bonus.Physique;
+        var totalCaptain = captain + bonus.Captain;
+        var phyAttack = template.Attack + totalPower * hero.AttackPerPower.Value;
+        var phyDefence = template.Defence + totalPower * hero.DefencePerPower.Value + totalAgility * hero.DefencePerAgility.Value;
+        var magicAttack = template.MagicAttack + totalIntellect * hero.MagicAttackPerIntellect.Value;
+        var magicDefence = template.MagicDefence + totalAgility * hero.MagicDefencePerAgility.Value + totalIntellect * hero.MagicDefencePerIntellect.Value;
+        var live = template.Live + totalPhysique * hero.LivePerPhysique.Value + profile.Grades * hero.LivePerGrade.Value;
         var skills = template.SkillScript.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
         return new SimpleHeroInfoMsg
@@ -153,22 +162,22 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
             SkillPoint = 0,
             SkillScript = string.Concat(skills.Select(skill => skill + ",")),
             FastKey = profile.FastKey != "" ? profile.FastKey : string.Concat(skills.Select(skill => (int.TryParse(skill, out var id) ? id / 100 : 0) + ",")),
-            Hp = live,
+            Hp = live + bonus.Live,
             Blood = 0,
             BloodId = 0,
-            TotalPower = power,
-            TotalAgility = agility,
-            TotalIntellect = intellect,
-            TotalCaptain = captain,
-            TotalPhysique = physique,
-            TotalPhyAttack = phyAttack,
-            TotalPhyDefence = phyDefence,
-            TotalMagicAttack = magicAttack,
-            TotalMagicDefence = magicDefence,
-            TotalForceHit = template.ForceHit,
-            TotalParry = template.Parry,
-            TotalConatArmy = captain,
-            TotalLive = live,
+            TotalPower = totalPower,
+            TotalAgility = totalAgility,
+            TotalIntellect = totalIntellect,
+            TotalCaptain = totalCaptain,
+            TotalPhysique = totalPhysique,
+            TotalPhyAttack = phyAttack + bonus.Attack,
+            TotalPhyDefence = phyDefence + bonus.Defence,
+            TotalMagicAttack = magicAttack + bonus.MagicAttack,
+            TotalMagicDefence = magicDefence + bonus.MagicDefence,
+            TotalForceHit = template.ForceHit + bonus.ForceHit,
+            TotalParry = template.Parry + bonus.Parry,
+            TotalConatArmy = totalCaptain + bonus.Conat,
+            TotalLive = live + bonus.Live,
             BasePower = power,
             BaseAgility = agility,
             BaseIntellect = intellect,
@@ -180,7 +189,7 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
             BaseMagicDefence = magicDefence,
             BaseForceHit = template.ForceHit,
             BaseParry = template.Parry,
-            BaseConatArmy = captain,
+            BaseConatArmy = totalCaptain,
             BaseLive = live,
             PowerPoint = 0,
             AgilityPoint = 0,
@@ -197,6 +206,9 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
             BaseTenacity = 0,
         };
     }
+
+    public string Avatar(GamePlayer player, int slot) =>
+        Equipment(player).FirstOrDefault(item => item.Pos == slot) is { } item ? templates.Get<ItemTempInfo>(item.TemplateId).Avata : "";
 
     public IEnumerable<ArmyPawnInfoMsg> ArmyPawns(GamePlayer player) =>
         player.Pawns.InArmy.Select(pawn => CastlePawn(templates.Get<PawnTempInfo>(pawn.TemplateId), pawn.InArmy, player.PlayerId));
@@ -233,5 +245,78 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
             }));
 
         return info;
+    }
+
+    private static IEnumerable<PlayerItems.Item> Equipment(GamePlayer player) =>
+        player.Items.All.Where(item => item.BagType == (int)BagType.HeroEquipment && item.ObjectId == player.PlayerId);
+
+    private Bonus EquipmentBonus(GamePlayer player)
+    {
+        var bonus = new Bonus();
+
+        foreach (var item in Equipment(player))
+        {
+            var template = templates.Get<ItemTempInfo>(item.TemplateId);
+            bonus.AddPrimary(template.Power, template.Agility, template.Intellect, template.Captain, template.Physique);
+            bonus.AddDirect(template.Attack, template.Defence, template.MagicAttack, template.MagicDefence, template.ForceHit, template.Parry, template.Live, template.Conat);
+
+            if (item.RandomSkill1 != 0 && templates.Find<SkillPropertyTempInfo>(item.RandomSkill1) is { AddType: true } skill)
+            {
+                bonus.AddPrimary(skill.Power, skill.Agility, skill.Intellect, skill.Captain, skill.Physique);
+                bonus.AddDirect(skill.Attack, skill.Defence, skill.MagicAttack, skill.MagicDefence, skill.ForceHit, skill.Parry, skill.Live, skill.Conat);
+            }
+        }
+
+        return bonus;
+    }
+
+    private sealed class Bonus
+    {
+        public int Power { get; private set; }
+
+        public int Agility { get; private set; }
+
+        public int Intellect { get; private set; }
+
+        public int Captain { get; private set; }
+
+        public int Physique { get; private set; }
+
+        public int Attack { get; private set; }
+
+        public int Defence { get; private set; }
+
+        public int MagicAttack { get; private set; }
+
+        public int MagicDefence { get; private set; }
+
+        public int ForceHit { get; private set; }
+
+        public int Parry { get; private set; }
+
+        public int Live { get; private set; }
+
+        public int Conat { get; private set; }
+
+        public void AddPrimary(int power, int agility, int intellect, int captain, int physique)
+        {
+            Power += power;
+            Agility += agility;
+            Intellect += intellect;
+            Captain += captain;
+            Physique += physique;
+        }
+
+        public void AddDirect(int attack, int defence, int magicAttack, int magicDefence, int forceHit, int parry, int live, int conat)
+        {
+            Attack += attack;
+            Defence += defence;
+            MagicAttack += magicAttack;
+            MagicDefence += magicDefence;
+            ForceHit += forceHit;
+            Parry += parry;
+            Live += live;
+            Conat += conat;
+        }
     }
 }

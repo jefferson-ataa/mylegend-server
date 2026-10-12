@@ -23,6 +23,19 @@ public sealed class PlayerItems(IEnumerable<PlayerItems.Item> items) : PlayerCom
         return null;
     }
 
+    public Item? At(int bagType, int objectId, int pos) =>
+        _items.Find(item => item.BagType == bagType && item.ObjectId == objectId && item.Pos == pos);
+
+    public Item Move(int itemId, int bagType, int objectId, int pos)
+    {
+        var index = _items.FindIndex(item => item.Id == itemId);
+        var moved = _items[index] with { BagType = bagType, ObjectId = objectId, Pos = pos };
+        _items[index] = moved;
+        Changed();
+
+        return moved;
+    }
+
     public void Add(Item item)
     {
         _items.Add(item);

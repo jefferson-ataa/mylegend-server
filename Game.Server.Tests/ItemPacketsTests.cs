@@ -15,6 +15,9 @@ public class ItemPacketsTests
     private const string CollectedWeapon =
         "0A8601080110001800227E08DAC70610A2E23D18002001280030013801400048005213323030302D30312D30312030303A30303A303058018801009001FFFFFFFFFFFFFFFFFF019801FFFFFFFFFFFFFFFFFF01A001FFFFFFFFFFFFFFFFFF01A801FFFFFFFFFFFFFFFFFF01B001BAA404B80100C00100C80100D00100D80101E001BF02EA0100880200";
 
+    private const string EquippedWeapon =
+        "0A880108041093021800227F08DAC70610A2E23D1800200128930230043801400048005213323030302D30312D30312030303A30303A303058018801009001FFFFFFFFFFFFFFFFFF019801FFFFFFFFFFFFFFFFFF01A001FFFFFFFFFFFFFFFFFF01A801FFFFFFFFFFFFFFFFFF01B001BAA404B80100C00100C80100D00100D80100E001BF02EA0100880200";
+
     private static readonly ItemPackets Packets = new(TestRules.Default);
 
     [Fact]
@@ -39,6 +42,18 @@ public class ItemPacketsTests
         message.Moveds.Add(Packets.Moved(319, new PlayerItems.Item(107482, 1012002, 1, 0, 0, 1, true, 70202), isNew: true));
 
         Assert.Equal(CollectedWeapon, Serialize(message));
+    }
+
+    [Fact]
+    public void EquippingTheWeaponSendsTheEmptiedCellThenTheEquippedItemLikeTheCapture()
+    {
+        var emptied = new ItemMovedListMsg();
+        emptied.Moveds.Add(ItemPackets.Removed(1, 0, 0));
+        var equipped = new ItemMovedListMsg();
+        equipped.Moveds.Add(Packets.Moved(319, new PlayerItems.Item(107482, 1012002, 4, 275, 0, 1, true, 70202), isNew: false));
+
+        Assert.Equal("0A06080110001800", Serialize(emptied));
+        Assert.Equal(EquippedWeapon, Serialize(equipped));
     }
 
     [Fact]

@@ -90,9 +90,19 @@ internal static class TestTemplates
 
     internal static readonly ItemTempInfo[] Items =
     [
-        new() { RowNumber = 1, TemplateId = 1011002, TemplateName = "Espada dos Espadachins", MasterType = 1, SonType = 101, Job = "1", MaxCount = 1, DefaultSkill = "70102", RandomSkillCount = 1 },
-        new() { RowNumber = 2, TemplateId = 1012002, TemplateName = "Arco Huno do Santuário", MasterType = 1, SonType = 101, Job = "2", MaxCount = 1, DefaultSkill = "70202", RandomSkillCount = 1 },
-        new() { RowNumber = 3, TemplateId = 1013002, TemplateName = "Bastão do Santuário", MasterType = 1, SonType = 101, Job = "3", MaxCount = 1, DefaultSkill = "70302", RandomSkillCount = 1 },
+        new() { RowNumber = 1, TemplateId = 1011002, TemplateName = "Espada dos Espadachins", MasterType = 1, SonType = 101, Sexs = 2, Job = "1", MaxCount = 1, DefaultSkill = "70102", RandomSkillCount = 1 },
+        new() { RowNumber = 2, TemplateId = 1012002, TemplateName = "Arco Huno do Santuário", MasterType = 1, SonType = 101, Sexs = 2, Job = "2", NeedGrades = 1, MaxCount = 1, Attack = 24, Avata = "/hunter_arms002", DefaultSkill = "70202", RandomSkillCount = 1 },
+        new() { RowNumber = 3, TemplateId = 1013002, TemplateName = "Bastão do Santuário", MasterType = 1, SonType = 101, Sexs = 2, Job = "3", MaxCount = 1, DefaultSkill = "70302", RandomSkillCount = 1 },
+        new() { RowNumber = 4, TemplateId = 1042002, TemplateName = "Casaco de Batalha", MasterType = 1, SonType = 104, Sexs = 2, Job = "2", NeedGrades = 1, MaxCount = 1, Defence = 19, MagicDefence = 19, Avata = "/hunter_body023", DefaultSkill = "70402", RandomSkillCount = 1 },
+        new() { RowNumber = 5, TemplateId = 1070002, TemplateName = "Anel Verde", MasterType = 1, SonType = 107, Sexs = 2, Job = "0", NeedGrades = 3, MaxCount = 1, Live = 30, RandomSkillCount = 1 },
+        new() { RowNumber = 6, TemplateId = 2060201, TemplateName = "Pacote do Nv. 5", MasterType = 2, SonType = 298, Job = "2", NeedGrades = 5, MaxCount = 1, Property1 = 90205 },
+    ];
+
+    internal static readonly SkillPropertyTempInfo[] SkillProperties =
+    [
+        new() { RowNumber = 311, TemplateId = 70202, AddType = true, Agility = 2 },
+        new() { RowNumber = 511, TemplateId = 70402, AddType = true, Captain = 2 },
+        new() { RowNumber = 713, TemplateId = 70604, AddType = true, Attack = 9 },
     ];
 
     internal static readonly GameHeroTempInfo[] Heroes =
@@ -139,6 +149,7 @@ internal static class TestTemplates
                 : entity.ClrType == typeof(PawnTempInfo) ? [.. Pawns]
                 : entity.ClrType == typeof(MapPhysicsTempInfo) ? [.. Lands]
                 : entity.ClrType == typeof(ItemTempInfo) ? [.. Items]
+                : entity.ClrType == typeof(SkillPropertyTempInfo) ? [.. SkillProperties]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;

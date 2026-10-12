@@ -23,6 +23,27 @@ public class ArmyPacketsTests
     }
 
     [Fact]
+    public void TheEquipmentOfTheCaptureAddsItsAttributesAndRandomSkillsLikeTheOriginal()
+    {
+        var archer = Hero(pic: 2, grades: 6,
+        [
+            new PlayerItems.Item(1, 1012002, 4, 2, 0, 1, true, 70202),
+            new PlayerItems.Item(2, 1042002, 4, 2, 2, 1, true, 70402),
+            new PlayerItems.Item(3, 1070002, 4, 2, 4, 1, true, 70604),
+            new PlayerItems.Item(4, 1070002, 1, 0, 0, 1, true, 70604),
+        ]);
+
+        var army = Packets().Serial(archer);
+        var hero = army.SimpleHeroInfo;
+
+        Assert.Equal((380, 20, 8, 1, 152, 10), (hero.Hp, hero.TotalPower, hero.TotalAgility, hero.TotalIntellect, hero.TotalCaptain, hero.TotalPhysique));
+        Assert.Equal((113, 71, 4, 52, 100, 10, 152, 380), (hero.TotalPhyAttack, hero.TotalPhyDefence, hero.TotalMagicAttack, hero.TotalMagicDefence, hero.TotalForceHit, hero.TotalParry, hero.TotalConatArmy, hero.TotalLive));
+        Assert.Equal((20, 6, 1, 150, 10), (hero.BasePower, hero.BaseAgility, hero.BaseIntellect, hero.BaseCaptain, hero.BasePhysique));
+        Assert.Equal((80, 52, 4, 33, 152, 350), (hero.BasePhyAttack, hero.BasePhyDefence, hero.BaseMagicAttack, hero.BaseMagicDefence, hero.BaseConatArmy, hero.BaseLive));
+        Assert.Equal(("/hunter_arms002", "/hunter_body023"), (army.Arm, army.Cloth));
+    }
+
+    [Fact]
     public void TheArmyCarriesTheHeroSkillsAndStandsNextToTheCastle()
     {
         var army = Packets().Serial(Archer(1));
@@ -49,7 +70,7 @@ public class ArmyPacketsTests
 
     private static GamePlayer Archer(int grades) => Hero(pic: 2, grades);
 
-    private static GamePlayer Hero(int pic, int grades)
+    private static GamePlayer Hero(int pic, int grades, IEnumerable<PlayerItems.Item>? items = null)
     {
         var player = new GamePlayer(2);
 
@@ -60,6 +81,7 @@ public class ArmyPacketsTests
         player.Add(new PlayerQuests([]));
         player.Add(new PlayerPawns([]));
         player.Add(new PlayerLands([]));
+        player.Add(new PlayerItems(items ?? []));
 
         return player;
     }
