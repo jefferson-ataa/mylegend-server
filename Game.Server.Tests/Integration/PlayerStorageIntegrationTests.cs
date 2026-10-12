@@ -38,6 +38,7 @@ public class PlayerStorageIntegrationTests
 
         player.Profile.SetLoginState(4);
         player.Profile.SetFastKey("207,208,-1,-1,-1,");
+        player.Pawns.Recruit(101, 10101, 900, 1);
         player.Castle.SetLeftEnergy(321);
         player.Buildings.Replace(residence with { Property1 = 850 });
         player.BuildQueue.Replace(order with { NeedTime = 60 });
@@ -48,6 +49,11 @@ public class PlayerStorageIntegrationTests
 
         Assert.Equal(4, reloaded.Profile.LoginState);
         Assert.Equal("207,208,-1,-1,-1,", reloaded.Profile.FastKey);
+        Assert.Equal((10101, 900, 900), (reloaded.Pawns.Find(101)!.TemplateId, reloaded.Pawns.Find(101)!.OwnPawns, reloaded.Pawns.Population));
+
+        reloaded.Pawns.Recruit(101, 10101, 100, 1);
+        Assert.True(await database.Saves.SaveAsync(reloaded, CancellationToken.None));
+        Assert.Equal(1000, (await database.Loads.LoadAsync(playerId, CancellationToken.None))!.Pawns.Find(101)!.OwnPawns);
         Assert.Equal(321, reloaded.Castle.LeftEnergy);
         Assert.Equal(850, reloaded.Buildings.All.Single(building => building.Id == residence.Id).Property1);
         Assert.Equal(60, reloaded.BuildQueue.All.Single().NeedTime);

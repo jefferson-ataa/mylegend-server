@@ -72,7 +72,7 @@ public sealed class BuildingUpgradeHandler(
 
         castle.TrySpend(next.GoldConsume, next.CrystalsConsume);
 
-        _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(castle));
+        _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(player));
 
         var upgraded = building with { TemplateId = next.TemplateId };
         var started = order with { BeginTime = now, NeedTime = next.UpgradeTime };
@@ -81,7 +81,7 @@ public sealed class BuildingUpgradeHandler(
         player.BuildQueue.Replace(started);
         castle.UpdateGold(templates, rules.Gold, player.Buildings, now);
 
-        _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(castle));
+        _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(player));
         _ = player.SendAsync(Opcode.BuildingOrderInfo, BuildQueuePackets.Started(started));
         _ = player.SendAsync(Opcode.BuildingInfoList, BuildingPackets.Changed(player, [upgraded, .. unlocked]));
     }

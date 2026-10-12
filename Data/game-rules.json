@@ -499,5 +499,19 @@
       "description": "ArmyMsg.type of the player's own army.",
       "source": "The 150 of the captured new account has type 2; Capture Records/2026-10-11/22-53-47 (a new Archer account, levels 1-6): every 150 matches (Docs/26)."
     }
+  },
+  "army": {
+    "recruitCostsGold": {
+      "value": false,
+      "status": "observed",
+      "description": "When true, recruiting takes ceil(count × GoldConsume × (1 − Property4/100)) gold, Property4 from the Barracks (the client formula); when false it is free.",
+      "source": "Capture Records/2026-10-11/22-53-47: recruiting 900 Lanceiros (GoldConsume 2, Barracks 40201 Property4 0) left the gold at 1001 (#585-#588), only the accrual moved it. Maybe free only in the tutorial (Docs/26 §9)."
+    },
+    "recruitedMessage": {
+      "value": "Recrutamento de {0} {1} concluído",
+      "status": "observed",
+      "description": "Notice (111, channel 7) after recruiting; {0} is the count and {1} the troop name.",
+      "source": "Capture Records/2026-10-11/22-53-47 #590: \"Recrutamento de 900 Lanceiro concluído\"."
+    }
   }
 }

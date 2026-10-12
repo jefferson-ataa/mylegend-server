@@ -6,13 +6,16 @@ namespace Game.Server.Packets.Sending;
 
 public static class CastlePackets
 {
-    public static CastleYieldMsg Resources(PlayerCastle castle) =>
+    public static CastleYieldMsg Resources(GamePlayer player) =>
+        Resources(player.Castle, player.Pawns.Population);
+
+    public static CastleYieldMsg Resources(PlayerCastle castle, int population) =>
         new()
         {
             GoldYield = castle.GoldYield,
             GoldTotalCount = castle.Gold,
             GoldMax = castle.GoldMax,
-            CurPopulation = 0,
+            CurPopulation = population,
             MaxPopulation = castle.MaxPopulation,
             CrystalsCount = castle.Crystals,
         };

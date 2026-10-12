@@ -65,7 +65,7 @@ public sealed class QuestFinishHandler(
 
         if (template.RewardGold > 0 || template.RewardCrystal > 0)
         {
-            _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(castle));
+            _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(player));
         }
 
         _ = player.SendAsync(Opcode.QuestUpdated, packets.Updated(player, []));

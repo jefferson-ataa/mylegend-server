@@ -19,6 +19,8 @@ public sealed class UserDbContext(DbContextOptions<UserDbContext> options) : DbC
 
     public DbSet<Quest> Quests => Set<Quest>();
 
+    public DbSet<Pawn> Pawns => Set<Pawn>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(
             typeof(UserDbContext).Assembly,

@@ -103,6 +103,7 @@ public class BuildingUpgradeTests
             new PlayerBuildings.Building(5270, 120101, 900, 0),
             new PlayerBuildings.Building(5269, townHall, 0, 5),
         ]));
+        player.Add(new PlayerPawns([]));
         player.Add(new PlayerBuildQueue([new PlayerBuildQueue.Order(1, 1, (int)BuildOrderType.Building, CaptureTime.AddMinutes(-7), 0)]));
         player.Bind(session);
 

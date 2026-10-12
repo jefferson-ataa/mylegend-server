@@ -130,6 +130,7 @@ internal sealed class TestUserDatabase : IAsyncDisposable
             table => table.EntityType == typeof(BuildingTempInfo) ? buildings
                 : table.EntityType == typeof(MapInfo) ? [.. TestTemplates.Maps]
                 : table.EntityType == typeof(CampaignInfo) ? [.. TestTemplates.Campaigns]
+                : table.EntityType == typeof(PawnTempInfo) ? [.. TestTemplates.Pawns]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;

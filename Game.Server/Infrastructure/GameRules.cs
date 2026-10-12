@@ -12,7 +12,8 @@ public sealed record GameRules(
     GameRules.TrainingCampaignRules TrainingCampaign,
     GameRules.QuestRules Quests,
     GameRules.ExperienceRules Experience,
-    GameRules.HeroRules Hero)
+    GameRules.HeroRules Hero,
+    GameRules.ArmyRules Army)
 {
     public const string FileName = "game-rules.json";
 
@@ -105,6 +106,8 @@ public sealed record GameRules(
         Rule<int> SecondMapRoomCreatedType);
 
     public sealed record ExperienceRules(Rule<bool> DiscardAtMaxLevel, Rule<string> GainedMessage);
+
+    public sealed record ArmyRules(Rule<bool> RecruitCostsGold, Rule<string> RecruitedMessage);
 
     public sealed record HeroRules(
         Rule<IReadOnlyList<HeroGrowth>> GrowthByJob,

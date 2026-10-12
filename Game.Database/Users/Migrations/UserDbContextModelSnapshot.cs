@@ -214,6 +214,25 @@ namespace Game.Database.Users.Migrations
                     b.ToTable("LoginSession", (string)null);
                 });
 
+            modelBuilder.Entity("Game.Database.Users.Entities.Pawn", b =>
+                {
+                    b.Property<int>("PlayerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SonType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OwnPawns")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TemplateId")
+                        .HasColumnType("int");
+
+                    b.HasKey("PlayerId", "SonType");
+
+                    b.ToTable("Pawn", (string)null);
+                });
+
             modelBuilder.Entity("Game.Database.Users.Entities.Player", b =>
                 {
                     b.Property<int>("Id")
@@ -370,6 +389,17 @@ namespace Game.Database.Users.Migrations
                     b.Navigation("Player");
                 });
 
+            modelBuilder.Entity("Game.Database.Users.Entities.Pawn", b =>
+                {
+                    b.HasOne("Game.Database.Users.Entities.Player", "Player")
+                        .WithMany("Pawns")
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Player");
+                });
+
             modelBuilder.Entity("Game.Database.Users.Entities.Player", b =>
                 {
                     b.HasOne("Game.Database.Users.Entities.Account", "Account")
@@ -409,6 +439,8 @@ namespace Game.Database.Users.Migrations
                     b.Navigation("Castle");
 
                     b.Navigation("LoginSession");
+
+                    b.Navigation("Pawns");
 
                     b.Navigation("Quests");
                 });

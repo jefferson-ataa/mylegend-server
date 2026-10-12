@@ -111,7 +111,7 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
         pawns.ArmyPawns.AddRange(templates.All<PawnTempInfo>()
             .Where(pawn => pawn.Level == 1 && player.Buildings.Has(pawn.NeedBuilding / 100, pawn.NeedBuilding % 100))
             .OrderBy(pawn => pawn.SonType)
-            .Select(pawn => CastlePawn(pawn, 0)));
+            .Select(pawn => CastlePawn(pawn, player.Pawns.Find(pawn.SonType)?.OwnPawns ?? 0)));
 
         return pawns;
     }
@@ -191,7 +191,7 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
         };
     }
 
-    private static ArmyPawnInfoMsg CastlePawn(PawnTempInfo pawn, int ownPawns)
+    public static ArmyPawnInfoMsg CastlePawn(PawnTempInfo pawn, int ownPawns)
     {
         var info = new ArmyPawnInfoMsg
         {

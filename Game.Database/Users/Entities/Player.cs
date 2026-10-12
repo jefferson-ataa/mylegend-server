@@ -47,4 +47,6 @@ public sealed class Player
     public List<BuildOrder> BuildOrders { get; set; } = [];
 
     public List<Quest> Quests { get; set; } = [];
+
+    public List<Pawn> Pawns { get; set; } = [];
 }

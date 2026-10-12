@@ -15,7 +15,7 @@ public sealed class CastleUpdateHandler(TemplateCatalog templates, GameRules rul
     {
         player.Castle.UpdateGold(templates, rules.Gold, player.Buildings, clock.GetUtcNow().UtcDateTime);
 
-        _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(player.Castle));
+        _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(player));
 
         return ValueTask.CompletedTask;
     }

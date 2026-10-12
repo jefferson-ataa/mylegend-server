@@ -36,5 +36,10 @@ internal sealed class PlayerMapping : IEntityTypeConfiguration<Player>
             .WithOne(quest => quest.Player)
             .HasForeignKey(quest => quest.PlayerId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(player => player.Pawns)
+            .WithOne(pawn => pawn.Player)
+            .HasForeignKey(pawn => pawn.PlayerId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }
