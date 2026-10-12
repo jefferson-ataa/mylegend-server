@@ -24,6 +24,10 @@ public sealed class PlayerCampaign
 
     public bool WithoutGains { get; private set; }
 
+    public bool CardsOffered { get; private set; }
+
+    public bool CardTaken { get; private set; }
+
     public int PosX { get; private set; }
 
     public int PosY { get; private set; }
@@ -33,6 +37,8 @@ public sealed class PlayerCampaign
     public void Enter(int mapId, int posX, int posY, int campaignId = 0, DateTimeOffset enteredAt = default, bool withoutGains = false)
     {
         WithoutGains = withoutGains;
+        CardsOffered = false;
+        CardTaken = false;
         MapId = mapId;
         PosX = posX;
         PosY = posY;
@@ -50,6 +56,8 @@ public sealed class PlayerCampaign
     public void Leave()
     {
         WithoutGains = false;
+        CardsOffered = false;
+        CardTaken = false;
         MapId = 0;
         CampaignId = 0;
         Completed = false;
@@ -60,6 +68,20 @@ public sealed class PlayerCampaign
     }
 
     public bool IsDestroyed(int campDataId) => _destroyed.Contains(campDataId);
+
+    public void OfferCards() => CardsOffered = true;
+
+    public bool TakeCard()
+    {
+        if (!CardsOffered || CardTaken)
+        {
+            return false;
+        }
+
+        CardTaken = true;
+
+        return true;
+    }
 
     public CancellationToken StartPatrol()
     {

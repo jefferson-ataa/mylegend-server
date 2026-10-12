@@ -109,7 +109,10 @@ public sealed record GameRules(
         Rule<int> WearyMax,
         Rule<int> WearyDailyRecharge,
         Rule<int> WearyRechargeHour,
-        Rule<int> WearyDailyPotionLimit);
+        Rule<int> WearyDailyPotionLimit,
+        Rule<int> CardCount,
+        Rule<int> PayCardCount,
+        Rule<bool> CardsBound);
 
     public sealed record TrainingCampaignRules(
         Rule<int> MaxNoviceProcess,

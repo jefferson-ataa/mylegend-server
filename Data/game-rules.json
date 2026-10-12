@@ -719,6 +719,24 @@
       "status": "inferred",
       "description": "Most energy the energy potions (SonType 203, Property1 5, Property2 = energy) can give between two daily recharges; counted in PlayerMsg.weary_limit.",
       "source": "Client text cell.mediator.playerbag.PlayerBagCellClickMediator.command06 (Web/Assets/ui/zh_cn/language.txt): \"pode-se recuperar no maximo 300 pontos de energia diariamente\"; the client checks 300 - wearyLimit and 200 - weary before sending the 5006 (Decs/2(Legend.swf)/scripts/cell/mediator/playerbag/PlayerBagCellClickMediator.as:419-430, 748-786)."
+    },
+    "cardCount": {
+      "value": 5,
+      "status": "observed",
+      "description": "Cards (card_count) of the 135 at the end of a normal campaign.",
+      "source": "Capture Records/2026-10-11/22-53-47 #1037 (campaign 1001)."
+    },
+    "payCardCount": {
+      "value": 5,
+      "status": "observed",
+      "description": "pay_card_count of the 135 at the end of a normal campaign; the server lets only one card be taken.",
+      "source": "Capture Records/2026-10-11/22-53-47 #1037 (campaign 1001)."
+    },
+    "cardsBound": {
+      "value": true,
+      "status": "observed",
+      "description": "Bind flag of the item a campaign card gives.",
+      "source": "Capture Records/2026-10-11/22-53-47 #1046 and #1048: the gem 2040101 comes with bind = true."
     }
   }
 }

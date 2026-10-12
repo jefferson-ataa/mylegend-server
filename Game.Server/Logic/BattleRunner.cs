@@ -1,6 +1,7 @@
 using System.Globalization;
 using com.road.yishi.proto.army;
 using com.road.yishi.proto.campaign;
+using com.road.yishi.proto.item;
 using Game.Database.Templates;
 using Game.Database.Templates.Entities;
 using Game.Server.Enums;
@@ -27,6 +28,7 @@ public sealed class BattleRunner(
     ILogger<BattleRunner> logger)
 {
     private const int EnemySide = 2;
+    private const string SingleCampaignScene = "SINGLE_CAMPAIGN_MAP_SCENE";
 
     public void Start(GamePlayer player, PlayerBattle.Fight fight)
     {
@@ -213,6 +215,18 @@ public sealed class BattleRunner(
         rank.RankInfoes.Add(new RankMsg { UserId = player.PlayerId, CampaignId = campaign.CampaignId, Rank = report.TotalAppraisal.Value });
         _ = player.SendAsync(Opcode.CampaignRank, rank);
         _ = player.SendAsync(Opcode.ChatChannel, battlePackets.ExperienceGained(gp));
+
+        if (!campaign.WithoutGains)
+        {
+            campaign.OfferCards();
+            _ = player.SendAsync(Opcode.CampaignCards, new CampaignCardsMsg
+            {
+                SceneType = SingleCampaignScene,
+                CardCount = report.CardCount.Value,
+                PayCardCount = report.PayCardCount.Value,
+                Price = info.CardPayment,
+            });
+        }
 
         var campaignId = campaign.CampaignId.ToString(CultureInfo.InvariantCulture);
         var counted = player.Quests.Count(templates, QuestConditionType.CompleteCampaign, para1 => para1 == campaignId, 1);
