@@ -1,6 +1,7 @@
 using com.road.yishi.proto.army;
 using Game.Database.Users;
 using Game.Server.Enums;
+using Game.Server.Infrastructure;
 using Game.Server.Network;
 using Game.Server.Packets.Handlers;
 using Game.Server.Tests.TestSupport;
@@ -42,7 +43,14 @@ public class OuterCityIntegrationTests
         Assert.Equal([playerId, neighbourId], near.BaseCastles.Select(castle => castle.OccupyPlayerId).Order());
         Assert.Equal("Vizinho", near.BaseCastles.Single(castle => castle.OccupyPlayerId == neighbourId).OccupyPlayerName);
         Assert.Empty(far.BaseCastles);
-        Assert.Empty(near.WildLands);
+        Assert.Empty(far.WildLands);
+        Assert.Equal([853876, 853877], near.WildLands.Select(land => land.Id).Order());
+
+        var mine = near.WildLands.Single(land => land.Id == 853877);
+
+        Assert.Equal((100, 36, 34, 200410, 20, 10, 1), (mine.MapId, mine.PosX, mine.PosY, mine.TemplateId, mine.Type, mine.Level, mine.State));
+        Assert.Equal((43200000, 324, 0), (mine.RefreshTime, mine.FightCapaity, mine.OccupyPlayerId));
+        Assert.Equal((6505, 1), (mine.ArmyPawns.Single().TempateId, mine.ArmyPawns.Single().OwnPawns));
     }
 
     private static async Task<PhysicListUpdateMsg> RequestAsync(TestUserDatabase database, Game.Server.GameObjects.GamePlayer player, string screens)
@@ -52,7 +60,7 @@ public class OuterCityIntegrationTests
 
         await using var scope = database.Services.CreateAsyncScope();
 
-        await new OuterCityPhysicsHandler(scope.ServiceProvider.GetRequiredService<UserDbContext>(), NullLogger<OuterCityPhysicsHandler>.Instance)
+        await new OuterCityPhysicsHandler(scope.ServiceProvider.GetRequiredService<UserDbContext>(), OuterCityLands.LoadDefault(), TimeProvider.System, NullLogger<OuterCityPhysicsHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.OuterCityPhysics), new PhysicUpdateReqMsg { MapId = player.Castle.MapId, ReqGrid = screens });
 
         return Assert.IsType<PhysicListUpdateMsg>(((RecordingSession)player.Session!).Sent.Last().Message);

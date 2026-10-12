@@ -34,6 +34,7 @@ internal static class ServiceRegistry
             .AddSingleton(GameRules.LoadDefault())
             .AddSingleton(CampaignNodes.LoadDefault())
             .AddSingleton(CampaignScripts.LoadDefault())
+            .AddSingleton(OuterCityLands.LoadDefault())
             .AddSingleton(TimeProvider.System)
             .AddSingleton<TemplateCatalog>()
             .AddSingleton<PacketHandlerRegistry>()

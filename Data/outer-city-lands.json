@@ -1,0 +1,73 @@
+{
+  "source": "Captured from the original server: Game.Sniffer Records/2026-10-11/22-53-47_148.153.47.21_5007.pcap #483, the 4129 of a new account for the screens -1_0,-1_1,0_0,0_1,1_0,1_1 of its own outer city map. The lands belong to the template map 100 (every player map > 100000 draws it); only the lands of those screens are known. guard is the single ArmyPawnInfo of the land (id, army_id, template, count) as sent.",
+  "lands": [
+    {
+      "id": 853874,
+      "mapId": 100,
+      "posX": 71,
+      "posY": 54,
+      "templateId": 200409,
+      "type": 20,
+      "level": 9,
+      "refreshTime": 43200000,
+      "fightCapacity": 324,
+      "guard": {
+        "id": 1302363886,
+        "armyId": 1301480732,
+        "templateId": 6505,
+        "count": 1
+      }
+    },
+    {
+      "id": 853875,
+      "mapId": 100,
+      "posX": 54,
+      "posY": 64,
+      "templateId": 200410,
+      "type": 20,
+      "level": 10,
+      "refreshTime": 43200000,
+      "fightCapacity": 324,
+      "guard": {
+        "id": 1302363887,
+        "armyId": 1301480733,
+        "templateId": 6505,
+        "count": 1
+      }
+    },
+    {
+      "id": 853876,
+      "mapId": 100,
+      "posX": 16,
+      "posY": 34,
+      "templateId": 200408,
+      "type": 20,
+      "level": 8,
+      "refreshTime": 43200000,
+      "fightCapacity": 324,
+      "guard": {
+        "id": 1302363888,
+        "armyId": 1301480734,
+        "templateId": 6504,
+        "count": 1
+      }
+    },
+    {
+      "id": 853877,
+      "mapId": 100,
+      "posX": 36,
+      "posY": 34,
+      "templateId": 200410,
+      "type": 20,
+      "level": 10,
+      "refreshTime": 43200000,
+      "fightCapacity": 324,
+      "guard": {
+        "id": 1302363889,
+        "armyId": 1301480735,
+        "templateId": 6505,
+        "count": 1
+      }
+    }
+  ]
+}

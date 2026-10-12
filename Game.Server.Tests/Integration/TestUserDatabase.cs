@@ -49,6 +49,7 @@ internal sealed class TestUserDatabase : IAsyncDisposable
             .AddSingleton(TestRules.Default)
             .AddSingleton(TestCampaignNodes.Default)
             .AddSingleton(TestCampaignNodes.Scripts)
+            .AddSingleton(OuterCityLands.LoadDefault())
             .AddSingleton<PlayerLoadPipeline>()
             .AddSingleton<PlayerSavePipeline>()
             .AddScoped<PlayerCreator>()
