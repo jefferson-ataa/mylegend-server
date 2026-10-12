@@ -1,5 +1,6 @@
 using System.Globalization;
 using com.road.yishi.proto.army;
+using com.road.yishi.proto.campaign;
 using Game.Database.Templates;
 using Game.Database.Templates.Entities;
 using Game.Server.Enums;
@@ -18,12 +19,15 @@ public sealed class BattleRunner(
     CampaignScriptPackets scriptPackets,
     QuestPackets questPackets,
     OuterCityLands lands,
+    CampaignNodes campaignNodes,
     TemplateCatalog templates,
     GameRules rules,
     IServiceScopeFactory scopes,
     TimeProvider clock,
     ILogger<BattleRunner> logger)
 {
+    private const int EnemySide = 2;
+
     public void Start(GamePlayer player, PlayerBattle.Fight fight)
     {
         fight.Loaded = true;
@@ -130,6 +134,7 @@ public sealed class BattleRunner(
         _ = player.SendAsync(Opcode.ArmyPawnUpdated, new ArmyPawnUpdatedMsg());
         _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Idle));
         scriptPackets.OpenNode(player, fight.CampDataId, (int)CampaignNodeState.Destroyed);
+        player.Campaign.Destroy(fight.CampDataId, Damage(setup, enemies: true), Damage(setup, enemies: false));
         _ = player.SendAsync(Opcode.CampaignArmy, ArmyPackets.CampaignPosition(player, (int)ArmyState.Idle));
 
         var opened = fight.OnVictory.Where(action => action.Type == CampaignActionType.NodeState && player.Campaign.IsOn(fight.MapId));
@@ -141,6 +146,11 @@ public sealed class BattleRunner(
 
         await CreateUnlockedBuildingsAsync(player, levels, cancellationToken);
 
+        if (player.Campaign.Complete(Goal(fight)))
+        {
+            await CompleteCampaignAsync(player, cancellationToken);
+        }
+
         logger.LogInformation(
             "Player {PlayerId} won battle {BattleId} on node {CampDataId} of map {MapId}: {Gp} GP ({Levels} levels up, now level {Grades})",
             player.PlayerId,
@@ -150,6 +160,81 @@ public sealed class BattleRunner(
             setup.GpBonus,
             levels,
             player.Profile.Grades);
+    }
+
+    private IEnumerable<int> Goal(PlayerBattle.Fight fight) =>
+        campaignNodes.Of(fight.MapId).FirstOrDefault(node => node.CampDataId == fight.CampDataId) is { Param3: { Length: > 0 } goal }
+            ? goal.Split('|').Select(id => int.Parse(id, CultureInfo.InvariantCulture))
+            : [];
+
+    private static int Damage(CampaignScripts.ScriptAction setup, bool enemies)
+    {
+        var enemyIds = (setup.Soldiers ?? []).Where(soldier => soldier.Side == EnemySide).Select(soldier => soldier.LivingId)
+            .Concat((setup.Heroes ?? []).Where(hero => hero.Side == EnemySide).Select(hero => hero.LivingId))
+            .ToHashSet();
+
+        return (setup.Orders ?? [])
+            .SelectMany(order => order.Damages)
+            .Where(damage => enemyIds.Contains(damage.LivingId) == enemies)
+            .Sum(damage => damage.DamageValue);
+    }
+
+    private async Task CompleteCampaignAsync(GamePlayer player, CancellationToken cancellationToken)
+    {
+        var campaign = player.Campaign;
+        var info = templates.All<CampaignInfo>().First(candidate => candidate.CampaignId == campaign.CampaignId);
+        var report = rules.Campaigns;
+        var gp = (int)((long)info.BaseGp * report.CompletionGpPercent.Value / 100);
+        var levels = player.Profile.GainExperience(templates, gp, rules.Experience.DiscardAtMaxLevel.Value);
+
+        _ = player.SendAsync(Opcode.PlayerInfo, playerPackets.Experience(player));
+        _ = player.SendAsync(Opcode.CampaignReport, new CampaignReportMsg
+        {
+            Time = (int)(clock.GetUtcNow() - campaign.EnteredAt).TotalSeconds,
+            WoundValue = campaign.DamageDealt,
+            HurtValue = campaign.DamageTaken,
+            FailedCount = 0,
+            WoundAppraisal = report.WoundAppraisal.Value,
+            HurtAppraisal = report.HurtAppraisal.Value,
+            FailedAppraisal = report.FailedAppraisal.Value,
+            TotalAppraisal = report.TotalAppraisal.Value,
+            Batter = 0,
+            teamJoin = 0,
+            friendJoin = 0,
+            vipJoin = 0,
+            propJoin = 0,
+            otherJoin = 0,
+            TotalGp = gp,
+            PetGp = 0,
+        });
+
+        var rank = new RankListRspMsg();
+        rank.RankInfoes.Add(new RankMsg { UserId = player.PlayerId, CampaignId = campaign.CampaignId, Rank = report.TotalAppraisal.Value });
+        _ = player.SendAsync(Opcode.CampaignRank, rank);
+        _ = player.SendAsync(Opcode.ChatChannel, battlePackets.ExperienceGained(gp));
+
+        var campaignId = campaign.CampaignId.ToString(CultureInfo.InvariantCulture);
+        var counted = player.Quests.Count(templates, QuestConditionType.CompleteCampaign, para1 => para1 == campaignId, 1);
+
+        if (counted.Count > 0)
+        {
+            _ = player.SendAsync(Opcode.QuestUpdated, questPackets.Updated(player, counted));
+        }
+
+        _ = player.SendAsync(Opcode.CampaignBuffer, new CampaignBufferMsg { ArmyId = player.PlayerId });
+        _ = player.SendAsync(Opcode.ArmySerial, armyPackets.Serial(player));
+        _ = player.SendAsync(Opcode.ArmySerial, armyPackets.Serial(player));
+        _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Idle));
+
+        await CreateUnlockedBuildingsAsync(player, levels, cancellationToken);
+
+        logger.LogInformation(
+            "Player {PlayerId} completed campaign {CampaignId}: {Gp} GP, {Dealt} damage dealt, {Taken} taken",
+            player.PlayerId,
+            campaign.CampaignId,
+            gp,
+            campaign.DamageDealt,
+            campaign.DamageTaken);
     }
 
     private void Occupy(GamePlayer player, int landId)

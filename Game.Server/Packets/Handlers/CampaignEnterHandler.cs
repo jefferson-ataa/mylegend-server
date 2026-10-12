@@ -24,6 +24,7 @@ public sealed class CampaignEnterHandler(
     CampaignScriptPackets scriptPackets,
     ArmyPackets armyPackets,
     LoginPackets loginPackets,
+    TimeProvider clock,
     ILogger<CampaignEnterHandler> logger) : PlayerPacketHandler<CampaignReqMsg>
 {
     private const int StartNodeMasterType = 40;
@@ -60,7 +61,7 @@ public sealed class CampaignEnterHandler(
         }
 
         profile.SpendWeary(cost);
-        player.Campaign.Enter(map.Id, start.PosX, start.PosY);
+        player.Campaign.Enter(map.Id, start.PosX, start.PosY, campaignId, clock.GetUtcNow());
 
         _ = player.SendAsync(Opcode.RoomCreated, CampaignPackets.RoomCreated(rules.Campaigns.RoomCreatedType.Value, map.Id));
         _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Idle));

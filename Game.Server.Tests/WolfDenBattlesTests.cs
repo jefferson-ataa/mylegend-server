@@ -107,6 +107,67 @@ public class WolfDenBattlesTests
         Assert.Equal(gold, player.Castle.Gold);
     }
 
+    [Fact]
+    public async Task BeatingTheFiveWolvesCompletesTheCampaignWithTheCapturedReportAndTheFinishLeavesIt()
+    {
+        var clock = new ManualClock(new DateTimeOffset(2026, 10, 11, 23, 0, 15, TimeSpan.Zero));
+        var session = new RecordingSession();
+        var player = TestPlayers.Heroi(session);
+        player.Pawns.Recruit(101, 10101, 900, 1);
+        player.Pawns.PutInArmy(101, 162);
+        player.Quests.Add(new PlayerQuests.Quest(70, 0, 0, 0, 0, 0, DateTime.UtcNow));
+        player.Campaign.Enter(1011, 18, 86, 1001, clock.GetUtcNow());
+        GameClient client = FakeClientFactory.Create();
+        client.Player = player;
+        var runner = TestCampaignNodes.Runner(clock);
+
+        foreach (var wolf in new[] { 101102, 101103, 101105, 101106, 101109 })
+        {
+            Assert.DoesNotContain(session.Sent, sent => sent.Opcode == Opcode.CampaignReport);
+            await TestCampaignNodes.ArriveHandler()
+                .HandleAsync(client, TestPacketHeader.For(Opcode.CampaignArrive), new CampaignReqMsg { ParaInt1 = wolf, ParaBool1 = true });
+            clock.Advance(TimeSpan.FromSeconds(111) / 5);
+            await runner.FinishAsync(player, player.Battle.Current!, CancellationToken.None);
+        }
+
+        var sent = session.Sent.ToList();
+        var report = sent.FindIndex(packet => packet.Opcode == Opcode.CampaignReport);
+
+        Assert.Equal("086F10C604180020002801300538054004480050005800600068007000" + "78F604800100", Serialize(sent[report].Message!));
+        Assert.Equal(
+            [Opcode.PlayerInfo, Opcode.CampaignReport, Opcode.CampaignRank, Opcode.ChatChannel, Opcode.QuestUpdated, Opcode.CampaignBuffer, Opcode.ArmySerial, Opcode.ArmySerial, Opcode.MapUpdated],
+            sent.Skip(report - 1).Take(9).Select(packet => packet.Opcode));
+
+        var rank = Assert.Single(Assert.IsType<com.road.yishi.proto.campaign.RankListRspMsg>(sent[report + 1].Message).RankInfoes);
+
+        Assert.Equal((1, 1001, 4), (rank.UserId, rank.CampaignId, rank.Rank));
+        Assert.Equal(1, player.Quests.Find(70)!.Condition1);
+        Assert.True(player.Campaign.Completed);
+
+        session.Sent.Clear();
+        await new CampaignFinishHandler(NullLogger<CampaignFinishHandler>.Instance)
+            .HandleAsync(client, TestPacketHeader.For(Opcode.CampaignFinishReq), new CampaignReqMsg { ParaInt1 = 1 });
+
+        Assert.Equal(Opcode.CampaignFinish, Assert.Single(session.Sent).Opcode);
+        Assert.Equal(0, player.Campaign.MapId);
+    }
+
+    [Fact]
+    public async Task AnUnfinishedCampaignCannotBeFinished()
+    {
+        var session = new RecordingSession();
+        var player = TestPlayers.Heroi(session);
+        player.Campaign.Enter(1011, 18, 86, 1001);
+        GameClient client = FakeClientFactory.Create();
+        client.Player = player;
+
+        await new CampaignFinishHandler(NullLogger<CampaignFinishHandler>.Instance)
+            .HandleAsync(client, TestPacketHeader.For(Opcode.CampaignFinishReq), new CampaignReqMsg { ParaInt1 = 1 });
+
+        Assert.Empty(session.Sent);
+        Assert.Equal(1011, player.Campaign.MapId);
+    }
+
     private static ValueTask LockAsync(GamePlayer player, int campDataId, bool locked)
     {
         GameClient client = FakeClientFactory.Create();

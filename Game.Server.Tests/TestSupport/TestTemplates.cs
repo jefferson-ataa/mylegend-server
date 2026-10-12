@@ -49,6 +49,7 @@ internal static class TestTemplates
         Quest(12, 45, pre: "40", gold: 1000, gp: 6000),
         Quest(13, 50, pre: "45", gold: 1000, gp: 4000),
         Quest(14, 51, pre: "50", gold: 1000, gp: 3000),
+        Quest(15, 70, gp: 2000),
     ];
 
     internal static readonly QuestConditionInfo[] QuestConditions =
@@ -66,6 +67,7 @@ internal static class TestTemplates
         new() { RowNumber = 33, TemplateId = 51, CondictionType = 2, Para1 = "901", Para2 = 2 },
         new() { RowNumber = 34, TemplateId = 52, CondictionType = 3, Para1 = "1", Para2 = 200 },
         new() { RowNumber = 35, TemplateId = 60, CondictionType = 7, Para1 = "2006", Para2 = 2 },
+        new() { RowNumber = 36, TemplateId = 70, CondictionType = 14, Para1 = "1001", Para2 = 1 },
     ];
 
     internal static readonly UpGradeTempInfo[] Upgrades =
@@ -137,7 +139,7 @@ internal static class TestTemplates
     internal static readonly CampaignInfo[] Campaigns =
     [
         new() { RowNumber = 1, CampaignId = 1, CampaignName = "Mapa Iniciante", Capacity = 1 },
-        new() { RowNumber = 2, CampaignId = 1001, CampaignName = "Toca dos Lobos", MinLevel = 5, MaxLevel = 7, Capacity = 1 },
+        new() { RowNumber = 2, CampaignId = 1001, CampaignName = "Toca dos Lobos", MinLevel = 5, MaxLevel = 7, Capacity = 1, BaseGp = 600 },
     ];
 
     internal static TemplateCatalog Catalog(IEnumerable<BuildingTempInfo>? buildings = null, IEnumerable<QuestGoods>? questGoods = null)

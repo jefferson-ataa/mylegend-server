@@ -86,6 +86,7 @@ public class CampaignEnterHandlerTests
                 TestCampaignNodes.ScriptPackets(),
                 new ArmyPackets(templates, TestRules.Default),
                 new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), templates, TimeProvider.System),
+                TimeProvider.System,
                 NullLogger<CampaignEnterHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.CampaignEnter), new CampaignReqMsg { ParaInt1 = 1, ParaInt2 = campaignId });
     }

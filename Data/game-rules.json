@@ -659,6 +659,36 @@
       "status": "inferred",
       "description": "When true, the gold of a campaign gold node (Bolsa de Viajante, node param1) stops at the castle gold_max, as quest rewards do.",
       "source": "Capture Records/2026-10-11/22-53-47 #860: the gold went up under the 10000 max, so the capture does not show the cap; same choice as quests.rewardGoldCappedByMax."
+    },
+    "completionGpPercent": {
+      "value": 105,
+      "status": "inferred",
+      "description": "Experience of a completed normal campaign, in percent of CampaignInfo.BaseGp (the total_gp of the 137).",
+      "source": "Capture Records/2026-10-11/22-53-47 #1031-#1034: BaseGp 600 of campaign 1001 and total_gp 630 (gp 336 -> 966, \"Experiencia obtida 630\"); 630 = 600 x 105%, maybe a bonus for the total grade 4."
+    },
+    "woundAppraisal": {
+      "value": 1,
+      "status": "inferred",
+      "description": "Grade of the damage dealt in the campaign report (137), as the client shows it.",
+      "source": "Capture Records/2026-10-11/22-53-47 #1032, the only captured campaign report (campaign 1001 won without losses: wound_value 582 = the damage dealt in the five battles, hurt_value 0, failed_count 0). The client only shows the grades as frames (Decs/2(Legend.swf)/scripts/map/internals/view/displaye/CampaignResultView.as:80-90); the formula is unknown."
+    },
+    "hurtAppraisal": {
+      "value": 5,
+      "status": "inferred",
+      "description": "Grade of the damage taken in the campaign report (137), as the client shows it.",
+      "source": "Capture Records/2026-10-11/22-53-47 #1032, the only captured campaign report (campaign 1001 won without losses: wound_value 582 = the damage dealt in the five battles, hurt_value 0, failed_count 0). The client only shows the grades as frames (Decs/2(Legend.swf)/scripts/map/internals/view/displaye/CampaignResultView.as:80-90); the formula is unknown."
+    },
+    "failedAppraisal": {
+      "value": 5,
+      "status": "inferred",
+      "description": "Grade of the battles lost in the campaign report (137), as the client shows it.",
+      "source": "Capture Records/2026-10-11/22-53-47 #1032, the only captured campaign report (campaign 1001 won without losses: wound_value 582 = the damage dealt in the five battles, hurt_value 0, failed_count 0). The client only shows the grades as frames (Decs/2(Legend.swf)/scripts/map/internals/view/displaye/CampaignResultView.as:80-90); the formula is unknown."
+    },
+    "totalAppraisal": {
+      "value": 4,
+      "status": "inferred",
+      "description": "Grade of the whole campaign, also the rank of the 4151 in the campaign report (137), as the client shows it.",
+      "source": "Capture Records/2026-10-11/22-53-47 #1032, the only captured campaign report (campaign 1001 won without losses: wound_value 582 = the damage dealt in the five battles, hurt_value 0, failed_count 0). The client only shows the grades as frames (Decs/2(Legend.swf)/scripts/map/internals/view/displaye/CampaignResultView.as:80-90); the formula is unknown."
     }
   }
 }

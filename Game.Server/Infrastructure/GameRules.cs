@@ -97,7 +97,14 @@ public sealed record GameRules(
 
     public sealed record TutorialRules(Rule<IReadOnlyList<int>> InitialCastleBuildings, Rule<bool> NoviceProcessOnlyForward, Rule<int> SpecialBattleBeforeNovice);
 
-    public sealed record CampaignRules(Rule<int> WearyCost, Rule<string> EnteredMessage, Rule<int> FogCellHeight, Rule<int> RoomCreatedType, Rule<bool> GoldCappedByMax);
+    public sealed record CampaignRules(
+        Rule<int> WearyCost, Rule<string> EnteredMessage, Rule<int> FogCellHeight, Rule<int> RoomCreatedType,
+        Rule<bool> GoldCappedByMax,
+        Rule<int> CompletionGpPercent,
+        Rule<int> WoundAppraisal,
+        Rule<int> HurtAppraisal,
+        Rule<int> FailedAppraisal,
+        Rule<int> TotalAppraisal);
 
     public sealed record TrainingCampaignRules(
         Rule<int> MaxNoviceProcess,

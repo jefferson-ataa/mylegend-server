@@ -47,6 +47,7 @@ internal static class TestCampaignNodes
             ScriptPackets(),
             new QuestPackets(TimeProvider.System),
             OuterCityLands.LoadDefault(),
+            Default,
             TestTemplates.Catalog(),
             TestRules.Default,
             new ServiceCollection().BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(),
