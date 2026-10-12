@@ -304,5 +304,61 @@
       "description": "When true, a 5017 (U_C_PLAYER_NOVICE) whose value is not greater than the stored novice_process is ignored.",
       "source": "Every tutorial ends saving the first node of the next one, so the values the client saves only grow (Docs/18)."
     }
+  },
+  "trainingCampaign": {
+    "maxNoviceProcess": {
+      "value": 18500,
+      "status": "observed",
+      "description": "Highest tutorial step at which the client asks for the training campaign (5127); a later step is refused.",
+      "source": "The client sends 5127 only when novice_process <= 18500 (Legend BaseManager.as:1042)."
+    },
+    "firstMapId": {
+      "value": 10001,
+      "status": "inferred",
+      "description": "Campaign map (MapInfo.Id) of the first part of the training campaign; sent as RoomMsg.campaignId.",
+      "source": "Tutorial nodes 11000-15320 run on 10001 and node 15320 calls back from it (newbie.xml:95); the client reads RoomMsg.campaignId as a MapInfo id (Docs/22)."
+    },
+    "secondMapId": {
+      "value": 10002,
+      "status": "inferred",
+      "description": "Campaign map of the second part of the training campaign.",
+      "source": "Node 15510 waits for campaign 10002 (newbie.xml:99)."
+    },
+    "secondMapFromNoviceProcess": {
+      "value": 15500,
+      "status": "inferred",
+      "description": "Tutorial step from which the player is already on the second map.",
+      "source": "15500 is the first step saved after the 5032 call back at node 15320 (newbie.xml:95-99); every earlier save (11300-15300) happens on 10001."
+    },
+    "firstMapStartX": {
+      "value": 29,
+      "status": "inferred",
+      "description": "Tile X where the player's army appears on the first map.",
+      "source": "Tutorial node 11010 (a45) walks the army from pixel (7, 1591) to (582, 1308); tiles are 20 pixels (CampaignMapModel.as:1188)."
+    },
+    "firstMapStartY": {
+      "value": 65,
+      "status": "inferred",
+      "description": "Tile Y where the player's army appears on the first map.",
+      "source": "Same as firstMapStartX: 1308 / 20."
+    },
+    "secondMapStartX": {
+      "value": 29,
+      "status": "choice",
+      "description": "Tile X where the player's army appears on the second map.",
+      "source": "Nothing in the client says where the army lands on 10002; node 16020 (a9) walks it to tile (63, 65)."
+    },
+    "secondMapStartY": {
+      "value": 65,
+      "status": "choice",
+      "description": "Tile Y where the player's army appears on the second map.",
+      "source": "Same as secondMapStartX."
+    },
+    "roomCreatedType": {
+      "value": 1,
+      "status": "choice",
+      "description": "RoomCreatedMsg.created_type of the training campaign room.",
+      "source": "The client only distinguishes 3 (no loading screen, BaseManager.as:1406); any other value shows the loading screen while the map loads."
+    }
   }
 }

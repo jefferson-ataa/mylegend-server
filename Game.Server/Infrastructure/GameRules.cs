@@ -8,7 +8,8 @@ public sealed record GameRules(
     GameRules.BuildingUnlockRules BuildingUnlocks,
     GameRules.StarterKitRules StarterKit,
     GameRules.StarterKitRules NewAccountKit,
-    GameRules.TutorialRules Tutorial)
+    GameRules.TutorialRules Tutorial,
+    GameRules.TrainingCampaignRules TrainingCampaign)
 {
     public const string FileName = "game-rules.json";
 
@@ -87,4 +88,15 @@ public sealed record GameRules(
     public sealed record StarterBuilding(int TemplateId, int Property1, int Property2);
 
     public sealed record TutorialRules(Rule<IReadOnlyList<int>> InitialCastleBuildings, Rule<bool> NoviceProcessOnlyForward);
+
+    public sealed record TrainingCampaignRules(
+        Rule<int> MaxNoviceProcess,
+        Rule<int> FirstMapId,
+        Rule<int> SecondMapId,
+        Rule<int> SecondMapFromNoviceProcess,
+        Rule<int> FirstMapStartX,
+        Rule<int> FirstMapStartY,
+        Rule<int> SecondMapStartX,
+        Rule<int> SecondMapStartY,
+        Rule<int> RoomCreatedType);
 }

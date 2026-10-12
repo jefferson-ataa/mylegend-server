@@ -1,7 +1,9 @@
 using System.Net.Sockets;
 using com.road.yishi.proto.building;
 using com.road.yishi.proto.army;
+using com.road.yishi.proto.novice;
 using com.road.yishi.proto.player;
+using com.road.yishi.proto.room;
 using Game.Database.Users.Entities;
 using Game.Network.Protocol;
 using Game.Server.Enums;
@@ -18,7 +20,7 @@ public class NewAccountLoginIntegrationTests
     private static readonly byte[] Ekeys = [15, 37, 184, 242, 135, 141, 131, 131];
 
     [SqlServerFact]
-    public async Task APlayerRegisteredOverHttpGetsACastleAndLogsInOverTheSocket()
+    public async Task APlayerRegisteredOverHttpGetsACastleLogsInAndEntersTheTrainingCampaign()
     {
         await using var database = await TestUserDatabase.CreateAsync();
         var playerId = await AddRegisteredWithoutCastleAsync(database);
@@ -41,16 +43,17 @@ public class NewAccountLoginIntegrationTests
                     playerId),
                 .. TestPackets.Encrypt(loadCipher, Opcode.LoginLoadReq, new PlayerDataMsg { Castle = true }, playerId),
                 .. TestPackets.Encrypt(loadCipher, Opcode.LoginLoadReq, new PlayerDataMsg { Quest = true }, playerId),
+                .. TestPackets.Encrypt(loadCipher, Opcode.CampaignTraining, new NoviceReqMsgMsg { Type = 1 }, playerId),
             ];
 
             var stream = client.GetStream();
             await stream.WriteAsync(segment);
 
-            var packets = await TestPackets.ReadAsync(stream, Ekeys, count: 13);
+            var packets = await TestPackets.ReadAsync(stream, Ekeys, count: 15);
             var opcodes = packets.Select(packet => (Opcode)packet.Header.Code).ToList();
 
             Assert.Equal(Opcode.PlayerInfo, opcodes[0]);
-            Assert.Equal(Opcode.PlayerLoginState, opcodes[^1]);
+            Assert.Equal([Opcode.PlayerLoginState, Opcode.RoomCreated, Opcode.RoomEnter], opcodes[^3..]);
 
             var playerMsg = Serializer.Deserialize<PlayerMsg>(packets[0].Body);
 
@@ -65,6 +68,12 @@ public class NewAccountLoginIntegrationTests
             Assert.Empty(buildings.Buildings);
             Assert.Empty(orders.BuildOrders);
             Assert.Equal((100000031, 26, 46), (castle.MapId, castle.PosX, castle.PosY));
+
+            var room = Serializer.Deserialize<RoomCreatedMsg>(packets[^2].Body).Room;
+            var self = Assert.Single(Serializer.Deserialize<RoomEnterMsg>(packets[^1].Body).Players);
+
+            Assert.Equal((10001, playerId), (room.campaignId, room.MasterId));
+            Assert.Equal((playerId, 6, 10001), (self.PlayerId, self.TemplateId, self.CampaignId));
         }
         finally
         {

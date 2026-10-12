@@ -24,6 +24,17 @@ internal static class TestTemplates
 
     internal static readonly int[] NewbieNodeIds = [11000, 24000, 25500, 26000, 27000];
 
+    internal static readonly MapInfo[] Maps =
+    [
+        new() { RowNumber = 1, Id = 10001, CampaignId = 1, MapName = "Trilhas de Llane" },
+        new() { RowNumber = 2, Id = 10002, CampaignId = 1, MapName = "Trilhas de Llane" },
+    ];
+
+    internal static readonly CampaignInfo[] Campaigns =
+    [
+        new() { RowNumber = 1, CampaignId = 1, CampaignName = "Mapa Iniciante", Capacity = 1 },
+    ];
+
     internal static TemplateCatalog Catalog(IEnumerable<BuildingTempInfo>? buildings = null)
     {
         using var context = new TemplateDbContext(new DbContextOptionsBuilder<TemplateDbContext>()
@@ -47,6 +58,8 @@ internal static class TestTemplates
             entity => entity.ClrType,
             entity => entity.ClrType == typeof(BuildingTempInfo) ? rows
                 : entity.ClrType == typeof(NewbieNode) ? nodes
+                : entity.ClrType == typeof(MapInfo) ? [.. Maps]
+                : entity.ClrType == typeof(CampaignInfo) ? [.. Campaigns]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;

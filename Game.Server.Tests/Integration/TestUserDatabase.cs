@@ -118,7 +118,10 @@ internal sealed class TestUserDatabase : IAsyncDisposable
         var catalog = new TemplateCatalog();
         catalog.Load(context.Model, TemplateTables.All.ToDictionary(
             table => table.EntityType,
-            table => table.EntityType == typeof(BuildingTempInfo) ? buildings : (IReadOnlyList<object>)[]));
+            table => table.EntityType == typeof(BuildingTempInfo) ? buildings
+                : table.EntityType == typeof(MapInfo) ? [.. TestTemplates.Maps]
+                : table.EntityType == typeof(CampaignInfo) ? [.. TestTemplates.Campaigns]
+                : (IReadOnlyList<object>)[]));
 
         return catalog;
     }

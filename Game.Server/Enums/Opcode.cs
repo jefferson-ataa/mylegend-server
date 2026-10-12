@@ -25,6 +25,8 @@ public enum Opcode : ushort
     PlayerLoginState = 6,
     PlayerClientState = 5035,
     CampaignTraining = 5127,
+    RoomCreated = 125,
+    RoomEnter = 21,
     EnterCastle = 8747,
 
     InviteInfoList = 8209,
