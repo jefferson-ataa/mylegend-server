@@ -29,4 +29,17 @@ internal static class TestPlayers
 
         return player;
     }
+
+    internal static GamePlayer Novato(RecordingSession session)
+    {
+        var player = new GamePlayer(2);
+
+        player.Add(new PlayerProfile("Novato", 1, 2, 1, 2, 1, 0, 0, 0, 0, 0, new byte[255], 0));
+        player.Add(new PlayerCastle(765960, "Novato", 100000031, 27, 46, 0, 1, 1, 500, 0, 0, 0, DateTime.UtcNow));
+        player.Add(new PlayerBuildings([]));
+        player.Add(new PlayerBuildQueue([]));
+        player.Bind(session);
+
+        return player;
+    }
 }

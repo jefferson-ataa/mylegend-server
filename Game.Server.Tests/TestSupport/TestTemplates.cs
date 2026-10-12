@@ -22,7 +22,7 @@ internal static class TestTemplates
         Building(130400, 13, next: 130401),
     ];
 
-    internal static readonly int[] NewbieNodeIds = [24000, 25500, 26000, 27000];
+    internal static readonly int[] NewbieNodeIds = [11000, 24000, 25500, 26000, 27000];
 
     internal static TemplateCatalog Catalog(IEnumerable<BuildingTempInfo>? buildings = null)
     {

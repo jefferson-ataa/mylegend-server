@@ -89,6 +89,24 @@ public class LoginPacketsTests
     }
 
     [Fact]
+    public void AFreshAccountGetsTheSameCountedInitWithEmptyBuildingAndOrderLists()
+    {
+        var session = new RecordingSession();
+
+        Packets().SendInitData(TestPlayers.Novato(session));
+
+        var counted = session.Sent.Where(sent => sent.Message is not ChallengeCoolTimeMsg { Type: 1 }).Select(sent => sent.Opcode);
+
+        Assert.Equal(CountedByTheClient.Order(), counted.Order());
+        Assert.Empty(Message<BuildingInfoListMsg>(session, Opcode.LoadBuild).Buildings);
+        Assert.Empty(Message<BuildOrderList>(session, Opcode.LoadBuildOrder).BuildOrders);
+
+        var castle = Message<BaseCastleMsg>(session, Opcode.LoadCastle);
+
+        Assert.Equal((100000031, 27, 46), (castle.MapId, castle.PosX, castle.PosY));
+    }
+
+    [Fact]
     public void InitDataDescribesTheCastleAndItsBuildingsLikeTheOriginalServer()
     {
         var session = new RecordingSession();

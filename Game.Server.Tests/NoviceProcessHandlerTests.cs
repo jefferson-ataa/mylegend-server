@@ -36,4 +36,17 @@ public class NoviceProcessHandlerTests
         Assert.Equal(expected, player.Profile.NoviceProcess);
         Assert.Equal(expected != 25500, player.Profile.IsDirty);
     }
+
+    [Fact]
+    public async Task AFreshAccountSavesTheStepNodeZeroSendsRightAfterTheTutorialStarts()
+    {
+        var player = TestPlayers.Novato(new RecordingSession());
+        GameClient client = FakeClientFactory.Create();
+        client.Player = player;
+
+        await new NoviceProcessHandler(TestTemplates.Catalog(), TestRules.Default, NullLogger<NoviceProcessHandler>.Instance)
+            .HandleAsync(client, TestPacketHeader.For(Opcode.PlayerNovice), new NoviceReqMsgMsg { NoviceProcess = 11000 });
+
+        Assert.Equal(11000, player.Profile.NoviceProcess);
+    }
 }
