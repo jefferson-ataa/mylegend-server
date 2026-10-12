@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-10-12T02:26:32.449Z",
+  "gerado": "2026-10-12T07:42:32.965Z",
   "fonte": "Examples/mapear-opcodes.js a partir de Decs/ e Proto/",
   "aviso": "Gerado automaticamente. Nao edite a mao.",
   "total": 976,
@@ -1001,7 +1001,7 @@
       "constant": "U_C_CAMPAIGN_CREATE",
       "message": "RoomCreatedMsg",
       "type": "com.road.yishi.proto.room.RoomCreatedMsg",
-      "source": "2(Legend.swf)/scripts/yishi/manager/BaseManager.as:__createCampaignHandler"
+      "source": "17/com/map/vehicle/net/VehicleSocketManager.as:createMapModel"
     },
     {
       "code": 126,
@@ -1460,7 +1460,7 @@
       "constant": "U_BATTLE_REPORT",
       "message": "BattleReportMsg",
       "type": "com.road.yishi.proto.battle.BattleReportMsg",
-      "source": "3/map/campaign/CampaignSocketManger.as:__battleInfoResultHandler"
+      "source": "2(Legend.swf)/scripts/yishi/manager/BaseManager.as:showAddBloodFrameBack"
     },
     {
       "code": 4104,
@@ -1834,11 +1834,11 @@
     {
       "code": 4162,
       "direction": "receive",
-      "name": "U_C_PLAYER_MOVE",
+      "name": "PlayerMoveMsg",
       "constant": "U_C_PLAYER_MOVE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "PlayerMoveMsg",
+      "type": "com.road.yishi.proto.campaign.PlayerMoveMsg",
+      "source": "3/map/campaign/CampaignMapController.as:createPlayerMoveAction"
     },
     {
       "code": 4163,
@@ -2221,11 +2221,11 @@
     {
       "code": 4207,
       "direction": "receive",
-      "name": "U_C_TOWER_DIED",
+      "name": "TowerDiedMsg",
       "constant": "U_C_TOWER_DIED",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "TowerDiedMsg",
+      "type": "com.road.yishi.proto.campaign.TowerDiedMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:riverTower"
     },
     {
       "code": 4208,
@@ -2482,11 +2482,11 @@
     {
       "code": 4254,
       "direction": "receive",
-      "name": "U_C_WARREPORT",
+      "name": "WarReportListMsg",
       "constant": "U_C_WARREPORT",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "WarReportListMsg",
+      "type": "com.road.yishi.proto.campaign.WarReportListMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__warReportCall"
     },
     {
       "code": 4255,
@@ -2608,11 +2608,11 @@
     {
       "code": 4269,
       "direction": "receive",
-      "name": "U_C_WARMOVIE",
+      "name": "WarMovieMsg",
       "constant": "U_C_WARMOVIE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "WarMovieMsg",
+      "type": "com.road.yishi.proto.campaign.WarMovieMsg",
+      "source": "3/map/campaign/CampaignMapController.as:playerMovie"
     },
     {
       "code": 4270,
@@ -2860,11 +2860,11 @@
     {
       "code": 4382,
       "direction": "receive",
-      "name": "U_C_PLAY_GETMOIVE",
+      "name": "FightOverMoiveMsg",
       "constant": "U_C_PLAY_GETMOIVE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "FightOverMoiveMsg",
+      "type": "com.road.yishi.proto.simple.FightOverMoiveMsg",
+      "source": "2(Legend.swf)/scripts/map/outercity/manager/OuterCityManager.as:playGetMovie"
     },
     {
       "code": 4383,
@@ -3265,20 +3265,20 @@
     {
       "code": 4448,
       "direction": "receive",
-      "name": "U_C_ALTARNPC_MOVE",
+      "name": "CampaignNpcMoveListMsg",
       "constant": "U_C_ALTARNPC_MOVE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "CampaignNpcMoveListMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignNpcMoveListMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:moveNpc"
     },
     {
       "code": 4449,
       "direction": "receive",
-      "name": "U_C_ALTAROVER_MSG",
+      "name": "PropertyMsg",
       "constant": "U_C_ALTAROVER_MSG",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "PropertyMsg",
+      "type": "com.road.yishi.proto.simple.PropertyMsg",
+      "source": "2(Legend.swf)/scripts/yishi/manager/ConsortiaManager.as:demonEndCall"
     },
     {
       "code": 4450,
@@ -3346,11 +3346,11 @@
     {
       "code": 4457,
       "direction": "receive",
-      "name": "U_C_GUILDWAR_OPEN_LEFTTIME",
+      "name": "GuildMsg",
       "constant": "U_C_GUILDWAR_OPEN_LEFTTIME",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "GuildMsg",
+      "type": "com.road.yishi.proto.guildcampaign.GuildMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:guildWarOpenLeftTime"
     },
     {
       "code": 4458,
@@ -3688,11 +3688,11 @@
     {
       "code": 4513,
       "direction": "receive",
-      "name": "U_C_VEHICLE_JOIN",
+      "name": "PlayerVehicleListMsg",
       "constant": "U_C_VEHICLE_JOIN",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "PlayerVehicleListMsg",
+      "type": "com.road.yishi.proto.vehicle.PlayerVehicleListMsg",
+      "source": "17/com/map/vehicle/net/VehicleSocketManager.as:__playerJoinHandler"
     },
     {
       "code": 4514,
@@ -3724,11 +3724,11 @@
     {
       "code": 4517,
       "direction": "receive",
-      "name": "U_C_VEHICLE_CAMPAIGN_LIST_RSP",
+      "name": "PlayerVehicleListMsg",
       "constant": "U_C_VEHICLE_CAMPAIGN_LIST_RSP",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "PlayerVehicleListMsg",
+      "type": "com.road.yishi.proto.vehicle.PlayerVehicleListMsg",
+      "source": "17/com/map/vehicle/net/VehicleSocketManager.as:__initPlayerListHandler"
     },
     {
       "code": 4518,
@@ -3760,11 +3760,11 @@
     {
       "code": 4521,
       "direction": "receive",
-      "name": "U_C_VEHICLE_SYNC_SKILL",
+      "name": "VehicleSkillListMsg",
       "constant": "U_C_VEHICLE_SYNC_SKILL",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "VehicleSkillListMsg",
+      "type": "com.road.yishi.proto.room.VehicleSkillListMsg",
+      "source": "17/com/map/vehicle/net/VehicleSocketManager.as:__playerSkillHandler"
     },
     {
       "code": 4522,
@@ -4102,11 +4102,11 @@
     {
       "code": 4594,
       "direction": "receive",
-      "name": "U_C_PLAYER_SPACE_SYNC_POS",
+      "name": "SpacePlayerMoveMsg",
       "constant": "U_C_PLAYER_SPACE_SYNC_POS",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "SpacePlayerMoveMsg",
+      "type": "com.road.yishi.proto.campaign.SpacePlayerMoveMsg",
+      "source": "2(Legend.swf)/scripts/map/space/manager/SpaceSocketManager.as:__spaceSyncPosHandler"
     },
     {
       "code": 4595,
@@ -7463,7 +7463,7 @@
       "constant": "C_VEHICLE_LEAVE_CAMPAIGN",
       "message": null,
       "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "source": "17/com/map/vehicle/net/VehicleSocketOutManager.as:sendReturnCampaignRoom"
     },
     {
       "code": 8611,
@@ -7481,7 +7481,7 @@
       "constant": "C_VEHICLE_MOVE",
       "message": null,
       "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "source": "17/com/map/vehicle/net/VehicleSocketOutManager.as:sendCampaignArmyMove"
     },
     {
       "code": 8616,
@@ -7490,7 +7490,7 @@
       "constant": "C_VEHICLE_ATTACK",
       "message": null,
       "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "source": "17/com/map/vehicle/net/VehicleSocketOutManager.as:sendCastSkill"
     },
     {
       "code": 8617,
@@ -7499,7 +7499,7 @@
       "constant": "C_VEHICLE_PICK_PROP",
       "message": null,
       "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "source": "17/com/map/vehicle/net/VehicleSocketOutManager.as:sendPickup"
     },
     {
       "code": 8618,
