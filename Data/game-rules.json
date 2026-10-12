@@ -417,6 +417,12 @@
       "status": "choice",
       "description": "Quest items that drop after a won campaign battle on mapId for a player who has questId accepted and fewer of itemId in the bag than the quest asks: count units with chancePercent, stacked in the bag.",
       "source": "Quest 90 \"Dente do Lobo\" asks to \"Derrote os lobos e colete [8 dentes do lobo]\" (QuestTempInfo, Docs/24 §9); the capture ends before any tooth drops. Two teeth per wolf give the 8 in one run of the five wolves of Toca dos Lobos. The reference server (DDTank, Quests/CollectCondition.cs) also drops only while the quest is open and short of items."
+    },
+    "repeatResetHour": {
+      "value": 5,
+      "status": "inferred",
+      "description": "Server local hour where the game day of the repeatable quests turns: RepeatFinish counts the hand-ins of the same game day, and a repeatable comes back once RepeatMax is reached only on the next game day.",
+      "source": "The client hides a repeatable quest when repeatFinish >= RepeatMax and its completeDate is on the same day as now, both shifted by 18000000 ms = 5 h (Decs/2(Legend.swf)/scripts/yishi/manager/TaskManage.as:380-404)."
     }
   },
   "experience": {

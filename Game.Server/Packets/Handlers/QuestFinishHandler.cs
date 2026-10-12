@@ -49,7 +49,7 @@ public sealed class QuestFinishHandler(
     {
         var questId = message.TemplateId;
 
-        if (player.Quests.Find(questId) is not { } quest || templates.Find<QuestTempInfo>(questId) is not { } template)
+        if (player.Quests.FindAccepted(questId) is not { } quest || templates.Find<QuestTempInfo>(questId) is not { } template)
         {
             logger.LogWarning("Player {PlayerId} tried to finish quest {QuestId}, which they have not accepted", player.PlayerId, questId);
             return;
@@ -88,7 +88,20 @@ public sealed class QuestFinishHandler(
 
         var levels = player.Profile.GainExperience(templates, template.RewardPlayGP, rules.Experience.DiscardAtMaxLevel.Value);
         player.Profile.FinishQuest(questId);
-        player.Quests.Remove(questId);
+        if (template.IsRepeat)
+        {
+            var now = clock.GetUtcNow().UtcDateTime;
+            var sameGameDay = quest.CompletedAt is { } lastTime
+                && PlayerQuests.SameGameDay(
+                    TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(lastTime, DateTimeKind.Utc), clock.LocalTimeZone),
+                    clock.GetLocalNow().DateTime,
+                    rules.Quests.RepeatResetHour.Value);
+            player.Quests.CompleteRepeatable(questId, now, sameGameDay);
+        }
+        else
+        {
+            player.Quests.Remove(questId);
+        }
 
         if (template.RewardGold > 0 || template.RewardCrystal > 0)
         {

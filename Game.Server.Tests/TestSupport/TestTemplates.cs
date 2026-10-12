@@ -44,7 +44,7 @@ internal static class TestTemplates
         Quest(5, 81, needBuilding: 40202),
         Quest(6, 82, needBuilding: 90103),
         Quest(7, 187, minLevel: 15),
-        Quest(8, 300, isRepeat: true),
+        Quest(8, 300, isRepeat: true, repeatMax: 2),
         Quest(9, 400, isLeague: true),
         Quest(10, 500, pre: "999"),
         Quest(11, 600, gp: 20000),
@@ -74,6 +74,7 @@ internal static class TestTemplates
         new() { RowNumber = 35, TemplateId = 60, CondictionType = 7, Para1 = "2006", Para2 = 2 },
         new() { RowNumber = 36, TemplateId = 70, CondictionType = 14, Para1 = "1001", Para2 = 1 },
         new() { RowNumber = 37, TemplateId = 90, CondictionType = 27, Para1 = "2100001", Para2 = 8 },
+        new() { RowNumber = 38, TemplateId = 300, CondictionType = 23, Para1 = "0", Para2 = 1 },
     ];
 
     internal static readonly UpGradeTempInfo[] Upgrades =
@@ -212,7 +213,8 @@ internal static class TestTemplates
         DateTime? endDate = null,
         int gold = 0,
         int crystals = 0,
-        int gp = 1000) =>
+        int gp = 1000,
+        int repeatMax = 0) =>
         new()
         {
             RowNumber = rowNumber,
@@ -222,6 +224,7 @@ internal static class TestTemplates
             NeedMaxLevel = 100,
             NeedBuildingTemp = needBuilding,
             IsRepeat = isRepeat,
+            RepeatMax = repeatMax,
             IsLeague = isLeague,
             StartDate = new DateTime(2000, 1, 1),
             EndDate = endDate ?? new DateTime(2050, 1, 1),

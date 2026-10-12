@@ -289,7 +289,7 @@ public sealed class BattleRunner(
 
     private async Task DropQuestItemsAsync(GamePlayer player, int mapId, CancellationToken cancellationToken)
     {
-        foreach (var drop in rules.Quests.BattleDrops.Value.Where(drop => drop.MapId == mapId && player.Quests.Find(drop.QuestId) is not null))
+        foreach (var drop in rules.Quests.BattleDrops.Value.Where(drop => drop.MapId == mapId && player.Quests.FindAccepted(drop.QuestId) is not null))
         {
             var itemId = drop.ItemId.ToString(CultureInfo.InvariantCulture);
             var needed = templates.All<QuestConditionInfo>()

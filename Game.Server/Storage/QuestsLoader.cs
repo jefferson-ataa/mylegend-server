@@ -19,6 +19,8 @@ public sealed class QuestsLoader(UserDbContext database) : IPlayerLoader<PlayerQ
                 quest.Condition3,
                 quest.Condition4,
                 quest.RepeatFinish,
-                quest.AddedAt))
+                quest.AddedAt,
+                quest.Accepted,
+                quest.CompletedAt))
             .ToListAsync(cancellationToken));
 }

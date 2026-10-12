@@ -39,7 +39,7 @@ public class QuestAddHandlerTests
 
         await HandleAsync(player, [10, 20, 30, 81, 82, 300, 400, 500, 80]);
 
-        Assert.Equal([80, 30, 81, 500], player.Quests.All.Select(quest => quest.QuestId));
+        Assert.Equal([80, 30, 81, 300, 500], player.Quests.All.Select(quest => quest.QuestId));
     }
 
     [Fact]

@@ -23,6 +23,8 @@ public sealed class QuestsSaver(UserDbContext database) : IPlayerSaver<PlayerQue
                 Condition4 = quest.Condition4,
                 RepeatFinish = quest.RepeatFinish,
                 AddedAt = quest.AddedAt,
+                Accepted = quest.Accepted,
+                CompletedAt = quest.CompletedAt,
             };
 
             if (quests.IsStored(quest.QuestId))
@@ -32,7 +34,10 @@ public sealed class QuestsSaver(UserDbContext database) : IPlayerSaver<PlayerQue
                     nameof(Quest.Condition2),
                     nameof(Quest.Condition3),
                     nameof(Quest.Condition4),
-                    nameof(Quest.RepeatFinish));
+                    nameof(Quest.RepeatFinish),
+                    nameof(Quest.AddedAt),
+                    nameof(Quest.Accepted),
+                    nameof(Quest.CompletedAt));
             }
             else
             {

@@ -182,7 +182,8 @@ public sealed record GameRules(
         Rule<bool> EnforceEndDate,
         Rule<bool> RewardGoldCappedByMax,
         Rule<bool> ItemConditionsConsumeItems,
-        Rule<IReadOnlyList<QuestDrop>> BattleDrops);
+        Rule<IReadOnlyList<QuestDrop>> BattleDrops,
+        Rule<int> RepeatResetHour);
 
     public sealed record QuestDrop(int QuestId, int ItemId, int MapId, int Count, int ChancePercent);
 }

@@ -16,7 +16,14 @@ public sealed class QuestPackets(TimeProvider clock)
             States = questSite.ToArray(),
         };
 
-        message.Quests.AddRange(quests.Select(quest => new QuestInfo
+        message.Quests.AddRange(quests.Select(Info));
+
+        return message;
+    }
+
+    private QuestInfo Info(PlayerQuests.Quest quest)
+    {
+        var info = new QuestInfo
         {
             TemplateId = quest.QuestId,
             IsComplete = false,
@@ -27,9 +34,15 @@ public sealed class QuestPackets(TimeProvider clock)
             RepeatFinish = quest.RepeatFinish,
             IsSelect = false,
             AddDate = Format(quest.AddedAt),
-        }));
+        };
 
-        return message;
+        if (!quest.Accepted && quest.CompletedAt is { } completedAt)
+        {
+            info.IsAccept = false;
+            info.CompletedDate = Format(completedAt);
+        }
+
+        return info;
     }
 
     private string Format(DateTime utc) =>

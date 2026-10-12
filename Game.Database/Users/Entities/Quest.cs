@@ -19,4 +19,8 @@ public sealed class Quest
     public int RepeatFinish { get; set; }
 
     public DateTime AddedAt { get; set; }
+
+    public bool Accepted { get; set; } = true;
+
+    public DateTime? CompletedAt { get; set; }
 }

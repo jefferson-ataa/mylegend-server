@@ -35,8 +35,15 @@ public sealed class QuestAddHandler(
                 continue;
             }
 
-            var quest = new PlayerQuests.Quest(questId, 0, 0, 0, 0, 0, now);
-            player.Quests.Add(quest);
+            var quest = player.Quests.Find(questId) is { Accepted: false } done
+                ? player.Quests.AcceptAgain(questId, now, SameGameDay(done, localNow))
+                : new PlayerQuests.Quest(questId, 0, 0, 0, 0, 0, now);
+
+            if (quest.Accepted && player.Quests.Find(questId) is null)
+            {
+                player.Quests.Add(quest);
+            }
+
             accepted.Add(quest);
         }
 
@@ -65,13 +72,14 @@ public sealed class QuestAddHandler(
     {
         var profile = player.Profile;
 
-        if (template.IsRepeat
-            || localNow < template.StartDate
+        if (localNow < template.StartDate
             || (rules.Quests.EnforceEndDate.Value && localNow > template.EndDate)
             || profile.Grades < template.NeedMinLevel
             || profile.Grades > template.NeedMaxLevel
-            || player.Quests.Find(template.TemplateId) is not null
-            || profile.HasFinishedQuest(template.TemplateId)
+            || player.Quests.FindAccepted(template.TemplateId) is not null
+            || (!template.IsRepeat && profile.HasFinishedQuest(template.TemplateId))
+            || (template.IsRepeat && player.Quests.Find(template.TemplateId) is { } done
+                && SameGameDay(done, localNow) && done.RepeatFinish >= template.RepeatMax)
             || template.IsLeague)
         {
             return false;
@@ -87,6 +95,10 @@ public sealed class QuestAddHandler(
 
         return template.NeedBuildingTemp == 0 || NeedsTheBuildingUpgrade(player, template.NeedBuildingTemp);
     }
+
+    private bool SameGameDay(PlayerQuests.Quest done, DateTime localNow) =>
+        done.CompletedAt is { } completedAt
+        && PlayerQuests.SameGameDay(TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(completedAt, DateTimeKind.Utc), clock.LocalTimeZone), localNow, rules.Quests.RepeatResetHour.Value);
 
     private bool NeedsTheBuildingUpgrade(GamePlayer player, int needBuildingTemp)
     {

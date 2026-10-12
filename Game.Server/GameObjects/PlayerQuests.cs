@@ -14,6 +14,52 @@ public sealed class PlayerQuests(IEnumerable<PlayerQuests.Quest> quests) : Playe
 
     public Quest? Find(int questId) => _quests.Find(quest => quest.QuestId == questId);
 
+    public Quest? FindAccepted(int questId) => Find(questId) is { Accepted: true } quest ? quest : null;
+
+    public Quest CompleteRepeatable(int questId, DateTime utcNow, bool sameGameDay)
+    {
+        var position = _quests.FindIndex(quest => quest.QuestId == questId && quest.Accepted);
+
+        if (position < 0)
+        {
+            throw new InvalidOperationException($"Quest {questId} was not accepted");
+        }
+
+        var quest = _quests[position];
+        _quests[position] = quest with
+        {
+            Condition1 = 0,
+            Condition2 = 0,
+            Condition3 = 0,
+            Condition4 = 0,
+            RepeatFinish = sameGameDay ? quest.RepeatFinish + 1 : 1,
+            Accepted = false,
+            CompletedAt = utcNow,
+        };
+        Changed();
+
+        return _quests[position];
+    }
+
+    public Quest AcceptAgain(int questId, DateTime utcNow, bool sameGameDay)
+    {
+        var position = _quests.FindIndex(quest => quest.QuestId == questId && !quest.Accepted);
+
+        if (position < 0)
+        {
+            throw new InvalidOperationException($"Quest {questId} is not waiting to be repeated");
+        }
+
+        var quest = _quests[position];
+        _quests[position] = quest with { Accepted = true, AddedAt = utcNow, RepeatFinish = sameGameDay ? quest.RepeatFinish : 0 };
+        Changed();
+
+        return _quests[position];
+    }
+
+    public static bool SameGameDay(DateTime localA, DateTime localB, int resetHour) =>
+        localA.AddHours(-resetHour).Date == localB.AddHours(-resetHour).Date;
+
     public bool IsStored(int questId) => _stored.Contains(questId);
 
     public IReadOnlyCollection<int> Removed => _removed;
@@ -49,7 +95,7 @@ public sealed class PlayerQuests(IEnumerable<PlayerQuests.Quest> quests) : Playe
     {
         var counted = new List<Quest>();
 
-        foreach (var quest in _quests.ToList())
+        foreach (var quest in _quests.Where(quest => quest.Accepted).ToList())
         {
             var conditions = templates.All<QuestConditionInfo>()
                 .Where(condition => condition.TemplateId == quest.QuestId)
@@ -107,5 +153,14 @@ public sealed class PlayerQuests(IEnumerable<PlayerQuests.Quest> quests) : Playe
         _removed.ExceptWith(deleted);
     }
 
-    public sealed record Quest(int QuestId, int Condition1, int Condition2, int Condition3, int Condition4, int RepeatFinish, DateTime AddedAt);
+    public sealed record Quest(
+        int QuestId,
+        int Condition1,
+        int Condition2,
+        int Condition3,
+        int Condition4,
+        int RepeatFinish,
+        DateTime AddedAt,
+        bool Accepted = true,
+        DateTime? CompletedAt = null);
 }
