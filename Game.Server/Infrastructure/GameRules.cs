@@ -109,7 +109,7 @@ public sealed record GameRules(
 
     public sealed record ExperienceRules(Rule<bool> DiscardAtMaxLevel, Rule<string> GainedMessage);
 
-    public sealed record ItemRules(Rule<string> BeginDate);
+    public sealed record ItemRules(Rule<string> BeginDate, Rule<int> GeneralBagSize, Rule<bool> CollectedItemsBound, Rule<string> CollectedMessage);
 
     public sealed record OuterCityRules(Rule<string> LandNameFormat, Rule<bool> LandsYieldGold);
 

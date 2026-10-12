@@ -43,7 +43,7 @@ public sealed class CampaignScriptPackets(
         });
     }
 
-    private void Send(GamePlayer player, CampaignScripts.Node node, CampaignScripts.ScriptAction action)
+    public void Send(GamePlayer player, CampaignScripts.Node node, CampaignScripts.ScriptAction action)
     {
         var campaign = player.Campaign;
 

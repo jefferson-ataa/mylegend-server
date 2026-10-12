@@ -534,6 +534,24 @@
       "status": "observed",
       "description": "begin_date of every ItemInfoMsg (items without a validity period).",
       "source": "Capture Records/2026-10-11/22-53-47 #327, #453, #556, #631, #1046 and the login of an older account (Records/2026-10-11/16-15-30 #36, #37): every item carries \"2000-01-01 00:00:00\"."
+    },
+    "generalBagSize": {
+      "value": 42,
+      "status": "inferred",
+      "description": "Cells of the general bag (bag_type 1) before any purchase; a new item takes the first free cell.",
+      "source": "The client counts bagCount + bagDefaultCount cells, bagDefaultCount = 42 (Decs/2(Legend.swf)/scripts/yishi/datas/playerinfo/PlayerInfo.as:181, :575-578) and looks for the first free cell the same way (yishi/manager/GoodsManager.as:410-423); the server sends bagCount 0."
+    },
+    "collectedItemsBound": {
+      "value": true,
+      "status": "observed",
+      "description": "Bind flag of the item a campaign collect node gives.",
+      "source": "Capture Records/2026-10-11/22-53-47 #327: the class weapon of node 1000202 comes with bind = true."
+    },
+    "collectedMessage": {
+      "value": "Obtido {0}",
+      "status": "observed",
+      "description": "111 notice (channel 7) after a campaign collect node gives an item; {0} is the TemplateName.",
+      "source": "Capture Records/2026-10-11/22-53-47 #329: \"Obtido Arco Huno do Santuário\"."
     }
   }
 }

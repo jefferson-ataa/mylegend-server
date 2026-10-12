@@ -35,6 +35,12 @@ internal static class TestServices
             TestRules.Default,
             NullLogger<BuildingCreator>.Instance);
 
+    internal static ItemCreator OfflineItemCreator() =>
+        new(
+            new UserDbContext(new DbContextOptionsBuilder<UserDbContext>().UseSqlServer("Server=never-opened;Database=never-opened;").Options),
+            TestRules.Default,
+            NullLogger<ItemCreator>.Instance);
+
     internal static WorldManager CreateWorld(
         IServiceProvider services,
         IEnumerable<Type>? storageTypes = null,

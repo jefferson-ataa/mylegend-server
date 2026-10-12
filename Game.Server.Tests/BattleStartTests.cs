@@ -103,7 +103,7 @@ public class BattleStartTests
         GameClient client = FakeClientFactory.Create();
         client.Player = player;
 
-        await new CampaignArriveHandler(TestCampaignNodes.Scripts, TestCampaignNodes.ScriptPackets(), NullLogger<CampaignArriveHandler>.Instance)
+        await TestCampaignNodes.ArriveHandler()
             .HandleAsync(client, TestPacketHeader.For(Opcode.CampaignArrive), new CampaignReqMsg { ParaInt1 = campDataId, ParaBool1 = true });
     }
 

@@ -88,6 +88,13 @@ internal static class TestTemplates
         new() { RowNumber = 3, TemplateId = 10201, MasterType = 2, SonType = 102, Level = 1, PawnName = "Arqueiro", GoldConsume = 3, NeedBuilding = 40204, NeedPopulation = 1, Live = 250, Attack = 70, Defence = 30 },
     ];
 
+    internal static readonly ItemTempInfo[] Items =
+    [
+        new() { RowNumber = 1, TemplateId = 1011002, TemplateName = "Espada dos Espadachins", MasterType = 1, SonType = 101, Job = "1", MaxCount = 1, DefaultSkill = "70102", RandomSkillCount = 1 },
+        new() { RowNumber = 2, TemplateId = 1012002, TemplateName = "Arco Huno do Santuário", MasterType = 1, SonType = 101, Job = "2", MaxCount = 1, DefaultSkill = "70202", RandomSkillCount = 1 },
+        new() { RowNumber = 3, TemplateId = 1013002, TemplateName = "Bastão do Santuário", MasterType = 1, SonType = 101, Job = "3", MaxCount = 1, DefaultSkill = "70302", RandomSkillCount = 1 },
+    ];
+
     internal static readonly GameHeroTempInfo[] Heroes =
     [
         new() { RowNumber = 1, TemplateId = 1, HeroType = 1, Job = 1, Sexs = 1, Power = 5, Agility = 1, Intellect = 1, Captain = 100, Physique = 5, Live = 90, ForceHit = 10, Parry = 10, SkillScript = "10711,10811" },
@@ -131,6 +138,7 @@ internal static class TestTemplates
                 : entity.ClrType == typeof(GameHeroTempInfo) ? [.. Heroes]
                 : entity.ClrType == typeof(PawnTempInfo) ? [.. Pawns]
                 : entity.ClrType == typeof(MapPhysicsTempInfo) ? [.. Lands]
+                : entity.ClrType == typeof(ItemTempInfo) ? [.. Items]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;

@@ -54,6 +54,7 @@ internal sealed class TestUserDatabase : IAsyncDisposable
             .AddSingleton<PlayerSavePipeline>()
             .AddScoped<PlayerCreator>()
             .AddScoped<BuildingCreator>()
+            .AddScoped<ItemCreator>()
             .AddSingleton(new ServerSettings(IPAddress.Loopback, 0, 4096, 4, null))
             .AddSingleton(new FakeModeSettings(false))
             .AddSingleton<BuildQueuePackets>()
@@ -133,6 +134,8 @@ internal sealed class TestUserDatabase : IAsyncDisposable
                 : table.EntityType == typeof(MapInfo) ? [.. TestTemplates.Maps]
                 : table.EntityType == typeof(CampaignInfo) ? [.. TestTemplates.Campaigns]
                 : table.EntityType == typeof(PawnTempInfo) ? [.. TestTemplates.Pawns]
+                : table.EntityType == typeof(GameHeroTempInfo) ? [.. TestTemplates.Heroes]
+                : table.EntityType == typeof(ItemTempInfo) ? [.. TestTemplates.Items]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;

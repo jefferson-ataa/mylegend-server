@@ -74,6 +74,7 @@ internal static class ServiceRegistry
             services.AddDbContext<UserDbContext>(options => options.UseSqlServer(userConnectionString));
             services.AddScoped<PlayerCreator>();
             services.AddScoped<BuildingCreator>();
+            services.AddScoped<ItemCreator>();
         }
 
         if (database.TemplateConnectionString is { } templateConnectionString)

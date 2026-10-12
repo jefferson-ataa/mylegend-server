@@ -217,7 +217,7 @@ public class CampaignScriptHandlersTests
         GameClient client = FakeClientFactory.Create();
         client.Player = player;
 
-        await new CampaignArriveHandler(TestCampaignNodes.Scripts, Packets(), NullLogger<CampaignArriveHandler>.Instance)
+        await TestCampaignNodes.ArriveHandler(Packets())
             .HandleAsync(client, TestPacketHeader.For(Opcode.CampaignArrive), new CampaignReqMsg { ParaInt1 = campDataId, ParaBool1 = true });
     }
 

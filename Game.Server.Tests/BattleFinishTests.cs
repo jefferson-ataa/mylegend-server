@@ -118,7 +118,7 @@ public class BattleFinishTests
 
         var node = TestCampaignNodes.Scripts.Find(mapId, campDataId)!;
         var battleStep = node.Steps.Single(step => step.Actions.Any(action => action.Type == CampaignActionType.Battle));
-        var arrive = new CampaignArriveHandler(TestCampaignNodes.Scripts, TestCampaignNodes.ScriptPackets(), NullLogger<CampaignArriveHandler>.Instance);
+        var arrive = TestCampaignNodes.ArriveHandler();
         var callback = new CampaignCallbackHandler(TestCampaignNodes.Scripts, TestCampaignNodes.ScriptPackets(), NullLogger<CampaignCallbackHandler>.Instance);
 
         foreach (var step in node.Steps.TakeWhile(step => step != battleStep).Append(battleStep))

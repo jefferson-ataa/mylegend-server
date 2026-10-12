@@ -24,6 +24,17 @@ internal static class TestCampaignNodes
 
     internal static CampaignPackets Packets() => new(Default);
 
+    internal static Game.Server.Packets.Handlers.CampaignArriveHandler ArriveHandler(CampaignScriptPackets? packets = null, ItemCreator? itemCreator = null) =>
+        new(
+            Scripts,
+            Default,
+            packets ?? ScriptPackets(),
+            itemCreator ?? TestServices.OfflineItemCreator(),
+            new ItemPackets(TestRules.Default),
+            TestTemplates.Catalog(),
+            TestRules.Default,
+            NullLogger<Game.Server.Packets.Handlers.CampaignArriveHandler>.Instance);
+
     internal static BattleRunner Runner(TimeProvider? clock = null)
     {
         var armyPackets = new ArmyPackets(TestTemplates.Catalog(), TestRules.Default);
