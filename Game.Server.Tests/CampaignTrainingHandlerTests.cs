@@ -69,6 +69,7 @@ public class CampaignTrainingHandlerTests
 
         Assert.Equal((3, 10002), (created.CreatedType, created.Room.campaignId));
         Assert.Equal((70, 68), (self.CurPosX, self.CurPosY));
+        Assert.Equal((10002, 70, 68), (player.Campaign.MapId, player.Campaign.PosX, player.Campaign.PosY));
     }
 
     [Theory]

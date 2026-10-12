@@ -37,6 +37,8 @@ public sealed class CampaignTrainingHandler(
             ? (training.SecondMapId.Value, training.SecondMapRoomCreatedType.Value, training.SecondMapStartX.Value, training.SecondMapStartY.Value)
             : (training.FirstMapId.Value, training.FirstMapRoomCreatedType.Value, training.FirstMapStartX.Value, training.FirstMapStartY.Value);
 
+        player.Campaign.Enter(mapId, posX, posY);
+
         _ = player.SendAsync(Opcode.RoomCreated, new RoomCreatedMsg
         {
             CreatedType = createdType,
