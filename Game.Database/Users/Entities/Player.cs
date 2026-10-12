@@ -34,6 +34,8 @@ public sealed class Player
 
     public int LoginState { get; set; }
 
+    public string FastKey { get; set; } = "";
+
     public DateTime CreatedAt { get; set; }
 
     public DateTime? LastLoginAt { get; set; }

@@ -17,7 +17,8 @@ public sealed class PlayerProfile(
     int giftToken,
     int noviceProcess,
     byte[] questSite,
-    int loginState) : PlayerComponent
+    int loginState,
+    string fastKey = "") : PlayerComponent
 {
     public string NickName { get; } = nickName;
 
@@ -44,6 +45,8 @@ public sealed class PlayerProfile(
     public byte[] QuestSite { get; } = questSite;
 
     public int LoginState { get; private set; } = loginState;
+
+    public string FastKey { get; private set; } = fastKey;
 
     public int GainExperience(TemplateCatalog templates, int experience, bool discardAtMaxLevel)
     {
@@ -118,6 +121,17 @@ public sealed class PlayerProfile(
         }
 
         NoviceProcess = noviceProcess;
+        Changed();
+    }
+
+    public void SetFastKey(string fastKey)
+    {
+        if (FastKey == fastKey)
+        {
+            return;
+        }
+
+        FastKey = fastKey;
         Changed();
     }
 

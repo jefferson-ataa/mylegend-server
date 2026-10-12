@@ -53,6 +53,7 @@ public enum Opcode : ushort
     PlayerNodeState = 4208,
     CampaignBuffer = 4165,
     CampaignFinish = 134,
+    HeroFastKey = 5167,
     RoomCreated = 125,
     RoomEnter = 21,
     CampaignNodeList = 127,

@@ -25,6 +25,7 @@ public sealed class ProfileSaver(UserDbContext database) : IPlayerSaver<PlayerPr
                 NoviceProcess = profile.NoviceProcess,
                 QuestSite = profile.QuestSite.ToArray(),
                 LoginState = profile.LoginState,
+                FastKey = profile.FastKey,
             })
             .Modified(
                 nameof(Player.NickName),
@@ -39,7 +40,8 @@ public sealed class ProfileSaver(UserDbContext database) : IPlayerSaver<PlayerPr
                 nameof(Player.GiftToken),
                 nameof(Player.NoviceProcess),
                 nameof(Player.QuestSite),
-                nameof(Player.LoginState));
+                nameof(Player.LoginState),
+                nameof(Player.FastKey));
 
         return null;
     }

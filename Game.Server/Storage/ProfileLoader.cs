@@ -24,6 +24,7 @@ public sealed class ProfileLoader(UserDbContext database) : IPlayerLoader<Player
                 player.GiftToken,
                 player.NoviceProcess,
                 player.QuestSite,
-                player.LoginState))
+                player.LoginState,
+                player.FastKey))
             .SingleOrDefaultAsync(cancellationToken);
 }

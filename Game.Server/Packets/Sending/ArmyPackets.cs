@@ -131,7 +131,7 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
             RemainPoint = 0,
             SkillPoint = 0,
             SkillScript = string.Concat(skills.Select(skill => skill + ",")),
-            FastKey = string.Concat(skills.Select(skill => (int.TryParse(skill, out var id) ? id / 100 : 0) + ",")),
+            FastKey = profile.FastKey != "" ? profile.FastKey : string.Concat(skills.Select(skill => (int.TryParse(skill, out var id) ? id / 100 : 0) + ",")),
             Hp = live,
             Blood = 0,
             BloodId = 0,

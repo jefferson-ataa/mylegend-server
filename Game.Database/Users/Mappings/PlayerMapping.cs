@@ -12,6 +12,7 @@ internal sealed class PlayerMapping : IEntityTypeConfiguration<Player>
 
         builder.Property(player => player.NickName).HasMaxLength(32);
         builder.Property(player => player.QuestSite).HasDefaultValueSql("0x");
+        builder.Property(player => player.FastKey).HasMaxLength(64).HasDefaultValue("");
         builder.Property(player => player.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
 
         builder.HasIndex(player => player.NickName).IsUnique().HasFilter("[NickName] <> N''");
