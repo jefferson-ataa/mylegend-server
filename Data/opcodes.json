@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-09-20T23:28:53.716Z",
+  "gerado": "2026-10-12T00:42:29.537Z",
   "fonte": "Examples/mapear-opcodes.js a partir de Decs/ e Proto/",
   "aviso": "Gerado automaticamente. Nao edite a mao.",
   "total": 976,
@@ -178,11 +178,11 @@
     {
       "code": 19,
       "direction": "receive",
-      "name": "U_C_CAMPAIGN_FOG_UPDATE",
+      "name": "CampaignFogUpdateMsg",
       "constant": "U_C_CAMPAIGN_FOG_UPDATE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "CampaignFogUpdateMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignFogUpdateMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__updateFogHandler"
     },
     {
       "code": 20,
@@ -205,11 +205,11 @@
     {
       "code": 22,
       "direction": "receive",
-      "name": "U_C_CAMPAIGN_EXIT",
+      "name": "CampaignExitMsg",
       "constant": "U_C_CAMPAIGN_EXIT",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "CampaignExitMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignExitMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__exitCampaignSceneHandler"
     },
     {
       "code": 23,
@@ -268,11 +268,11 @@
     {
       "code": 29,
       "direction": "receive",
-      "name": "U_C_CAMPAIGN_CONFIRM",
+      "name": "CampaignConfirmMsg",
       "constant": "U_C_CAMPAIGN_CONFIRM",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "CampaignConfirmMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignConfirmMsg",
+      "source": "3/map/campaign/CampaignMapController.as:__confirmFrameHandler"
     },
     {
       "code": 31,
@@ -772,11 +772,11 @@
     {
       "code": 98,
       "direction": "receive",
-      "name": "U_C_ARMY_RETURNHOME",
+      "name": "OutercityRspMsg",
       "constant": "U_C_ARMY_RETURNHOME",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "OutercityRspMsg",
+      "type": "com.road.yishi.proto.outercity.OutercityRspMsg",
+      "source": "3/map/outercity/OuterCityController.as:__returnHomeHandler"
     },
     {
       "code": 99,
@@ -943,11 +943,11 @@
     {
       "code": 118,
       "direction": "receive",
-      "name": "U_C_CASTLE_DEFENSE",
+      "name": "CastleDefenseRspMsg",
       "constant": "U_C_CASTLE_DEFENSE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "CastleDefenseRspMsg",
+      "type": "com.road.yishi.proto.outercity.CastleDefenseRspMsg",
+      "source": "3/map/outercity/OuterCityController.as:__updateStatusHandler"
     },
     {
       "code": 120,
@@ -979,20 +979,20 @@
     {
       "code": 123,
       "direction": "receive",
-      "name": "U_C_CAMPAIGN_LOGIN_OUT",
+      "name": "CampaignLoginMsg",
       "constant": "U_C_CAMPAIGN_LOGIN_OUT",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "CampaignLoginMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignLoginMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__campaingLoginOutHandler"
     },
     {
       "code": 124,
       "direction": "receive",
-      "name": "U_C_CAMPAIGN_LOGIN_IN",
+      "name": "CampaignLoginMsg",
       "constant": "U_C_CAMPAIGN_LOGIN_IN",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "CampaignLoginMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignLoginMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__campaignLoginInHandler"
     },
     {
       "code": 125,
@@ -1015,65 +1015,65 @@
     {
       "code": 127,
       "direction": "receive",
-      "name": "U_C_CAMPAIGN_NODE",
+      "name": "CampaignNodeListMsg",
       "constant": "U_C_CAMPAIGN_NODE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "CampaignNodeListMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignNodeListMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__campaignDataHandler"
     },
     {
       "code": 128,
       "direction": "receive",
-      "name": "U_C_CAMPAIGN_NODE_UPDATE",
+      "name": "CampaignNodeUpdateMsg",
       "constant": "U_C_CAMPAIGN_NODE_UPDATE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "CampaignNodeUpdateMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignNodeUpdateMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__updateCampaignNodeHandler"
     },
     {
       "code": 129,
       "direction": "receive",
-      "name": "U_C_NODE_SUCCESS",
+      "name": "CampaignNodeSuccMsg",
       "constant": "U_C_NODE_SUCCESS",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "CampaignNodeSuccMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignNodeSuccMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__attackNodeHandler"
     },
     {
       "code": 130,
       "direction": "receive",
-      "name": "U_C_CAMPAIGN_FOG",
+      "name": "CampaignFogMsg",
       "constant": "U_C_CAMPAIGN_FOG",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "CampaignFogMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignFogMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__campaignFogHandler"
     },
     {
       "code": 131,
       "direction": "receive",
-      "name": "U_C_CAMPAIGN_ARMY_UPDATE",
+      "name": "ArmyMsg",
       "constant": "U_C_CAMPAIGN_ARMY_UPDATE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "ArmyMsg",
+      "type": "com.road.yishi.proto.army.ArmyMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__campaingArmyInfoHandler"
     },
     {
       "code": 132,
       "direction": "receive",
-      "name": "U_C_CAMPAIGN_BOSS_ARMY_INVITE",
+      "name": "BossInviteMsg",
       "constant": "U_C_CAMPAIGN_BOSS_ARMY_INVITE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "BossInviteMsg",
+      "type": "com.road.yishi.proto.campaign.BossInviteMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__campaignBossArmyInviteHandler"
     },
     {
       "code": 133,
       "direction": "receive",
-      "name": "U_C_CAMPAIGN_BOSS_ARMY_LIST",
+      "name": "BossArmyListMsg",
       "constant": "U_C_CAMPAIGN_BOSS_ARMY_LIST",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "BossArmyListMsg",
+      "type": "com.road.yishi.proto.army.BossArmyListMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__campaignBossArmyListHandler"
     },
     {
       "code": 134,
@@ -1150,11 +1150,11 @@
     {
       "code": 142,
       "direction": "receive",
-      "name": "U_C_CAMERA_MOVE",
+      "name": "PlayerMoveCameraMsg",
       "constant": "U_C_CAMERA_MOVE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "PlayerMoveCameraMsg",
+      "type": "com.road.yishi.proto.player.PlayerMoveCameraMsg",
+      "source": "3/map/campaign/CampaignMapController.as:__campaignSceneMoveHandler"
     },
     {
       "code": 143,
@@ -1357,11 +1357,11 @@
     {
       "code": 169,
       "direction": "receive",
-      "name": "U_C_ARMY_UPDATE_GRID",
+      "name": "ArmyUpdatedGridMsg",
       "constant": "U_C_ARMY_UPDATE_GRID",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "ArmyUpdatedGridMsg",
+      "type": "com.road.yishi.proto.outercity.ArmyUpdatedGridMsg",
+      "source": "3/map/outercity/OuterCityController.as:__updateScreenArmysHandler"
     },
     {
       "code": 170,
@@ -1456,38 +1456,38 @@
     {
       "code": 4103,
       "direction": "receive",
-      "name": "U_BATTLE_REPORT",
+      "name": "BattleReportMsg",
       "constant": "U_BATTLE_REPORT",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "BattleReportMsg",
+      "type": "com.road.yishi.proto.battle.BattleReportMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__battleInfoResultHandler"
     },
     {
       "code": 4104,
       "direction": "receive",
-      "name": "U_C_ARMY_POS_UPDATE",
+      "name": "ArmyPosUpdatedMsg",
       "constant": "U_C_ARMY_POS_UPDATE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "ArmyPosUpdatedMsg",
+      "type": "com.road.yishi.proto.army.ArmyPosUpdatedMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__updateArmyPosHandler"
     },
     {
       "code": 4105,
       "direction": "receive",
-      "name": "U_C_NPC_CHASE_ARMY",
+      "name": "NPCChaseMsg",
       "constant": "U_C_NPC_CHASE_ARMY",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "NPCChaseMsg",
+      "type": "com.road.yishi.proto.campaign.NPCChaseMsg",
+      "source": "3/map/campaign/CampaignMapController.as:__npcChaseArmyHandler"
     },
     {
       "code": 4122,
       "direction": "receive",
-      "name": "U_C_NPC_MOVE",
+      "name": "NPCMoveMsg",
       "constant": "U_C_NPC_MOVE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "NPCMoveMsg",
+      "type": "com.road.yishi.proto.campaign.NPCMoveMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__npcMoveHandler"
     },
     {
       "code": 4123,
@@ -1501,11 +1501,11 @@
     {
       "code": 4124,
       "direction": "receive",
-      "name": "U_C_ESCORT_NPC_FOLLOW",
+      "name": "NPCFollowMsg",
       "constant": "U_C_ESCORT_NPC_FOLLOW",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "NPCFollowMsg",
+      "type": "com.road.yishi.proto.campaign.NPCFollowMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__followNpcHandler"
     },
     {
       "code": 4125,
@@ -1546,11 +1546,11 @@
     {
       "code": 4129,
       "direction": "receive",
-      "name": "U_C_PHYSIC_LIST_UPDATE",
+      "name": "PhysicListUpdateMsg",
       "constant": "U_C_PHYSIC_LIST_UPDATE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "PhysicListUpdateMsg",
+      "type": "com.road.yishi.proto.army.PhysicListUpdateMsg",
+      "source": "3/map/outercity/OuterCityController.as:__physicListByBridHandler"
     },
     {
       "code": 4130,
@@ -1843,11 +1843,11 @@
     {
       "code": 4163,
       "direction": "receive",
-      "name": "U_C_NPC_CHAT",
+      "name": "NPCChatMsg",
       "constant": "U_C_NPC_CHAT",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "NPCChatMsg",
+      "type": "com.road.yishi.proto.campaign.NPCChatMsg",
+      "source": "3/map/campaign/CampaignMapController.as:__npcChatHandler"
     },
     {
       "code": 4164,
@@ -1879,20 +1879,20 @@
     {
       "code": 4167,
       "direction": "receive",
-      "name": "U_C_BROAD_POS",
+      "name": "PosMoveMsg",
       "constant": "U_C_BROAD_POS",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "PosMoveMsg",
+      "type": "com.road.yishi.proto.worldmap.PosMoveMsg",
+      "source": "3/map/outercity/OuterCityController.as:__broadPosHandler"
     },
     {
       "code": 4168,
       "direction": "receive",
-      "name": "U_C_ARMY_REMOVE",
+      "name": "ArmyRemoveMsg",
       "constant": "U_C_ARMY_REMOVE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "ArmyRemoveMsg",
+      "type": "com.road.yishi.proto.army.ArmyRemoveMsg",
+      "source": "3/map/outercity/OuterCityController.as:__armyExitOuterCityHandler"
     },
     {
       "code": 4169,
@@ -1942,20 +1942,20 @@
     {
       "code": 4174,
       "direction": "receive",
-      "name": "U_C_SYNC_BOSS_HP",
+      "name": "WorldBossInfoMsg",
       "constant": "U_C_SYNC_BOSS_HP",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "WorldBossInfoMsg",
+      "type": "com.road.yishi.proto.simple.WorldBossInfoMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__syncBossHpHandler"
     },
     {
       "code": 4175,
       "direction": "receive",
-      "name": "U_C_PLAYER_DIE_STATE",
+      "name": "PlayerStateListMsg",
       "constant": "U_C_PLAYER_DIE_STATE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "PlayerStateListMsg",
+      "type": "com.road.yishi.proto.simple.PlayerStateListMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__playerDieStateHandler"
     },
     {
       "code": 4176,
@@ -2014,11 +2014,11 @@
     {
       "code": 4183,
       "direction": "receive",
-      "name": "U_C_MULTI_HPSYNC",
+      "name": "MultiCampaignHpSyncMsg",
       "constant": "U_C_MULTI_HPSYNC",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "MultiCampaignHpSyncMsg",
+      "type": "com.road.yishi.proto.campaign.MultiCampaignHpSyncMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__multiHpsyncHandler"
     },
     {
       "code": 4184,
@@ -2032,11 +2032,11 @@
     {
       "code": 4185,
       "direction": "receive",
-      "name": "U_C_ARMYPOS_BROAD",
+      "name": "PosMoveMsg",
       "constant": "U_C_ARMYPOS_BROAD",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "PosMoveMsg",
+      "type": "com.road.yishi.proto.worldmap.PosMoveMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__armyPosBroadHandler"
     },
     {
       "code": 4186,
@@ -2149,20 +2149,20 @@
     {
       "code": 4199,
       "direction": "receive",
-      "name": "U_C_LEFT_WEARY",
+      "name": "HangupInfoMsg",
       "constant": "U_C_LEFT_WEARY",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "HangupInfoMsg",
+      "type": "com.road.yishi.proto.campaign.HangupInfoMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__hookTimeHandler"
     },
     {
       "code": 4200,
       "direction": "receive",
-      "name": "U_C_HANGUP_STATE",
+      "name": "HangupInfoMsg",
       "constant": "U_C_HANGUP_STATE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "HangupInfoMsg",
+      "type": "com.road.yishi.proto.campaign.HangupInfoMsg",
+      "source": "3/map/campaign/view/ui/HookTimeView.as:__hookStateHandler"
     },
     {
       "code": 4201,
@@ -2212,11 +2212,11 @@
     {
       "code": 4206,
       "direction": "receive",
-      "name": "U_C_PLAYER_HANGUPSTATE",
+      "name": "PlayerHangupStateListMsg",
       "constant": "U_C_PLAYER_HANGUPSTATE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "PlayerHangupStateListMsg",
+      "type": "com.road.yishi.proto.campaign.PlayerHangupStateListMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__playerHangupstateHandler"
     },
     {
       "code": 4207,
@@ -2230,11 +2230,11 @@
     {
       "code": 4208,
       "direction": "receive",
-      "name": "U_C_PLAYER_NODE_STATE",
+      "name": "PlayerNodeStateMsg",
       "constant": "U_C_PLAYER_NODE_STATE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "PlayerNodeStateMsg",
+      "type": "com.road.yishi.proto.campaign.PlayerNodeStateMsg",
+      "source": "3/map/campaign/CampaignMapController.as:__playerTranseferStateHandler"
     },
     {
       "code": 4224,
@@ -2320,11 +2320,11 @@
     {
       "code": 4235,
       "direction": "receive",
-      "name": "U_C_HANGUP_SYNC",
+      "name": "HangupInfoMsg",
       "constant": "U_C_HANGUP_SYNC",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "HangupInfoMsg",
+      "type": "com.road.yishi.proto.campaign.HangupInfoMsg",
+      "source": "3/map/campaign/view/ui/HookTimeView.as:__timeUpdateHandler"
     },
     {
       "code": 4236,
@@ -2338,11 +2338,11 @@
     {
       "code": 4237,
       "direction": "receive",
-      "name": "U_C_ARMY_POSATION",
+      "name": "ArmyPositionMsg",
       "constant": "U_C_ARMY_POSATION",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "ArmyPositionMsg",
+      "type": "com.road.yishi.proto.army.ArmyPositionMsg",
+      "source": "3/map/outercity/OuterCityController.as:__transferPosationHandler"
     },
     {
       "code": 4238,
@@ -2374,11 +2374,11 @@
     {
       "code": 4241,
       "direction": "receive",
-      "name": "U_C_ARMYPOS_SEND",
+      "name": "ArmyPositionMsg",
       "constant": "U_C_ARMYPOS_SEND",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "ArmyPositionMsg",
+      "type": "com.road.yishi.proto.army.ArmyPositionMsg",
+      "source": "3/map/outercity/OuterCityController.as:__syncArmyPosHandler"
     },
     {
       "code": 4242,
@@ -2464,20 +2464,20 @@
     {
       "code": 4252,
       "direction": "receive",
-      "name": "U_C_WARFIELD_INFO",
+      "name": "WarFightInfoMsg",
       "constant": "U_C_WARFIELD_INFO",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "WarFightInfoMsg",
+      "type": "com.road.yishi.proto.campaign.WarFightInfoMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__warfieldInfoHandler"
     },
     {
       "code": 4253,
       "direction": "receive",
-      "name": "U_C_NODEPOS_REFERSH",
+      "name": "CampaignNodePosRefershListMsg",
       "constant": "U_C_NODEPOS_REFERSH",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "CampaignNodePosRefershListMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignNodePosRefershListMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__nodePosRefershHandler"
     },
     {
       "code": 4254,
@@ -2491,11 +2491,11 @@
     {
       "code": 4255,
       "direction": "receive",
-      "name": "U_C_ORDERREQUEST",
+      "name": "WarReportListMsg",
       "constant": "U_C_ORDERREQUEST",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "WarReportListMsg",
+      "type": "com.road.yishi.proto.campaign.WarReportListMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__orderrequestHandler"
     },
     {
       "code": 4256,
@@ -2545,11 +2545,11 @@
     {
       "code": 4262,
       "direction": "receive",
-      "name": "U_C_BROADBUFFER",
+      "name": "ArmyBufferListMsg",
       "constant": "U_C_BROADBUFFER",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "ArmyBufferListMsg",
+      "type": "com.road.yishi.proto.army.ArmyBufferListMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__broadBufferHandler"
     },
     {
       "code": 4263,
@@ -2563,11 +2563,11 @@
     {
       "code": 4264,
       "direction": "receive",
-      "name": "U_C_CAMPAIGN_NODE_ADD",
+      "name": "CampaignNodeListMsg",
       "constant": "U_C_CAMPAIGN_NODE_ADD",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "CampaignNodeListMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignNodeListMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__campaignNodeAddHandler"
     },
     {
       "code": 4265,
@@ -2599,11 +2599,11 @@
     {
       "code": 4268,
       "direction": "receive",
-      "name": "U_C_TAKEDROP_FAIL",
+      "name": "BattleReportMsg",
       "constant": "U_C_TAKEDROP_FAIL",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "BattleReportMsg",
+      "type": "com.road.yishi.proto.battle.BattleReportMsg",
+      "source": "3/map/campaign/CampaignMapController.as:__resetFallHandler"
     },
     {
       "code": 4269,
@@ -2770,11 +2770,11 @@
     {
       "code": 4371,
       "direction": "receive",
-      "name": "U_C_TIME_JUDGE",
+      "name": "TimeJudgeMsg",
       "constant": "U_C_TIME_JUDGE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "TimeJudgeMsg",
+      "type": "com.road.yishi.proto.campaign.TimeJudgeMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__timeJudgeHandler"
     },
     {
       "code": 4372,
@@ -3076,11 +3076,11 @@
     {
       "code": 4421,
       "direction": "receive",
-      "name": "U_C_HANGUP_PVP",
+      "name": "HangupAttackMsg",
       "constant": "U_C_HANGUP_PVP",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "HangupAttackMsg",
+      "type": "com.road.yishi.proto.campaign.HangupAttackMsg",
+      "source": "3/map/campaign/CampaignMapController.as:__onPKRequestHandler"
     },
     {
       "code": 4422,
@@ -3238,20 +3238,20 @@
     {
       "code": 4439,
       "direction": "receive",
-      "name": "U_C_GUILDWAR_SCORE",
+      "name": "GuildWarInfoListMsg",
       "constant": "U_C_GUILDWAR_SCORE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "GuildWarInfoListMsg",
+      "type": "com.road.yishi.proto.guildcampaign.GuildWarInfoListMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__guildWarScoreHandler"
     },
     {
       "code": 4440,
       "direction": "receive",
-      "name": "U_C_GUILDWAR_BUFFER",
+      "name": "GuildBufferListMsg",
       "constant": "U_C_GUILDWAR_BUFFER",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "GuildBufferListMsg",
+      "type": "com.road.yishi.proto.guildcampaign.GuildBufferListMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__guildWarBufferHandler"
     },
     {
       "code": 4441,
@@ -3283,11 +3283,11 @@
     {
       "code": 4450,
       "direction": "receive",
-      "name": "U_C_NODE_HP",
+      "name": "NodeHpListMsg",
       "constant": "U_C_NODE_HP",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "NodeHpListMsg",
+      "type": "com.road.yishi.proto.guildcampaign.NodeHpListMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__nodeHpHandler"
     },
     {
       "code": 4451,
@@ -3373,11 +3373,11 @@
     {
       "code": 4460,
       "direction": "receive",
-      "name": "U_C_GUILDWAR_WOUND",
+      "name": "WorldBossInfoMsg",
       "constant": "U_C_GUILDWAR_WOUND",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "WorldBossInfoMsg",
+      "type": "com.road.yishi.proto.simple.WorldBossInfoMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__gvgWoundListHandler"
     },
     {
       "code": 4461,
@@ -3391,11 +3391,11 @@
     {
       "code": 4462,
       "direction": "receive",
-      "name": "U_C_GUILDWAR_JOIN_PLAYER_COUNT",
+      "name": "GuildJoinPlayerInfoMsg",
       "constant": "U_C_GUILDWAR_JOIN_PLAYER_COUNT",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "GuildJoinPlayerInfoMsg",
+      "type": "com.road.yishi.proto.guildcampaign.GuildJoinPlayerInfoMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__guildWarJoinPlayerCount"
     },
     {
       "code": 4463,
@@ -3436,20 +3436,20 @@
     {
       "code": 4467,
       "direction": "receive",
-      "name": "U_BUY_TRIAL_RESULT",
+      "name": "TrialInfoMsg",
       "constant": "U_BUY_TRIAL_RESULT",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "TrialInfoMsg",
+      "type": "com.road.yishi.proto.battle.TrialInfoMsg",
+      "source": "3/map/campaign/view/frame/TrailShopFrame.as:__buyResuleHandler"
     },
     {
       "code": 4468,
       "direction": "receive",
-      "name": "U_HERO_TRIAL_IFNO",
+      "name": "PlayerTrialMsg",
       "constant": "U_HERO_TRIAL_IFNO",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "PlayerTrialMsg",
+      "type": "com.road.yishi.proto.battle.PlayerTrialMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__trailPropInfoHandler"
     },
     {
       "code": 4470,
@@ -3634,11 +3634,11 @@
     {
       "code": 4494,
       "direction": "receive",
-      "name": "U_C_CROSS_ARMY_UPDATE",
+      "name": "CrossArmyListMsg",
       "constant": "U_C_CROSS_ARMY_UPDATE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "CrossArmyListMsg",
+      "type": "com.road.yishi.proto.army.CrossArmyListMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__crossArmyUpdateHandler"
     },
     {
       "code": 4495,
@@ -3985,11 +3985,11 @@
     {
       "code": 4548,
       "direction": "receive",
-      "name": "U_C_SYNC_MINE_TRAMCAR",
+      "name": "TramcarInfoMsg",
       "constant": "U_C_SYNC_MINE_TRAMCAR",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "TramcarInfoMsg",
+      "type": "com.road.yishi.proto.campaign.TramcarInfoMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__mineralHandler"
     },
     {
       "code": 4549,
@@ -4192,11 +4192,11 @@
     {
       "code": 4609,
       "direction": "receive",
-      "name": "U_C_NPC_LOCK",
+      "name": "NodeLockReqMsg",
       "constant": "U_C_NPC_LOCK",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "NodeLockReqMsg",
+      "type": "com.road.yishi.proto.campaign.NodeLockReqMsg",
+      "source": "3/map/campaign/CampaignSocketManger.as:__lockNpcHandler"
     },
     {
       "code": 4610,
@@ -4867,11 +4867,11 @@
     {
       "code": 5004,
       "direction": "send",
-      "name": "U_C_USER_DISPLAY",
+      "name": "OutercityReqMsg",
       "constant": "U_C_USER_DISPLAY",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "message": "OutercityReqMsg",
+      "type": "com.road.yishi.proto.outercity.OutercityReqMsg",
+      "source": "3/map/outercity/manager/OuterCitySocketOutManager.as:sendCurrentScreen"
     },
     {
       "code": 5005,
@@ -5123,7 +5123,7 @@
       "constant": "U_C_CAMPAIGN_CONFIRM",
       "message": null,
       "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "source": "3/map/net/MapSocketOuterManager.as:sendFrameCallBack"
     },
     {
       "code": 5034,
@@ -5195,7 +5195,7 @@
       "constant": "U_C_CAMPAIGN_ARMY",
       "message": null,
       "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "source": "3/map/net/MapSocketOuterManager.as:sendSelectCampaignArmy"
     },
     {
       "code": 5122,
@@ -5222,7 +5222,7 @@
       "constant": "U_C_CAMPAIGN_SYNCPOS",
       "message": null,
       "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "source": "3/map/net/MapSocketOuterManager.as:sendCampaignArmyMove"
     },
     {
       "code": 5125,
@@ -5231,7 +5231,7 @@
       "constant": "U_C_CAMPAIGN_ARRIVE",
       "message": null,
       "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "source": "3/map/net/MapSocketOuterManager.as:sendCampaignArrive"
     },
     {
       "code": 5126,
@@ -5524,20 +5524,20 @@
     {
       "code": 5160,
       "direction": "send",
-      "name": "U_C_ARMY_ATTACK",
+      "name": "MapPhysicAttackMsg",
       "constant": "U_C_ARMY_ATTACK",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "message": "MapPhysicAttackMsg",
+      "type": "com.road.yishi.proto.worldmap.MapPhysicAttackMsg",
+      "source": "3/map/outercity/manager/OuterCitySocketOutManager.as:sendAttack"
     },
     {
       "code": 5161,
       "direction": "send",
-      "name": "U_C_ARMY_RETURNHOME",
+      "name": "PayTypeMsg",
       "constant": "U_C_ARMY_RETURNHOME",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "message": "PayTypeMsg",
+      "type": "com.road.yishi.proto.player.PayTypeMsg",
+      "source": "3/map/outercity/manager/OuterCitySocketOutManager.as:sendArmyBack"
     },
     {
       "code": 5162,
@@ -5659,11 +5659,11 @@
     {
       "code": 5181,
       "direction": "send",
-      "name": "U_C_ARMY_UPDATE_GRID",
+      "name": "OutercityReqMsg",
       "constant": "U_C_ARMY_UPDATE_GRID",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "message": "OutercityReqMsg",
+      "type": "com.road.yishi.proto.outercity.OutercityReqMsg",
+      "source": "3/map/outercity/manager/OuterCitySocketOutManager.as:sendGetArmyByGrid"
     },
     {
       "code": 5184,
@@ -5735,7 +5735,7 @@
       "constant": "C_NODE_LOCKSTATE",
       "message": null,
       "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "source": "3/map/net/MapSocketOuterManager.as:sendAlertState"
     },
     {
       "code": 8197,
@@ -5776,11 +5776,11 @@
     {
       "code": 8201,
       "direction": "send",
-      "name": "C_PHYSICLIST_BYGRID",
+      "name": "PhysicUpdateReqMsg",
       "constant": "C_PHYSICLIST_BYGRID",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "message": "PhysicUpdateReqMsg",
+      "type": "com.road.yishi.proto.army.PhysicUpdateReqMsg",
+      "source": "3/map/outercity/manager/OuterCitySocketOutManager.as:sendGetWildLandByGrid"
     },
     {
       "code": 8202,
@@ -6028,11 +6028,11 @@
     {
       "code": 8254,
       "direction": "send",
-      "name": "C_MOVE_POS",
+      "name": "PosMoveMsg",
       "constant": "C_MOVE_POS",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "message": "PosMoveMsg",
+      "type": "com.road.yishi.proto.worldmap.PosMoveMsg",
+      "source": "3/map/outercity/manager/OuterCitySocketOutManager.as:sendMovePaths"
     },
     {
       "code": 8255,
@@ -6041,7 +6041,7 @@
       "constant": "C_PLAYER_REINFORCE",
       "message": null,
       "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "source": "3/map/net/MapSocketOuterManager.as:sendReinforce"
     },
     {
       "code": 8256,
@@ -6302,16 +6302,16 @@
       "constant": "C_CANCEL_HANGUP",
       "message": null,
       "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "source": "3/map/campaign/view/ui/HookTimeView.as:__cancelCallBack"
     },
     {
       "code": 8293,
       "direction": "send",
-      "name": "C_QUICK_HANGUP_TIME",
+      "name": "PayTypeMsg",
       "constant": "C_QUICK_HANGUP_TIME",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "message": "PayTypeMsg",
+      "type": "com.road.yishi.proto.player.PayTypeMsg",
+      "source": "3/map/campaign/view/ui/HookTimeView.as:quickFree"
     },
     {
       "code": 8294,
@@ -6433,11 +6433,11 @@
     {
       "code": 8326,
       "direction": "send",
-      "name": "C_ARMY_POSATION",
+      "name": "ArmyPositionMsg",
       "constant": "C_ARMY_POSATION",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "message": "ArmyPositionMsg",
+      "type": "com.road.yishi.proto.army.ArmyPositionMsg",
+      "source": "3/map/outercity/mediator/mapview/TransmitHandler.as:senPosation"
     },
     {
       "code": 8327,
@@ -6455,7 +6455,7 @@
       "constant": "C_ARMYPOS_REQUEST",
       "message": null,
       "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "source": "3/map/outercity/manager/OuterCitySocketOutManager.as:sendArmyPosRequest"
     },
     {
       "code": 8329,
@@ -6505,11 +6505,11 @@
     {
       "code": 8334,
       "direction": "send",
-      "name": "C_WARFIELD_ATTACK",
+      "name": "WarFieldAttackMsg",
       "constant": "C_WARFIELD_ATTACK",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "message": "WarFieldAttackMsg",
+      "type": "com.road.yishi.proto.campaign.WarFieldAttackMsg",
+      "source": "3/map/net/MapSocketOuterManager.as:sendAttackInPvpMap"
     },
     {
       "code": 8335,
@@ -6766,11 +6766,11 @@
     {
       "code": 8470,
       "direction": "send",
-      "name": "C_WORLDBOSS_BUFFER",
+      "name": "WorldBossBufferMsg",
       "constant": "C_WORLDBOSS_BUFFER",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "message": "WorldBossBufferMsg",
+      "type": "com.road.yishi.proto.campaign.WorldBossBufferMsg",
+      "source": "3/map/net/MapSocketOuterManager.as:sendBuyWorldBossBuffer"
     },
     {
       "code": 8471,
@@ -6883,11 +6883,11 @@
     {
       "code": 8488,
       "direction": "send",
-      "name": "C_WORLDMAP_PVPFIGHT",
+      "name": "ChallengeMsg",
       "constant": "C_WORLDMAP_PVPFIGHT",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "message": "ChallengeMsg",
+      "type": "com.road.yishi.proto.player.ChallengeMsg",
+      "source": "3/map/outercity/manager/OuterCitySocketOutManager.as:sendPvpAttack"
     },
     {
       "code": 8489,
@@ -7193,7 +7193,7 @@
       "constant": "C_PLAYER_REFAIRE",
       "message": null,
       "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "source": "3/map/net/MapSocketOuterManager.as:gvgPlayerFight"
     },
     {
       "code": 8549,
@@ -7202,7 +7202,7 @@
       "constant": "ARRIVE_ALTAR",
       "message": null,
       "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "source": "3/map/net/MapSocketOuterManager.as:sendNpcArrive"
     },
     {
       "code": 8550,
@@ -7306,11 +7306,11 @@
     {
       "code": 8582,
       "direction": "send",
-      "name": "C_BUY_TRIAL",
+      "name": "TrialInfoMsg",
       "constant": "C_BUY_TRIAL",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "message": "TrialInfoMsg",
+      "type": "com.road.yishi.proto.battle.TrialInfoMsg",
+      "source": "3/map/campaign/view/ui/TrailShopItem.as:confirmBack"
     },
     {
       "code": 8583,
@@ -8314,11 +8314,11 @@
     {
       "code": 9506,
       "direction": "send",
-      "name": "C_CASTLE_ATTACK",
+      "name": "OutercityReqMsg",
       "constant": "C_CASTLE_ATTACK",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "message": "OutercityReqMsg",
+      "type": "com.road.yishi.proto.outercity.OutercityReqMsg",
+      "source": "3/map/outercity/manager/OuterCitySocketOutManager.as:setAddAttackCount"
     },
     {
       "code": 9507,

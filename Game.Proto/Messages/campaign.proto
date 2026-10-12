@@ -29,6 +29,11 @@ message AltarCampaignSkillMsg {
   optional int32 consortiaId = 5;
 }
 
+message ArriveAltarReqMsg {
+  optional string uu_id = 1;
+  optional int32 node_id = 2;
+}
+
 message AvatarInfoMsg {
   optional int32 mount_tempId = 1;
   optional bool is_exist = 2;
@@ -73,6 +78,16 @@ message CampaignBufferMsg {
   optional int32 property3 = 5;
 }
 
+message CampaignConfirmMsg {
+  optional string title = 1;
+  optional string body = 2;
+  optional int32 map_id = 3;
+  optional int32 node_id = 4;
+  optional int32 item_tempId = 5;
+  optional int32 item_count = 6;
+  optional int32 type = 7;
+}
+
 message CampaignExitMsg {
   optional int32 result = 1;
   optional int32 player_id = 2;
@@ -89,12 +104,113 @@ message CampaignFogDataReqMsg {
   optional int32 fog_byte = 2;
 }
 
+message CampaignFogMsg {
+  optional int32 row = 1;
+  optional int32 col = 2;
+  repeated bytes for_array = 3;   // nome inferido
+  optional int32 map_tempId = 4;
+}
+
+message CampaignFogUpdateMsg {
+  repeated FogUpdateMsg fog_update = 1;   // nome inferido
+}
+
+message CampaignLoginMsg {
+  optional int32 player_id = 1;
+  optional string server_name = 2;
+}
+
+message CampaignNodeListMsg {
+  repeated CampaignNodeMsg node = 1;   // nome inferido
+}
+
+message CampaignNodeMsg {
+  optional int32 node_id = 1;
+  optional int32 camp_data_id = 2;
+  optional string node_name = 3;
+  optional int32 master_type = 4;
+  optional int32 son_type = 5;
+  optional string pre_node_ids = 6;
+  optional string next_node_ids = 7;
+  optional int32 state = 8;
+  optional int32 refresh_speed = 9;
+  optional int32 pos_x = 10;
+  optional int32 pos_y = 11;
+  optional int32 cur_x = 12;
+  optional int32 cur_y = 13;
+  optional int32 level = 14;
+  optional int32 style_type = 15;
+  optional int32 attack_types = 16;
+  optional int32 name_color = 17;
+  optional int32 size_type = 18;
+  optional int32 toward = 19;
+  optional int32 resource = 20;
+  optional int32 reset_x = 21;
+  optional int32 reset_y = 22;
+  repeated int32 visit_user_ids = 23;   // nome inferido
+  optional int32 fix_type = 24;
+  optional int32 fix_x = 25;
+  optional int32 fix_y = 26;
+  optional int32 hero_tempId = 27;
+  optional int32 handler_range = 28;
+  optional int32 fight_capaity = 29;
+  optional int32 param1 = 30;
+  optional int32 param2 = 31;
+  optional string param3 = 32;
+  optional string param4 = 33;
+  optional string param5 = 34;
+}
+
+message CampaignNodePosRefershListMsg {
+  repeated CampaignNodePosRefershMsg node = 1;   // nome inferido
+}
+
+message CampaignNodePosRefershMsg {
+  optional int32 map_id = 1;
+  optional int32 node_id = 2;
+  optional int32 pos_x = 3;
+  optional int32 pos_y = 4;
+  optional int32 state = 5;
+}
+
+message CampaignNodeSuccMsg {
+  optional int32 node_id = 1;
+}
+
+message CampaignNodeUpdateMsg {
+  optional int32 node_id = 1;
+  optional int32 node_state = 2;
+  optional int32 user_id = 3;
+  repeated int32 visit_user_ids = 4;   // nome inferido
+  repeated int32 user_ids = 5;   // nome inferido
+  optional string uu_id = 6;
+  optional int32 param1 = 7;
+  optional int32 sonType = 8;
+}
+
 message CampaignNotifyMsg {
   optional int32 id = 1;
   optional string scene = 2;
   optional int32 map_id = 3;
   optional string body = 4;
   optional int32 delay = 5;
+}
+
+message CampaignNpcMoveListMsg {
+  repeated CampaignNpcMoveMsg campaign_npc_move = 1;   // nome inferido
+}
+
+message CampaignNpcMoveMsg {
+  optional int32 node_id = 1;
+  optional int32 start_x = 2;
+  optional int32 start_y = 3;
+  optional int32 end_x = 4;
+  optional int32 end_y = 5;
+  optional string show_time = 6;
+  optional string uu_id = 7;
+  optional int32 center_x = 8;
+  optional int32 center_y = 9;
+  optional bool isMove = 10;
 }
 
 message CampaignReportMsg {
@@ -187,12 +303,23 @@ message EnterTowerInfoMsg {
   optional int32 is_double = 3;
 }
 
+message FogUpdateMsg {
+  optional int32 index = 1;
+  optional int32 fog_byte = 2;
+}
+
 message HangupAttackMsg {
   optional int32 attack_id = 1;
   optional string attack_name = 2;
   optional int32 defence_id = 3;
   optional int32 defence_name = 4;
   optional int32 op = 5;
+}
+
+message HangupInfoMsg {
+  optional int32 left_weay = 1;
+  optional bool is_startHangup = 2;
+  optional int32 add_weay = 3;
 }
 
 message HangupStateListMsg {
@@ -258,15 +385,92 @@ message MountInfoMsg {
   optional int32 discount = 13;
 }
 
+message MultiCampaignHpSyncMsg {
+  optional string proxyId = 1;
+  optional int32 mapId = 2;
+  optional int32 nodeId = 3;
+  optional int32 nodeHp = 4;
+  optional int32 nodeTotalHp = 5;
+  repeated MultiPlayerHpSyncMsg player_hp = 6;   // nome inferido
+}
+
+message MultiPlayerHpSyncMsg {
+  optional int32 armyId = 1;
+  optional int32 curHp = 2;
+  optional int32 totalHp = 3;
+}
+
+message NodeLockReqMsg {
+  optional int32 node_id = 1;
+  optional bool lock = 2;
+}
+
+message NPCChaseMsg {
+  optional int32 node_id = 1;
+  optional int32 army_id = 2;
+  optional int32 cur_pos_x = 4;
+  optional int32 cur_pos_y = 5;
+  optional string server_name = 6;
+}
+
+message NPCChatMsg {
+  optional int32 id = 1;
+  optional string content = 2;
+}
+
+message NPCFollowMsg {
+  optional int32 escort_id = 1;
+  optional int32 follow_id = 2;
+  optional int32 cur_posX = 3;
+  optional int32 cur_posY = 4;
+}
+
+message NPCMoveMsg {
+  optional int32 id = 1;
+  optional int32 pos_x = 2;
+  optional int32 pos_y = 3;
+  optional int32 cur_pos_x = 4;
+  optional int32 cur_pos_y = 5;
+}
+
 message OprateReplacemntMsg {
   optional int32 op = 1;
   optional int32 campaign_id = 2;
   optional int32 result = 3;
 }
 
+message PlayerHangupStateListMsg {
+  repeated PlayerHangupStateMsg hanup_state = 1;   // nome inferido
+}
+
+message PlayerHangupStateMsg {
+  optional int32 army_id = 1;
+  optional int32 state = 2;
+}
+
+message PlayerMoveMsg {
+  optional int32 user_id = 1;
+  optional int32 map_id = 2;
+  optional int32 tar_x = 3;
+  optional int32 tar_y = 4;
+  optional bool ismove_camera = 5;
+}
+
+message PlayerNodeStateMsg {
+  optional int32 map_id = 1;
+  optional int32 node_id = 2;
+  optional bool is_stand = 3;
+  optional int32 army_id = 4;
+}
+
 message PosMsg {
   optional int32 x = 1;
   optional int32 y = 2;
+}
+
+message QuickHangupMsg {
+  optional int32 quick_time = 1;
+  optional int32 pay_type = 2;
 }
 
 message RankListRspMsg {
@@ -328,6 +532,16 @@ message TaskCampaignReqMsg {
   optional int32 campaign_id = 2;
 }
 
+message TimeJudgeMsg {
+  optional bool is_add = 1;
+  optional int32 second_count = 2;
+}
+
+message TowerDiedMsg {
+  optional string title = 1;
+  optional string msg = 2;
+}
+
 message TowerInfoMsg {
   optional int32 enter_count = 1;
   optional int32 total_gp = 2;
@@ -357,6 +571,73 @@ message TramcarInfoMsg {
   optional int32 active_time = 3;
   optional int32 count = 4;
   optional int32 multiple = 5;
+}
+
+message WarFieldAttackMsg {
+  optional int32 user_id = 1;
+  optional string server_name = 2;
+  optional string defence_server_name = 3;
+}
+
+message WarFightInfoMsg {
+  optional int32 team_id = 1;
+  optional int32 score = 2;
+  optional int32 order = 3;
+  optional int32 geste = 4;
+  optional int32 hit_count = 5;
+  optional int32 left_time = 6;
+  optional int32 one_count = 7;
+  optional int32 two_count = 8;
+  optional int32 one_score = 9;
+  optional int32 two_score = 10;
+}
+
+message WarMovieMsg {
+  optional int32 score = 1;
+  optional int32 geste = 2;
+  optional bool is_add = 3;
+  optional int32 user_id = 4;
+  optional int32 type = 5;
+  optional string server_name = 6;
+}
+
+message WarReportListMsg {
+  optional int32 one_teamId = 1;
+  optional int32 two_teamId = 2;
+  optional int32 thd_temaId = 3;
+  optional int32 temp_id = 4;
+  optional int32 own_count = 5;
+  optional int32 team_count = 6;
+  optional int32 one_score = 7;
+  optional int32 two_score = 8;
+  optional int32 thd_score = 9;
+  repeated WarReportMsg info = 10;   // nome inferido
+}
+
+message WarReportMsg {
+  optional int32 order = 1;
+  optional string nick_name = 2;
+  optional int32 user_id = 3;
+  optional int32 score = 4;
+  optional int32 hitCount = 5;
+  optional int32 team_id = 6;
+  optional int32 geste = 7;
+  optional string server_name = 8;
+  optional int32 item_count = 9;
+  optional int32 win_geste_count = 10;
+}
+
+message WinConditionsMsg {
+  optional int32 conditions_byte = 1;
+}
+
+message WorldBossBufferMsg {
+  optional int32 type = 1;
+  optional int32 point_value = 2;
+  optional int32 gift_value = 3;
+  optional int32 op = 4;
+  optional int32 result = 5;
+  optional int32 wound = 6;
 }
 
 message WorldBossInfoLoadMsg {

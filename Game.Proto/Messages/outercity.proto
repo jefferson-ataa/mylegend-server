@@ -1,0 +1,42 @@
+// Gerado por Examples/extrair-protos.js a partir do AS3 decompilado.
+// NAO EDITE A MAO: rode o extrator de novo.
+//
+// Reconstruido por engenharia reversa. Numeros, tipos e labels sao exatos;
+// nomes marcados "// nome inferido" sao um chute a partir do camelCase.
+// Ver Docs/10-protos.md.
+
+syntax = "proto2";
+
+package com.road.yishi.proto.outercity;
+
+import "army.proto";
+
+option java_package = "com.road.yishi.proto.outercity";
+message ArmyUpdatedGridMsg {
+  repeated com.road.yishi.proto.army.ArmyMsg updated_army = 1;   // nome inferido
+}
+
+message CastleDefenseRspMsg {
+  optional int32 pos_x = 1;
+  optional int32 pos_y = 2;
+  optional int32 left_time = 3;
+}
+
+message OutercityReqMsg {
+  optional int32 map_id = 1;
+  optional string position = 2;
+  optional string files = 3;
+  repeated string path_array = 4;   // nome inferido
+  optional int32 type = 5;
+  optional int32 attack_count = 6;
+}
+
+message OutercityRspMsg {
+  optional int32 result = 1;
+  optional int32 start_pos_x = 2;
+  optional int32 start_pos_y = 3;
+  optional int32 cur_pos_x = 4;
+  optional int32 cur_pos_y = 5;
+  optional int32 end_pos_x = 6;
+  optional int32 end_pos_y = 7;
+}

@@ -10,6 +10,12 @@ syntax = "proto2";
 package com.road.yishi.proto.worldmap;
 
 option java_package = "com.road.yishi.proto.worldmap";
+message MapPhysicAttackMsg {
+  optional int32 map_id = 1;
+  optional int32 pos_x = 2;
+  optional int32 pos_y = 3;
+}
+
 message PosMoveMsg {
   optional int32 map_id = 1;
   optional int32 army_id = 2;

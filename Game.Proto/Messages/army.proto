@@ -175,6 +175,19 @@ message ComprehendMsg {
   optional int32 template_id = 1;
 }
 
+message CrossArmyListMsg {
+  repeated CrossArmyMsg army_list = 1;   // nome inferido
+}
+
+message CrossArmyMsg {
+  optional int32 army_id = 1;
+  optional int32 player_id = 2;
+  optional int32 cur_pos_x = 3;
+  optional int32 cur_pos_y = 4;
+  optional int32 state = 5;
+  optional string server_name = 6;
+}
+
 message FightPlayerMsg {
   optional int32 player_id = 1;
   optional string nick_name = 2;
@@ -286,6 +299,17 @@ message PawnChangeMsg {
   optional int32 cur_pawnTempId = 1;
   optional int32 tar_pawnTempId = 2;
   optional int32 pay_type = 3;
+}
+
+message PhysicListUpdateMsg {
+  optional string req_grid = 1;
+  repeated WildLandMsg wild_land = 2;   // nome inferido
+  repeated BaseCastleMsg base_castle = 3;   // nome inferido
+}
+
+message PhysicUpdateReqMsg {
+  optional string req_grid = 1;
+  optional int32 map_id = 2;
 }
 
 message PropertyMsg {
