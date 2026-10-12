@@ -1,5 +1,5 @@
 {
-  "gerado": "2026-10-12T00:42:29.537Z",
+  "gerado": "2026-10-12T02:26:32.449Z",
   "fonte": "Examples/mapear-opcodes.js a partir de Decs/ e Proto/",
   "aviso": "Gerado automaticamente. Nao edite a mao.",
   "total": 976,
@@ -583,11 +583,11 @@
     {
       "code": 69,
       "direction": "receive",
-      "name": "U_B_USER_STOP",
+      "name": "UserStopMsg",
       "constant": "U_B_USER_STOP",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "UserStopMsg",
+      "type": "com.road.yishi.proto.battle.UserStopMsg",
+      "source": "2(Legend.swf)/scripts/battle/transaction/BattleStopTransaction.as:handlePackage"
     },
     {
       "code": 72,
@@ -628,11 +628,11 @@
     {
       "code": 77,
       "direction": "receive",
-      "name": "U_B_FIGHT_MODE",
+      "name": "AttackModeMsg",
       "constant": "U_B_FIGHT_MODE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "AttackModeMsg",
+      "type": "com.road.yishi.proto.battle.AttackModeMsg",
+      "source": "2(Legend.swf)/scripts/battle/transaction/AttackModeTransaction.as:configure"
     },
     {
       "code": 78,
@@ -1055,7 +1055,7 @@
       "constant": "U_C_CAMPAIGN_ARMY_UPDATE",
       "message": "ArmyMsg",
       "type": "com.road.yishi.proto.army.ArmyMsg",
-      "source": "3/map/campaign/CampaignSocketManger.as:__campaingArmyInfoHandler"
+      "source": "2(Legend.swf)/scripts/map/internals/transaction/UpdateCampaignArmyTransaction.as:handlePackage"
     },
     {
       "code": 132,
@@ -1091,7 +1091,7 @@
       "constant": "U_C_CAMPAIGN_CARDS",
       "message": "CampaignCardsMsg",
       "type": "com.road.yishi.proto.item.CampaignCardsMsg",
-      "source": "2(Legend.swf)/scripts/yishi/manager/BaseManager.as:__campaignCardsHandler"
+      "source": "2(Legend.swf)/scripts/map/internals/transaction/OpenChestTransaction.as:handlePackage"
     },
     {
       "code": 136,
@@ -1105,11 +1105,11 @@
     {
       "code": 137,
       "direction": "receive",
-      "name": "U_C_CAMPAIGN_REPORT",
+      "name": "CampaignReportMsg",
       "constant": "U_C_CAMPAIGN_REPORT",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "CampaignReportMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignReportMsg",
+      "source": "2(Legend.swf)/scripts/map/internals/transaction/CampaignResultTransaction.as:handlePackage"
     },
     {
       "code": 138,
@@ -1159,11 +1159,11 @@
     {
       "code": 143,
       "direction": "receive",
-      "name": "U_C_PLAY_MOVIE",
+      "name": "PlayerMovieMsg",
       "constant": "U_C_PLAY_MOVIE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "PlayerMovieMsg",
+      "type": "com.road.yishi.proto.player.PlayerMovieMsg",
+      "source": "2(Legend.swf)/scripts/map/space/manager/SpaceSocketManager.as:__playMovieHandler"
     },
     {
       "code": 144,
@@ -1222,11 +1222,11 @@
     {
       "code": 150,
       "direction": "receive",
-      "name": "U_C_SERIAL_ARMY",
+      "name": "ArmyMsg",
       "constant": "U_C_SERIAL_ARMY",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "ArmyMsg",
+      "type": "com.road.yishi.proto.army.ArmyMsg",
+      "source": "2(Legend.swf)/scripts/yishi/manager/ArmyManager.as:__recieveArmyHandler"
     },
     {
       "code": 151,
@@ -1249,38 +1249,38 @@
     {
       "code": 153,
       "direction": "receive",
-      "name": "U_B_ATTACKING",
+      "name": "AttackOrderMsg",
       "constant": "U_B_ATTACKING",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "AttackOrderMsg",
+      "type": "com.road.yishi.proto.battle.AttackOrderMsg",
+      "source": "2(Legend.swf)/scripts/battle/transaction/BattleAttackTransaction.as:configure"
     },
     {
       "code": 154,
       "direction": "receive",
-      "name": "U_B_PREPARE_OVER",
+      "name": "PrepareOverMsg",
       "constant": "U_B_PREPARE_OVER",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "PrepareOverMsg",
+      "type": "com.road.yishi.proto.battle.PrepareOverMsg",
+      "source": "2(Legend.swf)/scripts/battle/transaction/VictoryFailTransaction.as:handle"
     },
     {
       "code": 156,
       "direction": "receive",
-      "name": "U_B_START",
+      "name": "BattleStartMsg",
       "constant": "U_B_START",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "BattleStartMsg",
+      "type": "com.road.yishi.proto.battle.BattleStartMsg",
+      "source": "2(Legend.swf)/scripts/battle/transaction/BattleStartTransaction.as:configure"
     },
     {
       "code": 157,
       "direction": "receive",
-      "name": "U_B_PREPARE",
+      "name": "BattlePrepareMsg",
       "constant": "U_B_PREPARE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "BattlePrepareMsg",
+      "type": "com.road.yishi.proto.battle.BattlePrepareMsg",
+      "source": "2(Legend.swf)/scripts/battle/transaction/CreateGameTransaction.as:initBattleInfo"
     },
     {
       "code": 158,
@@ -1717,11 +1717,11 @@
     {
       "code": 4149,
       "direction": "receive",
-      "name": "U_B_LOAD_RES",
+      "name": "ArmyResMsg",
       "constant": "U_B_LOAD_RES",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "ArmyResMsg",
+      "type": "com.road.yishi.proto.battle.ArmyResMsg",
+      "source": "2(Legend.swf)/scripts/battle/transaction/ReinfoResTransaction.as:configure"
     },
     {
       "code": 4150,
@@ -1946,7 +1946,7 @@
       "constant": "U_C_SYNC_BOSS_HP",
       "message": "WorldBossInfoMsg",
       "type": "com.road.yishi.proto.simple.WorldBossInfoMsg",
-      "source": "3/map/campaign/CampaignSocketManger.as:__syncBossHpHandler"
+      "source": "10/battle/view/ui/RoleShowViewII.as:__syncBossHpHandler"
     },
     {
       "code": 4175,
@@ -2734,11 +2734,11 @@
     {
       "code": 4361,
       "direction": "receive",
-      "name": "U_B_BATTLE_NOTICE",
+      "name": "BattleNoticeMsg",
       "constant": "U_B_BATTLE_NOTICE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "BattleNoticeMsg",
+      "type": "com.road.yishi.proto.battle.BattleNoticeMsg",
+      "source": "2(Legend.swf)/scripts/battle/transaction/BattleNoticeTransaction.as:configure"
     },
     {
       "code": 4368,
@@ -3202,11 +3202,11 @@
     {
       "code": 4435,
       "direction": "receive",
-      "name": "U_C_ADD_BOSS_HP",
+      "name": "BossHpMsg",
       "constant": "U_C_ADD_BOSS_HP",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "BossHpMsg",
+      "type": "com.road.yishi.proto.battle.BossHpMsg",
+      "source": "10/battle/view/ui/RoleShowViewII.as:__addBossHpHandler"
     },
     {
       "code": 4436,
@@ -3607,11 +3607,11 @@
     {
       "code": 4491,
       "direction": "receive",
-      "name": "U_APPELL_GET",
+      "name": "AppellExchangeMsg",
       "constant": "U_APPELL_GET",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "AppellExchangeMsg",
+      "type": "com.road.yishi.proto.player.AppellExchangeMsg",
+      "source": "2(Legend.swf)/scripts/yishi/manager/AppellManager.as:getAppellTip"
     },
     {
       "code": 4492,
@@ -4147,11 +4147,11 @@
     {
       "code": 4600,
       "direction": "receive",
-      "name": "U_C_UPDATE_AWAKE",
+      "name": "AwakeMsg",
       "constant": "U_C_UPDATE_AWAKE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/AcceptProtocolType.as"
+      "message": "AwakeMsg",
+      "type": "com.road.yishi.proto.battle.AwakeMsg",
+      "source": "2(Legend.swf)/scripts/battle/transaction/BattleAwakenTransaction.as:configure"
     },
     {
       "code": 4601,
@@ -5047,10 +5047,10 @@
     {
       "code": 5025,
       "direction": "send",
-      "name": "U_C_CAMPAIGN_ROOM_EXIT",
+      "name": "RoomExitMsg",
       "constant": "U_C_CAMPAIGN_ROOM_EXIT",
-      "message": null,
-      "type": null,
+      "message": "RoomExitMsg",
+      "type": "com.road.yishi.proto.room.RoomExitMsg",
       "source": "2(Legend.swf)/scripts/map/campaign/CampaignSocketOutManager.as:sendReturnCampaignRoom"
     },
     {
@@ -5074,10 +5074,10 @@
     {
       "code": 5028,
       "direction": "send",
-      "name": "U_C_CAMPAIGN_ROOM_INVITE",
+      "name": "RoomReqMsg",
       "constant": "U_C_CAMPAIGN_ROOM_INVITE",
-      "message": null,
-      "type": null,
+      "message": "RoomReqMsg",
+      "type": "com.road.yishi.proto.room.RoomReqMsg",
       "source": "9/scripts/room/net/RoomSocketOuterManager.as:sendRoomInvite"
     },
     {
@@ -5119,19 +5119,19 @@
     {
       "code": 5033,
       "direction": "send",
-      "name": "U_C_CAMPAIGN_CONFIRM",
+      "name": "CampaignReqMsg",
       "constant": "U_C_CAMPAIGN_CONFIRM",
-      "message": null,
-      "type": null,
+      "message": "CampaignReqMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignReqMsg",
       "source": "3/map/net/MapSocketOuterManager.as:sendFrameCallBack"
     },
     {
       "code": 5034,
       "direction": "send",
-      "name": "U_C_CAMPAIGN_ROOM_EDIT",
+      "name": "RoomReqMsg",
       "constant": "U_C_CAMPAIGN_ROOM_EDIT",
-      "message": null,
-      "type": null,
+      "message": "RoomReqMsg",
+      "type": "com.road.yishi.proto.room.RoomReqMsg",
       "source": "9/scripts/room/net/RoomSocketOuterManager.as:updateRoomInfo"
     },
     {
@@ -5146,64 +5146,64 @@
     {
       "code": 5036,
       "direction": "send",
-      "name": "U_C_PLAYER_READY_STATE",
+      "name": "RoomReqMsg",
       "constant": "U_C_PLAYER_READY_STATE",
-      "message": null,
-      "type": null,
+      "message": "RoomReqMsg",
+      "type": "com.road.yishi.proto.room.RoomReqMsg",
       "source": "9/scripts/room/net/RoomSocketOuterManager.as:sendPlayerState"
     },
     {
       "code": 5037,
       "direction": "send",
-      "name": "U_C_ROOM_STATE",
+      "name": "RoomReqMsg",
       "constant": "U_C_ROOM_STATE",
-      "message": null,
-      "type": null,
+      "message": "RoomReqMsg",
+      "type": "com.road.yishi.proto.room.RoomReqMsg",
       "source": "9/scripts/room/net/RoomSocketOuterManager.as:sendRoomState"
     },
     {
       "code": 5038,
       "direction": "send",
-      "name": "U_C_CAMPAIGN_SYSTEM_ARMY",
+      "name": "CampaignReqMsg",
       "constant": "U_C_CAMPAIGN_SYSTEM_ARMY",
-      "message": null,
-      "type": null,
+      "message": "CampaignReqMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignReqMsg",
       "source": "2(Legend.swf)/scripts/map/campaign/CampaignSocketOutManager.as:questCampaignAllEnemy"
     },
     {
       "code": 5039,
       "direction": "send",
-      "name": "U_C_CAMPAIGN_ENTER",
+      "name": "CampaignReqMsg",
       "constant": "U_C_CAMPAIGN_ENTER",
-      "message": null,
-      "type": null,
+      "message": "CampaignReqMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignReqMsg",
       "source": "13/scripts/net/SingWarSocketSendManager.as:sendStartCampaignScene"
     },
     {
       "code": 5120,
       "direction": "send",
-      "name": "U_C_CAMPAIGN_EXIT",
+      "name": "RoomExitMsg",
       "constant": "U_C_CAMPAIGN_EXIT",
-      "message": null,
-      "type": null,
+      "message": "RoomExitMsg",
+      "type": "com.road.yishi.proto.room.RoomExitMsg",
       "source": "2(Legend.swf)/scripts/map/campaign/CampaignSocketOutManager.as:sendExitCampaignScene"
     },
     {
       "code": 5121,
       "direction": "send",
-      "name": "U_C_CAMPAIGN_ARMY",
+      "name": "CampaignReqMsg",
       "constant": "U_C_CAMPAIGN_ARMY",
-      "message": null,
-      "type": null,
+      "message": "CampaignReqMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignReqMsg",
       "source": "3/map/net/MapSocketOuterManager.as:sendSelectCampaignArmy"
     },
     {
       "code": 5122,
       "direction": "send",
-      "name": "U_C_CAMPAIGN_TAKE_CARD",
+      "name": "CampaignReqMsg",
       "constant": "U_C_CAMPAIGN_TAKE_CARD",
-      "message": null,
-      "type": null,
+      "message": "CampaignReqMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignReqMsg",
       "source": "2(Legend.swf)/scripts/map/campaign/CampaignSocketOutManager.as:sendCampaignCard"
     },
     {
@@ -5218,28 +5218,28 @@
     {
       "code": 5124,
       "direction": "send",
-      "name": "U_C_CAMPAIGN_SYNCPOS",
+      "name": "PosMoveMsg",
       "constant": "U_C_CAMPAIGN_SYNCPOS",
-      "message": null,
-      "type": null,
+      "message": "PosMoveMsg",
+      "type": "com.road.yishi.proto.worldmap.PosMoveMsg",
       "source": "3/map/net/MapSocketOuterManager.as:sendCampaignArmyMove"
     },
     {
       "code": 5125,
       "direction": "send",
-      "name": "U_C_CAMPAIGN_ARRIVE",
+      "name": "CampaignReqMsg",
       "constant": "U_C_CAMPAIGN_ARRIVE",
-      "message": null,
-      "type": null,
+      "message": "CampaignReqMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignReqMsg",
       "source": "3/map/net/MapSocketOuterManager.as:sendCampaignArrive"
     },
     {
       "code": 5126,
       "direction": "send",
-      "name": "U_C_CAMPAIGN_FOG_UPDATE",
+      "name": "CampaignFogDataListReqMsg",
       "constant": "U_C_CAMPAIGN_FOG_UPDATE",
-      "message": null,
-      "type": null,
+      "message": "CampaignFogDataListReqMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignFogDataListReqMsg",
       "source": "2(Legend.swf)/scripts/map/campaign/CampaignSocketOutManager.as:sendUpdateFogData"
     },
     {
@@ -5263,10 +5263,10 @@
     {
       "code": 5129,
       "direction": "send",
-      "name": "U_C_DROPITEM_TAKE",
+      "name": "CampaignReqMsg",
       "constant": "U_C_DROPITEM_TAKE",
-      "message": null,
-      "type": null,
+      "message": "CampaignReqMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignReqMsg",
       "source": "2(Legend.swf)/scripts/map/campaign/CampaignSocketOutManager.as:getFallChest"
     },
     {
@@ -5650,10 +5650,10 @@
     {
       "code": 5180,
       "direction": "send",
-      "name": "U_C_CAMPAIGN_FINISH",
+      "name": "CampaignReqMsg",
       "constant": "U_C_CAMPAIGN_FINISH",
-      "message": null,
-      "type": null,
+      "message": "CampaignReqMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignReqMsg",
       "source": "2(Legend.swf)/scripts/map/campaign/CampaignSocketOutManager.as:sendCampaignFinish"
     },
     {
@@ -5731,10 +5731,10 @@
     {
       "code": 8196,
       "direction": "send",
-      "name": "C_NODE_LOCKSTATE",
+      "name": "NodeLockReqMsg",
       "constant": "C_NODE_LOCKSTATE",
-      "message": null,
-      "type": null,
+      "message": "NodeLockReqMsg",
+      "type": "com.road.yishi.proto.campaign.NodeLockReqMsg",
       "source": "3/map/net/MapSocketOuterManager.as:sendAlertState"
     },
     {
@@ -6037,10 +6037,10 @@
     {
       "code": 8255,
       "direction": "send",
-      "name": "C_PLAYER_REINFORCE",
+      "name": "CampaignNodeMsg",
       "constant": "C_PLAYER_REINFORCE",
-      "message": null,
-      "type": null,
+      "message": "CampaignNodeMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignNodeMsg",
       "source": "3/map/net/MapSocketOuterManager.as:sendReinforce"
     },
     {
@@ -6334,10 +6334,10 @@
     {
       "code": 8296,
       "direction": "send",
-      "name": "C_ENTER_TOWER",
+      "name": "EnterTowerInfoMsg",
       "constant": "C_ENTER_TOWER",
-      "message": null,
-      "type": null,
+      "message": "EnterTowerInfoMsg",
+      "type": "com.road.yishi.proto.campaign.EnterTowerInfoMsg",
       "source": "9/scripts/room/net/RoomSocketOuterManager.as:enterTowerInfo"
     },
     {
@@ -6361,10 +6361,10 @@
     {
       "code": 8299,
       "direction": "send",
-      "name": "C_TOWER_RESET",
+      "name": "TowerInfoReqMsg",
       "constant": "C_TOWER_RESET",
-      "message": null,
-      "type": null,
+      "message": "TowerInfoReqMsg",
+      "type": "com.road.yishi.proto.campaign.TowerInfoReqMsg",
       "source": "9/scripts/room/net/RoomSocketOuterManager.as:resetTowerInfo"
     },
     {
@@ -6491,7 +6491,7 @@
       "constant": "C_ENTER_WARFIELD",
       "message": "WorldBossMsg",
       "type": "com.road.yishi.proto.worldmap.WorldBossMsg",
-      "source": "2(Legend.swf)/scripts/yishi/manager/BaseManager.as:__warFightRemainNumber"
+      "source": "13/scripts/net/SingWarSocketSendManager.as:enterWarfield"
     },
     {
       "code": 8333,
@@ -6586,10 +6586,10 @@
     {
       "code": 8344,
       "direction": "send",
-      "name": "C_ROOM_PWDCHANGE",
+      "name": "RoomEditMsg",
       "constant": "C_ROOM_PWDCHANGE",
-      "message": null,
-      "type": null,
+      "message": "RoomEditMsg",
+      "type": "com.road.yishi.proto.room.RoomEditMsg",
       "source": "9/scripts/room/net/RoomSocketOuterManager.as:sendLockCampaignRoom"
     },
     {
@@ -6613,10 +6613,10 @@
     {
       "code": 8352,
       "direction": "send",
-      "name": "C_USER_PIN_CHECK",
+      "name": "UserPin",
       "constant": "C_USER_PIN_CHECK",
-      "message": null,
-      "type": null,
+      "message": "UserPin",
+      "type": "com.road.yishi.proto.player.UserPin",
       "source": "15/scripts/task/net/TaskSocketSendManager.as:sendPhoneTaskCode"
     },
     {
@@ -7189,19 +7189,19 @@
     {
       "code": 8548,
       "direction": "send",
-      "name": "C_PLAYER_REFAIRE",
+      "name": "GuildMsg",
       "constant": "C_PLAYER_REFAIRE",
-      "message": null,
-      "type": null,
+      "message": "GuildMsg",
+      "type": "com.road.yishi.proto.guildcampaign.GuildMsg",
       "source": "3/map/net/MapSocketOuterManager.as:gvgPlayerFight"
     },
     {
       "code": 8549,
       "direction": "send",
-      "name": "ARRIVE_ALTAR",
+      "name": "ArriveAltarReqMsg",
       "constant": "ARRIVE_ALTAR",
-      "message": null,
-      "type": null,
+      "message": "ArriveAltarReqMsg",
+      "type": "com.road.yishi.proto.campaign.ArriveAltarReqMsg",
       "source": "3/map/net/MapSocketOuterManager.as:sendNpcArrive"
     },
     {
@@ -7414,10 +7414,10 @@
     {
       "code": 8599,
       "direction": "send",
-      "name": "C_CHECK_WARFIELD_COUNT",
+      "name": "CampaignReqMsg",
       "constant": "C_CHECK_WARFIELD_COUNT",
-      "message": null,
-      "type": null,
+      "message": "CampaignReqMsg",
+      "type": "com.road.yishi.proto.campaign.CampaignReqMsg",
       "source": "13/scripts/net/SingWarSocketSendManager.as:sendRequestPvpRemainNumber"
     },
     {
@@ -7963,11 +7963,11 @@
     {
       "code": 8727,
       "direction": "send",
-      "name": "C_PET_CHALLENGE_END_BATTLE",
+      "name": "BattleReqMsg",
       "constant": "C_PET_CHALLENGE_END_BATTLE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "message": "BattleReqMsg",
+      "type": "com.road.yishi.proto.battle.BattleReqMsg",
+      "source": "10/battle/net/BattleSocketOuterManager.as:sendEndBattle"
     },
     {
       "code": 8728,
@@ -8458,11 +8458,11 @@
     {
       "code": 10007,
       "direction": "send",
-      "name": "U_B_USER_LOADOVER",
+      "name": "LoadOverMsg",
       "constant": "U_B_USER_LOADOVER",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "message": "LoadOverMsg",
+      "type": "com.road.yishi.proto.battle.LoadOverMsg",
+      "source": "2(Legend.swf)/scripts/yishi/service/managers/SocketSendManager.as:sendLoadOverByType"
     },
     {
       "code": 10008,
@@ -8498,25 +8498,25 @@
       "constant": "U_B_QTE",
       "message": null,
       "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "source": "10/battle/net/BattleSocketOuterManager.as:sendQTE"
     },
     {
       "code": 10016,
       "direction": "send",
-      "name": "U_B_FIGHT_MODE",
+      "name": "AttackModeMsg",
       "constant": "U_B_FIGHT_MODE",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "message": "AttackModeMsg",
+      "type": "com.road.yishi.proto.battle.AttackModeMsg",
+      "source": "10/battle/net/BattleSocketOuterManager.as:sendFightMode"
     },
     {
       "code": 10018,
       "direction": "send",
-      "name": "B_REINFORCE_LOADOVER",
+      "name": "LoadOverMsg",
       "constant": "B_REINFORCE_LOADOVER",
-      "message": null,
-      "type": null,
-      "source": "yishi/datas/consant/ProtocolType.as"
+      "message": "LoadOverMsg",
+      "type": "com.road.yishi.proto.battle.LoadOverMsg",
+      "source": "2(Legend.swf)/scripts/yishi/service/managers/SocketSendManager.as:sendLoadOverByType"
     },
     {
       "code": 10020,
