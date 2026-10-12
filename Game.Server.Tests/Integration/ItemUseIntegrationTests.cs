@@ -84,7 +84,7 @@ public class ItemUseIntegrationTests
     private static async Task UseAsync(TestUserDatabase database, GamePlayer player, int pos)
     {
         await using var scope = database.Services.CreateAsyncScope();
-        var creator = new ItemCreator(scope.ServiceProvider.GetRequiredService<UserDbContext>(), TestRules.Default, NullLogger<ItemCreator>.Instance);
+        var creator = new ItemCreator(scope.ServiceProvider.GetRequiredService<UserDbContext>(), TestRules.Default, new Random(0), NullLogger<ItemCreator>.Instance);
 
         await Handler(creator).HandleAsync(Client(player), TestPacketHeader.For(Opcode.ItemUse), new ItemUseMsg { Pos = pos, Count = 1, BagType = 1 });
     }

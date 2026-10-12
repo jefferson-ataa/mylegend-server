@@ -120,7 +120,9 @@ public sealed record GameRules(
         Rule<string> ObtainedSeparator,
         Rule<bool> PackGoldCappedByMax,
         Rule<string> ObtainedGoldFormat,
-        Rule<string> ObtainedGiftTokenFormat);
+        Rule<string> ObtainedGiftTokenFormat,
+        Rule<IReadOnlyList<int>> RandomSkillAttributeTypes,
+        Rule<IReadOnlyList<int>> RandomSkillLevels);
 
     public sealed record OuterCityRules(Rule<string> LandNameFormat, Rule<bool> LandsYieldGold);
 

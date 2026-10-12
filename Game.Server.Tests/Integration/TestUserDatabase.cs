@@ -45,6 +45,7 @@ internal sealed class TestUserDatabase : IAsyncDisposable
             .AddLogging()
             .AddDbContext<UserDbContext>(options => options.UseSqlServer(connectionString))
             .AddSingleton(TimeProvider.System)
+            .AddSingleton(new Random(0))
             .AddSingleton(StarterTemplates())
             .AddSingleton(TestRules.Default)
             .AddSingleton(TestCampaignNodes.Default)

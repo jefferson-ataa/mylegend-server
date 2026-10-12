@@ -594,6 +594,27 @@
       "status": "observed",
       "description": "Bound diamonds (gift_token, GradeDropInfo -500) entry of the obtainedMessage list; {0} is the amount.",
       "source": "Capture Records/2026-10-11/22-53-47 #633 \"Diamante vinculado x2\" (the template -500 is named \"Diamante Vinculado\", so the message is not the TemplateName)."
+    },
+    "randomSkillAttributeTypes": {
+      "value": [
+        4,
+        5,
+        6,
+        9
+      ],
+      "status": "inferred",
+      "description": "Attribute types (SkillTempInfo.SonType: 4 leadership, 5 physique, 6 attack, 9 resistance) of the random_skill_1 drawn for new equipment (MasterType 1, RandomSkillCount > 0) without DefaultSkill.",
+      "source": "Equipment without DefaultSkill in the captures: ring 1070002 got 70604 \"ATQ+9\" (Records/2026-10-11/22-53-47 #631) and 70502 \"Fisico +2\" (Records/2026-10-11/16-15-30 #37), emblem 1080002 got 70503 \"Fisico +3\" (#631) and 70904 \"Resistencia +9\" (16-15-30 #36), Banshee feathers 1080012 got 70403 \"Lideranca +3\" (16-15-30 #36). The table the original drew from is not in the client nor in tempinfos; the pool keeps only the attribute types and levels seen (skill 70000 + type x 100 + level, Docs/29 §2)."
+    },
+    "randomSkillLevels": {
+      "value": [
+        2,
+        3,
+        4
+      ],
+      "status": "inferred",
+      "description": "Levels (last two digits of the skill id) of the random_skill_1 drawn for new equipment without DefaultSkill; type and level are drawn uniformly.",
+      "source": "Equipment without DefaultSkill in the captures: ring 1070002 got 70604 \"ATQ+9\" (Records/2026-10-11/22-53-47 #631) and 70502 \"Fisico +2\" (Records/2026-10-11/16-15-30 #37), emblem 1080002 got 70503 \"Fisico +3\" (#631) and 70904 \"Resistencia +9\" (16-15-30 #36), Banshee feathers 1080012 got 70403 \"Lideranca +3\" (16-15-30 #36). The table the original drew from is not in the client nor in tempinfos; the pool keeps only the attribute types and levels seen (skill 70000 + type x 100 + level, Docs/29 §2)."
     }
   }
 }

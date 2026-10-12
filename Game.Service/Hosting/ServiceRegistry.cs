@@ -36,6 +36,7 @@ internal static class ServiceRegistry
             .AddSingleton(CampaignScripts.LoadDefault())
             .AddSingleton(OuterCityLands.LoadDefault())
             .AddSingleton(TimeProvider.System)
+            .AddSingleton(Random.Shared)
             .AddSingleton<TemplateCatalog>()
             .AddSingleton<PacketHandlerRegistry>()
             .AddSingleton<PlayerLoadPipeline>()

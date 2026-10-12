@@ -9,8 +9,12 @@ using Microsoft.Extensions.Logging;
 
 namespace Game.Server.Logic;
 
-public sealed class ItemCreator(UserDbContext database, GameRules rules, ILogger<ItemCreator> logger)
+public sealed class ItemCreator(UserDbContext database, GameRules rules, Random random, ILogger<ItemCreator> logger)
 {
+    private const int EquipmentMasterType = 1;
+    private const int RandomSkillBase = 70000;
+    private const int RandomSkillTypeStep = 100;
+
     public async Task<PlayerItems.Item?> CreateInBagAsync(
         GamePlayer player,
         ItemTempInfo template,
@@ -33,7 +37,7 @@ public sealed class ItemCreator(UserDbContext database, GameRules rules, ILogger
             Pos = pos,
             Count = count,
             Bind = bind,
-            RandomSkill1 = int.TryParse(template.DefaultSkill, NumberStyles.None, CultureInfo.InvariantCulture, out var skill) ? skill : 0,
+            RandomSkill1 = RandomSkill(template),
         };
 
         database.Items.Add(row);
@@ -50,5 +54,23 @@ public sealed class ItemCreator(UserDbContext database, GameRules rules, ILogger
             item.Pos);
 
         return item;
+    }
+
+    internal int RandomSkill(ItemTempInfo template)
+    {
+        if (int.TryParse(template.DefaultSkill, NumberStyles.None, CultureInfo.InvariantCulture, out var skill))
+        {
+            return skill;
+        }
+
+        if (template.MasterType != EquipmentMasterType || template.RandomSkillCount <= 0)
+        {
+            return 0;
+        }
+
+        var types = rules.Items.RandomSkillAttributeTypes.Value;
+        var levels = rules.Items.RandomSkillLevels.Value;
+
+        return RandomSkillBase + types[random.Next(types.Count)] * RandomSkillTypeStep + levels[random.Next(levels.Count)];
     }
 }
