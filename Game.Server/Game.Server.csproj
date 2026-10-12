@@ -16,7 +16,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <None Include="..\Data\game-rules.json;..\Data\opcodes.json" LinkBase="Data" CopyToOutputDirectory="PreserveNewest" />
+      <None Include="..\Data\game-rules.json;..\Data\opcodes.json;..\Data\campaign-nodes.json" LinkBase="Data" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
     <ItemGroup>
