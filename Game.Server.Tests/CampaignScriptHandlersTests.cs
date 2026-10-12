@@ -158,7 +158,7 @@ public class CampaignScriptHandlersTests
         return opcodes;
     }
 
-    private static CampaignScriptPackets Packets() => new(TestCampaignNodes.Default, NullLogger<CampaignScriptPackets>.Instance);
+    private static CampaignScriptPackets Packets() => TestCampaignNodes.ScriptPackets();
 
     private static async Task ArriveAsync(GamePlayer player, int campDataId)
     {

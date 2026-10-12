@@ -1,6 +1,7 @@
 using com.road.yishi.proto.army;
 using Game.Database.Templates;
 using Game.Database.Templates.Entities;
+using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
 
@@ -43,6 +44,63 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
             PetName = "",
         };
     }
+
+    public MapUpdatedMsg Updated(GamePlayer player, int state)
+    {
+        var profile = player.Profile;
+        var castle = player.Castle;
+        var hero = rules.Hero;
+
+        return new MapUpdatedMsg
+        {
+            UpdatedType = (int)MapUpdateType.Army,
+            Army = new ArmyMsg
+            {
+                ArmyId = player.PlayerId,
+                PlayerId = player.PlayerId,
+                NickName = profile.NickName,
+                MapId = castle.MapId,
+                CurPosX = castle.PosX + hero.ArmyHomeOffsetX.Value,
+                CurPosY = castle.PosY + hero.ArmyHomeOffsetY.Value,
+                State = state,
+                Type = hero.ArmyType.Value,
+                ConsortiaId = 0,
+                ConsortiaName = "",
+                fightingCapacity = 0,
+                gpOrder = 0,
+                Grades = profile.Grades,
+                Arm = "",
+                Cloth = "",
+                Job = templates.Get<GameHeroTempInfo>(profile.Pic).Job,
+                ChangeSharp = 0,
+                herotempId = profile.Pic,
+                Geste = 0,
+                IsVip = false,
+                VipType = 0,
+                mounttempId = 0,
+                MountGrade = 0,
+                Wing = "",
+                Hat = "",
+                FashionArm = "",
+                FashionCloth = "",
+                Hide = false,
+                Appellid = 0,
+                FateSkills = "",
+                pettempId = 0,
+                PetQuqlity = 0,
+                PetName = "",
+            },
+        };
+    }
+
+    public static ArmyMsg CampaignPosition(GamePlayer player, int state) => new()
+    {
+        ArmyId = player.PlayerId,
+        PlayerId = player.PlayerId,
+        CurPosX = player.Campaign.PosX,
+        CurPosY = player.Campaign.PosY,
+        State = state,
+    };
 
     public SimpleHeroInfoMsg Hero(GamePlayer player)
     {

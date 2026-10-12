@@ -67,7 +67,7 @@ public class CastleTutorialQuestsTests
     }
 
     private static Task AcceptAsync(GamePlayer player, params int[] questIds) =>
-        new QuestAddHandler(TestTemplates.Catalog(), TestRules.Default, TimeProvider.System, new QuestPackets(TimeProvider.System), TestCampaignNodes.Scripts, new CampaignScriptPackets(TestCampaignNodes.Default, NullLogger<CampaignScriptPackets>.Instance), NullLogger<QuestAddHandler>.Instance)
+        new QuestAddHandler(TestTemplates.Catalog(), TestRules.Default, TimeProvider.System, new QuestPackets(TimeProvider.System), TestCampaignNodes.Scripts, TestCampaignNodes.ScriptPackets(), NullLogger<QuestAddHandler>.Instance)
             .HandleAsync(Client(player), TestPacketHeader.For(Opcode.QuestAdd), new QuestAddedMsg { QuestIds = questIds })
             .AsTask();
 

@@ -58,6 +58,7 @@ internal sealed class TestUserDatabase : IAsyncDisposable
             .AddSingleton<BuildQueuePackets>()
             .AddSingleton<QuestPackets>()
             .AddSingleton<CampaignScriptPackets>()
+            .AddSingleton<BattlePackets>()
             .AddSingleton<PlayerPackets>()
             .AddSingleton<ArmyPackets>()
             .AddSingleton<LoginPackets>()

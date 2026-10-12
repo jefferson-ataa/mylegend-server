@@ -71,7 +71,31 @@ public sealed class CampaignScripts
         int CampDataId = 0,
         int State = 0,
         int Flag = 0,
-        int MapId = 0);
+        int MapId = 0,
+        int BattleType = 0,
+        int PlayerLivingId = 0,
+        int PlayerPos = 0,
+        int PlayerCastTime = 0,
+        IReadOnlyList<BattleSoldier>? Soldiers = null,
+        IReadOnlyList<BattleHero>? Heroes = null,
+        int GpBonus = 0);
+
+    public sealed record BattleSoldier(int LivingId, int TempId, int Type, int Side, int Pos, int Hp, int CastTime, IReadOnlyList<int> SkillIds);
+
+    public sealed record BattleHero(
+        int HeroId,
+        int LivingId,
+        int TempId,
+        int Type,
+        string NickName,
+        int Grade,
+        int Side,
+        int Pos,
+        int Hp,
+        int Captain,
+        string Res,
+        int CastTime,
+        IReadOnlyList<int> SkillIds);
 
     public sealed record PlotLine(int Index, int Direction, bool Player, int RoleId, string RoleName, string Event, string Param, string Text, int DelayTime);
 

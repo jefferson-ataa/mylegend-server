@@ -8,16 +8,20 @@ using Microsoft.Extensions.Logging;
 
 namespace Game.Server.Packets.Sending;
 
-public sealed class CampaignScriptPackets(CampaignNodes campaignNodes, ILogger<CampaignScriptPackets> logger)
+public sealed class CampaignScriptPackets(
+    CampaignNodes campaignNodes,
+    ArmyPackets armyPackets,
+    BattlePackets battlePackets,
+    ILogger<CampaignScriptPackets> logger)
 {
     private const string CampaignScene = "CAMPAIGN_MAP_SCENE";
     private const string FlickerMovie = "FLICKER";
 
-    public void Send(GamePlayer player, IEnumerable<CampaignScripts.ScriptAction> actions)
+    public void Send(GamePlayer player, int campDataId, IEnumerable<CampaignScripts.ScriptAction> actions)
     {
         foreach (var action in actions)
         {
-            Send(player, action);
+            Send(player, campDataId, action);
         }
     }
 
@@ -36,7 +40,7 @@ public sealed class CampaignScriptPackets(CampaignNodes campaignNodes, ILogger<C
         });
     }
 
-    private void Send(GamePlayer player, CampaignScripts.ScriptAction action)
+    private void Send(GamePlayer player, int campDataId, CampaignScripts.ScriptAction action)
     {
         var campaign = player.Campaign;
 
@@ -85,6 +89,20 @@ public sealed class CampaignScriptPackets(CampaignNodes campaignNodes, ILogger<C
                 var escortId = NodeId(campaign.MapId, action.CampDataId);
                 _ = player.SendAsync(Opcode.NpcFollow, new NPCFollowMsg { EscortId = escortId, FollowId = player.PlayerId, curposX = campaign.PosX, curposY = campaign.PosY });
                 _ = player.SendAsync(Opcode.NpcMove, new NPCMoveMsg { Id = escortId, CurPosX = campaign.PosX, CurPosY = campaign.PosY });
+                break;
+
+            case CampaignActionType.Battle:
+                var fight = player.Battle.Start(campaign.MapId, campDataId, action);
+                _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Fighting));
+                _ = player.SendAsync(Opcode.CampaignNodeUpdate, new CampaignNodeUpdateMsg
+                {
+                    NodeId = NodeId(campaign.MapId, campDataId),
+                    NodeState = (int)CampaignNodeState.Fighting,
+                    UserId = player.PlayerId,
+                    Param1 = 0,
+                });
+                _ = player.SendAsync(Opcode.CampaignArmy, ArmyPackets.CampaignPosition(player, (int)ArmyState.Fighting));
+                _ = player.SendAsync(Opcode.BattlePrepare, battlePackets.Prepare(player, fight));
                 break;
 
             default:
