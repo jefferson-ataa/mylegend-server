@@ -43,6 +43,9 @@ internal static class TestTemplates
         Quest(9, 400, isLeague: true),
         Quest(10, 500, pre: "999"),
         Quest(11, 600, gp: 20000),
+        Quest(12, 45, pre: "40", gold: 1000, gp: 6000),
+        Quest(13, 50, pre: "45", gold: 1000, gp: 4000),
+        Quest(14, 51, pre: "50", gold: 1000, gp: 3000),
     ];
 
     internal static readonly QuestConditionInfo[] QuestConditions =
@@ -55,6 +58,9 @@ internal static class TestTemplates
         new() { RowNumber = 6, TemplateId = 82, CondictionType = 27, Para1 = "2100001", Para2 = 8 },
         new() { RowNumber = 7, TemplateId = 500, CondictionType = 999 },
         new() { RowNumber = 8, TemplateId = 600, CondictionType = 23, Para1 = "0" },
+        new() { RowNumber = 31, TemplateId = 45, CondictionType = 23, Para1 = "18000", Para2 = 1 },
+        new() { RowNumber = 32, TemplateId = 50, CondictionType = 23, Para1 = "19000", Para2 = 1 },
+        new() { RowNumber = 33, TemplateId = 51, CondictionType = 2, Para1 = "901", Para2 = 2 },
     ];
 
     internal static readonly UpGradeTempInfo[] Upgrades =
