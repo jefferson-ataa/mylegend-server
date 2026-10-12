@@ -22,6 +22,13 @@ public sealed class ItemsSaver(UserDbContext database) : IPlayerSaver<PlayerItem
                 .Modified(nameof(Item.BagType), nameof(Item.ObjectId), nameof(Item.Pos), nameof(Item.Count));
         }
 
-        return null;
+        var deleted = items.Removed.ToList();
+
+        foreach (var itemId in deleted)
+        {
+            database.Items.Remove(new Item { Id = itemId });
+        }
+
+        return deleted.Count == 0 ? null : () => items.MarkDeleted(deleted);
     }
 }

@@ -96,6 +96,8 @@ internal static class TestTemplates
         new() { RowNumber = 4, TemplateId = 1042002, TemplateName = "Casaco de Batalha", MasterType = 1, SonType = 104, Sexs = 2, Job = "2", NeedGrades = 1, MaxCount = 1, Defence = 19, MagicDefence = 19, Avata = "/hunter_body023", DefaultSkill = "70402", RandomSkillCount = 1 },
         new() { RowNumber = 5, TemplateId = 1070002, TemplateName = "Anel Verde", MasterType = 1, SonType = 107, Sexs = 2, Job = "0", NeedGrades = 3, MaxCount = 1, Live = 30, RandomSkillCount = 1 },
         new() { RowNumber = 6, TemplateId = 2060201, TemplateName = "Pacote do Nv. 5", MasterType = 2, SonType = 298, Job = "2", NeedGrades = 5, MaxCount = 1, Property1 = 90205 },
+        new() { RowNumber = 7, TemplateId = 2060202, TemplateName = "Pacote do Nv. 10", MasterType = 2, SonType = 298, Job = "2", NeedGrades = 10, MaxCount = 1, Property1 = 90210 },
+        new() { RowNumber = 8, TemplateId = 1080002, TemplateName = "Emblema Brilhante", MasterType = 1, SonType = 108, Sexs = 2, Job = "1,2", NeedGrades = 8, MaxCount = 1, Attack = 12, RandomSkillCount = 1 },
     ];
 
     internal static readonly QuestGoods[] TutorialQuestGoods =
@@ -106,6 +108,15 @@ internal static class TestTemplates
         new() { RowNumber = 4, TemplateId = 45, RewardItemID = 2060101, RewardItemCount = 1, ToJob = 1 },
         new() { RowNumber = 5, TemplateId = 45, RewardItemID = 2060201, RewardItemCount = 1, ToJob = 2 },
         new() { RowNumber = 6, TemplateId = 45, RewardItemID = 2060301, RewardItemCount = 1, ToJob = 3 },
+    ];
+
+    internal static readonly GradeDropInfo[] GradeDrops =
+    [
+        new() { RowNumber = 36, DropId = 90205, Grade = 5, TemplateId = -100, Data = 3000, Job = 2 },
+        new() { RowNumber = 37, DropId = 90205, Grade = 5, TemplateId = -500, Data = 2, Job = 2 },
+        new() { RowNumber = 38, DropId = 90205, Grade = 5, TemplateId = 2060202, Data = 1, Job = 2 },
+        new() { RowNumber = 39, DropId = 90205, Grade = 5, TemplateId = 1080002, Data = 1, Job = 2 },
+        new() { RowNumber = 40, DropId = 90205, Grade = 5, TemplateId = 1070002, Data = 1, Job = 2 },
     ];
 
     internal static readonly SkillPropertyTempInfo[] SkillProperties =
@@ -161,6 +172,7 @@ internal static class TestTemplates
                 : entity.ClrType == typeof(ItemTempInfo) ? [.. Items]
                 : entity.ClrType == typeof(SkillPropertyTempInfo) ? [.. SkillProperties]
                 : entity.ClrType == typeof(QuestGoods) ? [.. questGoods ?? []]
+                : entity.ClrType == typeof(GradeDropInfo) ? [.. GradeDrops]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;

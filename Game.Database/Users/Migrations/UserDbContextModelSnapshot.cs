@@ -331,6 +331,9 @@ namespace Game.Database.Users.Migrations
                     b.Property<int>("Gp")
                         .HasColumnType("int");
 
+                    b.Property<int>("GradeProcess")
+                        .HasColumnType("int");
+
                     b.Property<int>("Grades")
                         .HasColumnType("int");
 

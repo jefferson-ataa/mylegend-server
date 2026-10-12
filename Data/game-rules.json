@@ -576,6 +576,24 @@
       "status": "observed",
       "description": "Separator of the obtainedMessage list.",
       "source": "Capture Records/2026-10-11/22-53-47 #633."
+    },
+    "packGoldCappedByMax": {
+      "value": true,
+      "status": "inferred",
+      "description": "When true, the gold of a level pack (GradeDropInfo -100) stops at the castle gold_max, as quest rewards do.",
+      "source": "Capture Records/2026-10-11/22-53-47 #630: 873 + 3000 = 3873 under the 10000 max, so the capture does not show the cap; same choice as quests.rewardGoldCappedByMax."
+    },
+    "obtainedGoldFormat": {
+      "value": "{0} ouro",
+      "status": "observed",
+      "description": "Gold entry of the obtainedMessage list; {0} is the amount with thousands separators (#,0).",
+      "source": "Capture Records/2026-10-11/22-53-47 #633 \"3,000 ouro\"."
+    },
+    "obtainedGiftTokenFormat": {
+      "value": "Diamante vinculado x{0}",
+      "status": "observed",
+      "description": "Bound diamonds (gift_token, GradeDropInfo -500) entry of the obtainedMessage list; {0} is the amount.",
+      "source": "Capture Records/2026-10-11/22-53-47 #633 \"Diamante vinculado x2\" (the template -500 is named \"Diamante Vinculado\", so the message is not the TemplateName)."
     }
   }
 }

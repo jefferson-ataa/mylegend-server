@@ -18,7 +18,8 @@ public sealed class PlayerProfile(
     int noviceProcess,
     byte[] questSite,
     int loginState,
-    string fastKey = "") : PlayerComponent
+    string fastKey = "",
+    int gradeProcess = 0) : PlayerComponent
 {
     public string NickName { get; } = nickName;
 
@@ -38,7 +39,9 @@ public sealed class PlayerProfile(
 
     public int Point { get; } = point;
 
-    public int GiftToken { get; } = giftToken;
+    public int GiftToken { get; private set; } = giftToken;
+
+    public int GradeProcess { get; private set; } = gradeProcess;
 
     public int NoviceProcess { get; private set; } = noviceProcess;
 
@@ -47,6 +50,18 @@ public sealed class PlayerProfile(
     public int LoginState { get; private set; } = loginState;
 
     public string FastKey { get; private set; } = fastKey;
+
+    public void EarnGiftToken(int amount)
+    {
+        GiftToken = (int)Math.Min((long)GiftToken + amount, int.MaxValue);
+        Changed();
+    }
+
+    public void OpenGradePack(int grade)
+    {
+        GradeProcess |= 1 << grade;
+        Changed();
+    }
 
     public int GainExperience(TemplateCatalog templates, int experience, bool discardAtMaxLevel)
     {

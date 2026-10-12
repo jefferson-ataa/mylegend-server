@@ -28,6 +28,8 @@ public sealed class Player
 
     public int GiftToken { get; set; }
 
+    public int GradeProcess { get; set; }
+
     public int NoviceProcess { get; set; }
 
     public byte[] QuestSite { get; set; } = [];

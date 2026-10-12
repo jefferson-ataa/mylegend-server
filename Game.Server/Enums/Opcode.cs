@@ -65,6 +65,7 @@ public enum Opcode : ushort
     CastleLands = 152,
     ItemMoved = 115,
     ItemMove = 5005,
+    ItemUse = 5006,
     LandGiveUp = 5179,
     LandGivenUp = 108,
     ChatNotice = 111,

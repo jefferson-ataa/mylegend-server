@@ -117,7 +117,10 @@ public sealed record GameRules(
         Rule<bool> QuestRewardsBound,
         Rule<string> ObtainedMessage,
         Rule<string> ObtainedItemFormat,
-        Rule<string> ObtainedSeparator);
+        Rule<string> ObtainedSeparator,
+        Rule<bool> PackGoldCappedByMax,
+        Rule<string> ObtainedGoldFormat,
+        Rule<string> ObtainedGiftTokenFormat);
 
     public sealed record OuterCityRules(Rule<string> LandNameFormat, Rule<bool> LandsYieldGold);
 

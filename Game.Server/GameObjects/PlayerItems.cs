@@ -5,8 +5,11 @@ namespace Game.Server.GameObjects;
 public sealed class PlayerItems(IEnumerable<PlayerItems.Item> items) : PlayerComponent
 {
     private readonly List<Item> _items = items.ToList();
+    private readonly HashSet<int> _removed = [];
 
     public IReadOnlyList<Item> All => _items;
+
+    public IReadOnlyCollection<int> Removed => _removed;
 
     public int FreeCount(BagType bagType, int size) =>
         size - _items.Count(item => item.BagType == (int)bagType && item.ObjectId == 0 && item.Pos >= 0 && item.Pos < size);
@@ -38,6 +41,28 @@ public sealed class PlayerItems(IEnumerable<PlayerItems.Item> items) : PlayerCom
 
         return moved;
     }
+
+    public Item? Consume(int itemId, int count)
+    {
+        var index = _items.FindIndex(item => item.Id == itemId);
+        var left = _items[index] with { Count = _items[index].Count - count };
+
+        if (left.Count > 0)
+        {
+            _items[index] = left;
+        }
+        else
+        {
+            _items.RemoveAt(index);
+            _removed.Add(itemId);
+        }
+
+        Changed();
+
+        return left.Count > 0 ? left : null;
+    }
+
+    public void MarkDeleted(IEnumerable<int> deleted) => _removed.ExceptWith(deleted);
 
     public void Add(Item item)
     {
