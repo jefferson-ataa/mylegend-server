@@ -42,6 +42,7 @@ internal static class TestTemplates
         Quest(8, 300, isRepeat: true),
         Quest(9, 400, isLeague: true),
         Quest(10, 500, pre: "999"),
+        Quest(11, 600, gp: 20000),
     ];
 
     internal static readonly QuestConditionInfo[] QuestConditions =
@@ -53,6 +54,7 @@ internal static class TestTemplates
         new() { RowNumber = 5, TemplateId = 81, CondictionType = 2, Para1 = "402", Para2 = 2 },
         new() { RowNumber = 6, TemplateId = 82, CondictionType = 27, Para1 = "2100001", Para2 = 8 },
         new() { RowNumber = 7, TemplateId = 500, CondictionType = 999 },
+        new() { RowNumber = 8, TemplateId = 600, CondictionType = 23, Para1 = "0" },
     ];
 
     internal static readonly UpGradeTempInfo[] Upgrades =
@@ -110,7 +112,8 @@ internal static class TestTemplates
         bool isLeague = false,
         DateTime? endDate = null,
         int gold = 0,
-        int crystals = 0) =>
+        int crystals = 0,
+        int gp = 1000) =>
         new()
         {
             RowNumber = rowNumber,
@@ -125,7 +128,7 @@ internal static class TestTemplates
             EndDate = endDate ?? new DateTime(2050, 1, 1),
             RewardGold = gold,
             RewardCrystal = crystals,
-            RewardPlayGP = 1000,
+            RewardPlayGP = gp,
         };
 
     internal static BuildingTempInfo Building(

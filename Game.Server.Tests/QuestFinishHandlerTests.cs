@@ -122,6 +122,7 @@ public class QuestFinishHandlerTests
                 TimeProvider.System,
                 new QuestPackets(TimeProvider.System),
                 new PlayerPackets(TestTemplates.Catalog()),
+                TestServices.OfflineBuildingCreator(),
                 NullLogger<QuestFinishHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.QuestFinish), new QuestFinishedReqMsg { TemplateId = questId });
     }

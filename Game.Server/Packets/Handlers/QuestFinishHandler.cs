@@ -4,6 +4,7 @@ using Game.Database.Templates.Entities;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
+using Game.Server.Logic;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Sending;
@@ -18,6 +19,7 @@ public sealed class QuestFinishHandler(
     TimeProvider clock,
     QuestPackets packets,
     PlayerPackets playerPackets,
+    BuildingCreator creator,
     ILogger<QuestFinishHandler> logger) : PlayerPacketHandler<QuestFinishedReqMsg>
 {
     private static readonly HashSet<int> CountedConditionTypes =
@@ -32,14 +34,14 @@ public sealed class QuestFinishHandler(
         5, 6, 10, 21, 22, 27, 28, 29, 32, 33, 34, 37, 38, 39, 49, 51, 76, 78, 85,
     ];
 
-    protected override ValueTask HandleAsync(GameClient client, GamePlayer player, QuestFinishedReqMsg message)
+    protected override async ValueTask HandleAsync(GameClient client, GamePlayer player, QuestFinishedReqMsg message)
     {
         var questId = message.TemplateId;
 
         if (player.Quests.Find(questId) is not { } quest || templates.Find<QuestTempInfo>(questId) is not { } template)
         {
             logger.LogWarning("Player {PlayerId} tried to finish quest {QuestId}, which they have not accepted", player.PlayerId, questId);
-            return ValueTask.CompletedTask;
+            return;
         }
 
         var conditions = templates.All<QuestConditionInfo>()
@@ -50,7 +52,7 @@ public sealed class QuestFinishHandler(
         if (conditions.Count == 0 || conditions.Select((condition, index) => IsMet(player, quest, condition, index)).Any(met => !met))
         {
             logger.LogWarning("Player {PlayerId} tried to finish quest {QuestId} before meeting its conditions", player.PlayerId, questId);
-            return ValueTask.CompletedTask;
+            return;
         }
 
         var castle = player.Castle;
@@ -74,6 +76,16 @@ public sealed class QuestFinishHandler(
             _ = player.SendAsync(Opcode.PlayerInfo, playerPackets.Experience(player));
         }
 
+        if (levels > 0)
+        {
+            var created = await creator.CreateUnlockedByLevelAsync(player, client.ConnectionAborted);
+
+            if (created.Count > 0)
+            {
+                _ = player.SendAsync(Opcode.BuildingInfoList, BuildingPackets.Changed(player, created));
+            }
+        }
+
         logger.LogInformation(
             "Player {PlayerId} finished quest {QuestId}: {Gold} gold, {Crystals} crystals, {Gp} GP ({Levels} levels up, now level {Grades}); item rewards are not credited yet",
             player.PlayerId,
@@ -83,8 +95,6 @@ public sealed class QuestFinishHandler(
             template.RewardPlayGP,
             levels,
             player.Profile.Grades);
-
-        return ValueTask.CompletedTask;
     }
 
     private bool IsMet(GamePlayer player, PlayerQuests.Quest quest, QuestConditionInfo condition, int index)
