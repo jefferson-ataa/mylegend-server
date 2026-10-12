@@ -7,6 +7,8 @@ public sealed class PlayerCampaign
 {
     private readonly Dictionary<int, int> _stepsTaken = [];
     private readonly HashSet<int> _destroyed = [];
+    private readonly Dictionary<int, int> _patrolSteps = [];
+    private CancellationTokenSource? _patrol;
 
     public int MapId { get; private set; }
 
@@ -38,6 +40,8 @@ public sealed class PlayerCampaign
         Completed = false;
         _stepsTaken.Clear();
         _destroyed.Clear();
+        _patrolSteps.Clear();
+        StopPatrol();
     }
 
     public void Leave()
@@ -47,6 +51,34 @@ public sealed class PlayerCampaign
         Completed = false;
         _stepsTaken.Clear();
         _destroyed.Clear();
+        _patrolSteps.Clear();
+        StopPatrol();
+    }
+
+    public bool IsDestroyed(int campDataId) => _destroyed.Contains(campDataId);
+
+    public CancellationToken StartPatrol()
+    {
+        StopPatrol();
+        _patrol = new CancellationTokenSource();
+
+        return _patrol.Token;
+    }
+
+    public CampaignScripts.PatrolPoint NextPatrolPoint(int campDataId, IReadOnlyList<CampaignScripts.PatrolPoint> points)
+    {
+        var round = Math.Max(1, 2 * (points.Count - 1));
+        var step = _patrolSteps.TryGetValue(campDataId, out var last) ? (last + 1) % round : 0;
+        _patrolSteps[campDataId] = step;
+
+        return points[step < points.Count ? step : round - step];
+    }
+
+    private void StopPatrol()
+    {
+        _patrol?.Cancel();
+        _patrol?.Dispose();
+        _patrol = null;
     }
 
     public void Destroy(int campDataId, int damageDealt, int damageTaken)

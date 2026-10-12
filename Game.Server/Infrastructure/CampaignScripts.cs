@@ -65,7 +65,14 @@ public sealed class CampaignScripts
         IReadOnlyList<QuestUnlock> QuestUnlocks,
         IReadOnlyDictionary<string, ScriptAction> SpecialBattles);
 
-    public sealed record Node(int MapId, int CampDataId, IReadOnlyList<Step> Steps, IReadOnlyList<ScriptAction> OnVictory);
+    public sealed record Node(
+        int MapId,
+        int CampDataId,
+        IReadOnlyList<Step> Steps,
+        IReadOnlyList<ScriptAction> OnVictory,
+        IReadOnlyList<PatrolPoint>? Patrol = null);
+
+    public sealed record PatrolPoint(int X, int Y);
 
     public sealed record Step(CampaignTrigger On, IReadOnlyList<ScriptAction> Actions, int Script = 0);
 

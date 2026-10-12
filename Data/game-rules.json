@@ -689,6 +689,12 @@
       "status": "inferred",
       "description": "Grade of the whole campaign, also the rank of the 4151 in the campaign report (137), as the client shows it.",
       "source": "Capture Records/2026-10-11/22-53-47 #1032, the only captured campaign report (campaign 1001 won without losses: wound_value 582 = the damage dealt in the five battles, hurt_value 0, failed_count 0). The client only shows the grades as frames (Decs/2(Legend.swf)/scripts/map/internals/view/displaye/CampaignResultView.as:80-90); the formula is unknown."
+    },
+    "patrolIntervalSeconds": {
+      "value": 6,
+      "status": "observed",
+      "description": "Seconds between two patrol ticks of the campaign monsters (4122); each tick moves every live monster that is not in the battle to its next patrol point.",
+      "source": "Capture Records/2026-10-11/22-53-47 #793-#977: the 4122 come in bursts about 6 s apart (02:00:22, :28, :34, :40, :46, :53, :59, 02:01:05, :11, :17...). The original moved only some wolves on each tick; which ones is unknown, so all of them move."
     }
   }
 }

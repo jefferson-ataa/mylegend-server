@@ -24,6 +24,9 @@ internal static class TestCampaignNodes
 
     internal static CampaignPackets Packets() => new(Default);
 
+    internal static CampaignPatrol Patrol(TimeProvider? clock = null) =>
+        new(Scripts, Default, TestRules.Default, clock ?? TimeProvider.System, NullLogger<CampaignPatrol>.Instance);
+
     internal static Game.Server.Packets.Handlers.CampaignArriveHandler ArriveHandler(CampaignScriptPackets? packets = null, ItemCreator? itemCreator = null) =>
         new(
             Scripts,

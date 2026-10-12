@@ -7,6 +7,7 @@ using Game.Database.Templates.Entities;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
+using Game.Server.Logic;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Sending;
@@ -24,6 +25,7 @@ public sealed class CampaignEnterHandler(
     CampaignScriptPackets scriptPackets,
     ArmyPackets armyPackets,
     LoginPackets loginPackets,
+    CampaignPatrol patrol,
     TimeProvider clock,
     ILogger<CampaignEnterHandler> logger) : PlayerPacketHandler<CampaignReqMsg>
 {
@@ -77,6 +79,8 @@ public sealed class CampaignEnterHandler(
         {
             scriptPackets.Send(player, script, step.Actions);
         }
+
+        patrol.Start(player);
 
         _ = player.SendAsync(Opcode.PlayerInfo, loginPackets.PlayerInfo(player));
         _ = player.SendAsync(Opcode.ChatChannel, new ChatChannelMsg

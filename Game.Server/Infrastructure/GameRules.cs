@@ -104,7 +104,8 @@ public sealed record GameRules(
         Rule<int> WoundAppraisal,
         Rule<int> HurtAppraisal,
         Rule<int> FailedAppraisal,
-        Rule<int> TotalAppraisal);
+        Rule<int> TotalAppraisal,
+        Rule<int> PatrolIntervalSeconds);
 
     public sealed record TrainingCampaignRules(
         Rule<int> MaxNoviceProcess,
