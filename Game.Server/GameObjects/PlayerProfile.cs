@@ -27,7 +27,10 @@ public sealed class PlayerProfile(
     int alchemyCount = 0,
     DateTime alchemyAt = default,
     int leedProcess = 0,
-    DateTime leedProcessAt = default) : PlayerComponent
+    DateTime leedProcessAt = default,
+    long strategy = 0,
+    int refiningSoulCount = 0,
+    DateTime refiningSoulAt = default) : PlayerComponent
 {
     public string NickName { get; } = nickName;
 
@@ -66,6 +69,12 @@ public sealed class PlayerProfile(
     public int LeedProcess { get; private set; } = leedProcess;
 
     public DateTime LeedProcessAt { get; private set; } = leedProcessAt;
+
+    public long Strategy { get; private set; } = strategy;
+
+    public int RefiningSoulCount { get; private set; } = refiningSoulCount;
+
+    public DateTime RefiningSoulAt { get; private set; } = refiningSoulAt;
 
     public int NoviceProcess { get; private set; } = noviceProcess;
 
@@ -131,8 +140,23 @@ public sealed class PlayerProfile(
     public bool TaxesResetSince(DateTime localNow, int hour) =>
         TaxedAt == default || LastRecharge(localNow, hour) > LastRecharge(TaxedAt, hour);
 
-    public int AlchemiesToday(DateTime localNow, int hour) =>
-        AlchemyAt == default || LastRecharge(localNow, hour) > LastRecharge(AlchemyAt, hour) ? 0 : AlchemyCount;
+    public int AlchemiesToday(DateTime localNow, int hour) => CountToday(AlchemyAt, AlchemyCount, localNow, hour);
+
+    public int RefiningsToday(DateTime localNow, int hour) => CountToday(RefiningSoulAt, RefiningSoulCount, localNow, hour);
+
+    public void RefineSoul(DateTime localNow, int hour, int soul)
+    {
+        RefiningSoulCount = RefiningsToday(localNow, hour) + 1;
+        RefiningSoulAt = localNow;
+        Strategy += soul;
+        Changed();
+    }
+
+    public void EarnStrategy(long amount)
+    {
+        Strategy += amount;
+        Changed();
+    }
 
     public void Transmute(DateTime localNow, int hour)
     {
@@ -286,6 +310,9 @@ public sealed class PlayerProfile(
         templates.All<UpGradeTempInfo>()
             .Where(level => level.Types == (int)UpgradeType.PlayerGrade)
             .ToDictionary(level => level.Grades, level => level.Data);
+
+    private static int CountToday(DateTime at, int count, DateTime localNow, int hour) =>
+        at == default || LastRecharge(localNow, hour) > LastRecharge(at, hour) ? 0 : count;
 
     private static DateTime LastRecharge(DateTime at, int hour)
     {

@@ -143,6 +143,14 @@ internal static class TestTemplates
         new() { RowNumber = 21, TemplateId = 33, Title = "Ativar Roleta da Benção", PassCount = 1, Num = 2, Sort = 13 },
     ];
 
+    internal static readonly ConfigInfo[] Configs =
+    [
+        new() { RowNumber = 15, ConfigName = "RefiningSoul_Grades", ConfigValue = "24" },
+        new() { RowNumber = 16, ConfigName = "RefiningSoul_Count", ConfigValue = "20" },
+        new() { RowNumber = 17, ConfigName = "RefiningSoul_ArmyHouseMut", ConfigValue = "500" },
+        new() { RowNumber = 18, ConfigName = "RefiningSoul_PeopleMut", ConfigValue = "500" },
+    ];
+
     internal static readonly LeedDropInfo[] LeedDrops =
     [
         new() { RowNumber = 1, Site = 1, ItemId = 2031002, Count = 5 },
@@ -236,6 +244,7 @@ internal static class TestTemplates
                 : entity.ClrType == typeof(EffectTempInfo) ? [.. Effects]
                 : entity.ClrType == typeof(LeedTempInfo) ? [.. Leeds]
                 : entity.ClrType == typeof(LeedDropInfo) ? [.. LeedDrops]
+                : entity.ClrType == typeof(ConfigInfo) ? [.. Configs]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;

@@ -111,6 +111,8 @@ public enum Opcode : ushort
     LeedUpdated = 4152,
     LeedReward = 8235,
     LeedRewarded = 4150,
+    RefiningSoulSwap = 8467,
+    RefiningSoulRefreshed = 4372,
 
     PlayerNovice = 5017,
     QuestUpdated = 112,

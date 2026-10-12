@@ -27,6 +27,7 @@ public sealed class LoginPackets(ServerSettings settings, BuildQueuePackets buil
             Camp = profile.Camp,
             Point = profile.Point,
             GiftToken = profile.GiftToken,
+            Strategy = profile.Strategy,
             GradeProcess = profile.GradeProcess.ToString(CultureInfo.InvariantCulture),
             Weary = profile.Weary,
             WearyLimit = profile.WearyLimit,

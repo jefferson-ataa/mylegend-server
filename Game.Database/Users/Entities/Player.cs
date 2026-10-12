@@ -46,6 +46,12 @@ public sealed class Player
 
     public DateTime LeedProcessAt { get; set; }
 
+    public long Strategy { get; set; }
+
+    public int RefiningSoulCount { get; set; }
+
+    public DateTime RefiningSoulAt { get; set; }
+
     public int NoviceProcess { get; set; }
 
     public byte[] QuestSite { get; set; } = [];

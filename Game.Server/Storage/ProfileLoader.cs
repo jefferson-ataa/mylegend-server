@@ -34,6 +34,9 @@ public sealed class ProfileLoader(UserDbContext database) : IPlayerLoader<Player
                 player.AlchemyCount,
                 player.AlchemyAt,
                 player.LeedProcess,
-                player.LeedProcessAt))
+                player.LeedProcessAt,
+                player.Strategy,
+                player.RefiningSoulCount,
+                player.RefiningSoulAt))
             .SingleOrDefaultAsync(cancellationToken);
 }

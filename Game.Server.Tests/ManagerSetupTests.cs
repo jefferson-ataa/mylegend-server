@@ -53,7 +53,7 @@ public class ManagerSetupTests
         var (player, session) = NewPlayer();
 
         await new LuckyRefreshHandler(TestRules.Default, new AlchemyPackets(TestRules.Default, TimeProvider.System), NullLogger<LuckyRefreshHandler>.Instance).HandleAsync(Client(player), TestPacketHeader.For(Opcode.LuckyRefresh), new EmptyMessage());
-        await new RefiningSoulRefreshHandler(NullLogger<RefiningSoulRefreshHandler>.Instance).HandleAsync(Client(player), TestPacketHeader.For(Opcode.RefiningSoulRefresh), new EmptyMessage());
+        await new RefiningSoulRefreshHandler(new RefiningSoulPackets(TestTemplates.Catalog(), TestRules.Default, TimeProvider.System), NullLogger<RefiningSoulRefreshHandler>.Instance).HandleAsync(Client(player), TestPacketHeader.For(Opcode.RefiningSoulRefresh), new EmptyMessage());
         await new LeedClientHandler(NullLogger<LeedClientHandler>.Instance).HandleAsync(Client(player), TestPacketHeader.For(Opcode.LeedClient), new ClientReqMsg { TemplateId = 1 });
 
         Assert.Empty(session.Sent);

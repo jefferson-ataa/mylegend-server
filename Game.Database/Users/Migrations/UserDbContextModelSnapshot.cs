@@ -400,11 +400,20 @@ namespace Game.Database.Users.Migrations
                         .HasColumnType("varbinary(max)")
                         .HasDefaultValueSql("0x");
 
+                    b.Property<DateTime>("RefiningSoulAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RefiningSoulCount")
+                        .HasColumnType("int");
+
                     b.Property<int>("Repute")
                         .HasColumnType("int");
 
                     b.Property<int>("Sex")
                         .HasColumnType("int");
+
+                    b.Property<long>("Strategy")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTime>("TaxedAt")
                         .HasColumnType("datetime2");

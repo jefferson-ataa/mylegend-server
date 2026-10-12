@@ -21,7 +21,8 @@ public sealed record GameRules(
     GameRules.BuildQueueRules BuildQueue,
     GameRules.TaxRules Taxes,
     GameRules.AlchemyRules Alchemy,
-    GameRules.DailyGuideRules DailyGuide)
+    GameRules.DailyGuideRules DailyGuide,
+    GameRules.SoulRefiningRules SoulRefining)
 {
     public const string FileName = "game-rules.json";
 
@@ -101,6 +102,8 @@ public sealed record GameRules(
     public sealed record StarterBuilding(int TemplateId, int Property1, int Property2);
 
     public sealed record TutorialRules(Rule<IReadOnlyList<int>> InitialCastleBuildings, Rule<bool> NoviceProcessOnlyForward, Rule<int> SpecialBattleBeforeNovice);
+
+    public sealed record SoulRefiningRules(Rule<int> DiamondsPerUse, Rule<int> MaxDiamonds, Rule<int> ResetHour);
 
     public sealed record DailyGuideRules(
         Rule<int> ResetHour,

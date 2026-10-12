@@ -21,9 +21,11 @@ public sealed class LeedRewardHandler(
     LeedPackets leedPackets,
     ItemCreator itemCreator,
     ItemPackets itemPackets,
+    LoginPackets loginPackets,
     ILogger<LeedRewardHandler> logger) : PlayerPacketHandler<LeedFinishedReqMsg>
 {
     private const int GoldTemplateId = -100;
+    private const int StrategyTemplateId = -300;
 
     protected override async ValueTask HandleAsync(GameClient client, GamePlayer player, LeedFinishedReqMsg message)
     {
@@ -74,13 +76,21 @@ public sealed class LeedRewardHandler(
             _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(player));
         }
 
+        var strategy = drops.Where(drop => drop.ItemId == StrategyTemplateId).Sum(drop => (long)drop.Count);
+
+        if (strategy > 0)
+        {
+            profile.EarnStrategy(strategy);
+            _ = player.SendAsync(Opcode.PlayerInfo, loginPackets.PlayerInfo(player));
+        }
+
         _ = player.SendAsync(Opcode.LeedRewarded, new LeedFinishedRspMsg { Result = true, Site = site, leedProcess = profile.BoxesOpened(dayStart) });
 
-        foreach (var drop in drops.Where(drop => drop.ItemId < 0 && drop.ItemId != GoldTemplateId))
+        foreach (var drop in drops.Where(drop => drop.ItemId < 0 && drop.ItemId is not GoldTemplateId and not StrategyTemplateId))
         {
             logger.LogWarning("Daily box {Site} gives resource {Resource} x{Amount}, which the server does not credit yet", site, drop.ItemId, drop.Count);
         }
 
-        logger.LogInformation("Player {PlayerId} opened daily box {Site}: {Gold} gold, {Items} items", player.PlayerId, site, gold, created.Count);
+        logger.LogInformation("Player {PlayerId} opened daily box {Site}: {Gold} gold, {Strategy} spirits, {Items} items", player.PlayerId, site, gold, strategy, created.Count);
     }
 }

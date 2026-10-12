@@ -62,6 +62,7 @@ internal sealed class TestUserDatabase : IAsyncDisposable
             .AddSingleton<QuestPackets>()
             .AddSingleton<AlchemyPackets>()
             .AddSingleton<LeedPackets>()
+            .AddSingleton<RefiningSoulPackets>()
             .AddSingleton<DailyGuide>()
             .AddSingleton<CampaignScriptPackets>()
             .AddSingleton<CampaignPackets>()
@@ -143,6 +144,7 @@ internal sealed class TestUserDatabase : IAsyncDisposable
                 : table.EntityType == typeof(ItemTempInfo) ? [.. TestTemplates.Items]
                 : table.EntityType == typeof(LeedTempInfo) ? [.. TestTemplates.Leeds]
                 : table.EntityType == typeof(LeedDropInfo) ? [.. TestTemplates.LeedDrops]
+                : table.EntityType == typeof(ConfigInfo) ? [.. TestTemplates.Configs]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;

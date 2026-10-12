@@ -1,8 +1,10 @@
+using System.Net;
 using com.road.yishi.proto.item;
 using com.road.yishi.proto.leed;
 using Game.Database.Users;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
+using Game.Server.Infrastructure;
 using Game.Server.Logic;
 using Game.Server.Network;
 using Game.Server.Packets.Handlers;
@@ -80,6 +82,7 @@ public class DailyGuideRewardTests
                 TestDailyGuide.Packets(),
                 creator,
                 new ItemPackets(TestRules.Default),
+                new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), TestTemplates.Catalog(), TimeProvider.System),
                 NullLogger<LeedRewardHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.LeedReward), new LeedFinishedReqMsg { Site = site });
     }

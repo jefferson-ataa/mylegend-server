@@ -48,6 +48,7 @@ internal static class ServiceRegistry
             .AddSingleton<QuestPackets>()
             .AddSingleton<AlchemyPackets>()
             .AddSingleton<LeedPackets>()
+            .AddSingleton<RefiningSoulPackets>()
             .AddSingleton<DailyGuide>()
             .AddSingleton<CampaignScriptPackets>()
             .AddSingleton<CampaignPackets>()

@@ -917,5 +917,25 @@
       "description": "When true, the gold of a reward box (itemId -100) stops at the castle gold_max.",
       "source": "No capture of a box opened; same choice as taxes and quest rewards."
     }
+  },
+  "soulRefining": {
+    "diamondsPerUse": {
+      "value": 2,
+      "status": "inferred",
+      "description": "A summoning (8467) costs (count + 1) x diamondsPerUse diamonds (not bound), up to maxDiamonds.",
+      "source": "Client price shown and checked against point before the 8467 (Decs/11/scripts/soulmake/SoulMakeFrame.as:104-120, 136-148)."
+    },
+    "maxDiamonds": {
+      "value": 50,
+      "status": "inferred",
+      "description": "Most diamonds one summoning can cost.",
+      "source": "Client cap of the price (Decs/11/scripts/soulmake/SoulMakeFrame.as:104-120)."
+    },
+    "resetHour": {
+      "value": 5,
+      "status": "inferred",
+      "description": "Server local hour from which the summonings of the day go back to 0.",
+      "source": "Not in the client; the alchemy, the taxes and the energy all turn at 05:00."
+    }
   }
 }
