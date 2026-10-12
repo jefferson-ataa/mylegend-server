@@ -20,6 +20,8 @@ public sealed class GamePlayer(int playerId)
 
     public PlayerBattle Battle { get; } = new();
 
+    public PlayerOuterCityArmy OuterCityArmy { get; } = new();
+
     internal DateTime NextSaveAt { get; set; }
 
     public IReadOnlyCollection<PlayerComponent> Components => _components.Values;

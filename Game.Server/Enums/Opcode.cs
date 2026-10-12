@@ -60,6 +60,8 @@ public enum Opcode : ushort
     ArmyRecruit = 5155,
     ArmyEdit = 5156,
     ArmyEdited = 93,
+    OuterCityMove = 8254,
+    OuterCityAttack = 5160,
     ChatNotice = 111,
     RoomCreated = 125,
     RoomEnter = 21,

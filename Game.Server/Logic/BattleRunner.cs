@@ -101,6 +101,11 @@ public sealed class BattleRunner(
             _ = player.SendAsync(Opcode.ChatChannel, battlePackets.ExperienceGained(setup.GpBonus));
         }
 
+        if (fight.LandId != 0)
+        {
+            _ = player.SendAsync(Opcode.ArmySerial, armyPackets.Serial(player));
+        }
+
         _ = player.SendAsync(Opcode.BattleReport, BattlePackets.Victory(fight));
 
         if (!fight.InCampaign)

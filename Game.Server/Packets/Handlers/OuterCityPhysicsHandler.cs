@@ -19,7 +19,7 @@ public sealed class OuterCityPhysicsHandler(
     TimeProvider clock,
     ILogger<OuterCityPhysicsHandler> logger) : PlayerPacketHandler<PhysicUpdateReqMsg>
 {
-    private const string CreateDateFormat = "yyyy-MM-dd HH:mm:ss";
+    internal const string CreateDateFormat = "yyyy-MM-dd HH:mm:ss";
     private const int FreeLand = 1;
 
     protected override async ValueTask HandleAsync(GameClient client, GamePlayer player, PhysicUpdateReqMsg message)
@@ -87,7 +87,7 @@ public sealed class OuterCityPhysicsHandler(
         _ = player.SendAsync(Opcode.OuterCityPhysicList, update);
     }
 
-    private static WildLandMsg WildLand(OuterCityLands.Land land, string createDate)
+    internal static WildLandMsg WildLand(OuterCityLands.Land land, string createDate)
     {
         var wildLand = new WildLandMsg
         {

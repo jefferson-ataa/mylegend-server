@@ -43,7 +43,9 @@ public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templ
             DamageImprove = 0,
         };
 
-        prepare.Soldiers.AddRange((setup.Soldiers ?? []).Select(soldier => new SoldierMsg
+        var soldiers = ArmySoldiers(player, setup).ToList();
+
+        soldiers.AddRange((setup.Soldiers ?? []).Select(soldier => new SoldierMsg
         {
             LivingId = soldier.LivingId,
             TempId = soldier.TempId,
@@ -56,6 +58,8 @@ public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templ
             CastTime = soldier.CastTime,
             SkillIds = [.. soldier.SkillIds],
         }));
+
+        prepare.Soldiers.AddRange(soldiers.OrderBy(soldier => soldier.Side).ThenBy(soldier => soldier.LivingId));
 
         var heroes = new List<HeroMsg>
         {
@@ -76,7 +80,8 @@ public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templ
                 "",
                 setup.PlayerCastTime,
                 skills,
-                settings.ServerName),
+                settings.ServerName,
+                player.Pawns.InArmy.FirstOrDefault()?.TemplateId ?? 0),
         };
 
         heroes.AddRange((setup.Heroes ?? []).Select(npc => Hero(
@@ -103,6 +108,39 @@ public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templ
         prepare.CoolDowns.AddRange(skills.Reverse().Select(skill => new CoolDownMsg { TemplatedId = skill, CoolDown = 0, CoolType = 1, AppearCoolDown = 0 }));
 
         return prepare;
+    }
+
+    private IEnumerable<SoldierMsg> ArmySoldiers(GamePlayer player, CampaignScripts.ScriptAction setup)
+    {
+        var livingIds = setup.ArmyLivingIds ?? [];
+        var positions = setup.ArmyPositions ?? [];
+
+        if (livingIds.Count == 0 || player.Pawns.InArmy.FirstOrDefault() is not { } troop)
+        {
+            yield break;
+        }
+
+        var pawn = templates.Get<PawnTempInfo>(troop.TemplateId);
+
+        for (var group = 0; group < livingIds.Count; group++)
+        {
+            var count = troop.InArmy / livingIds.Count + (group < troop.InArmy % livingIds.Count ? 1 : 0);
+            var hp = pawn.Live * count / 100;
+
+            yield return new SoldierMsg
+            {
+                LivingId = livingIds[group],
+                TempId = pawn.TemplateId,
+                Type = 1,
+                Side = PlayerSide,
+                Pos = positions[group],
+                InitHp = hp,
+                Hp = hp,
+                QteTime = 0,
+                CastTime = setup.ArmyCastTime,
+                SkillIds = [.. setup.ArmySkillIds ?? []],
+            };
+        }
     }
 
     public static BattleStartMsg Start(PlayerBattle.Fight fight) => new()
@@ -227,7 +265,8 @@ public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templ
         string res,
         int castTime,
         int[] skills,
-        string serverName) => new()
+        string serverName,
+        int pawnTempId = 0) => new()
     {
         HeroId = heroId,
         LivingId = livingId,
@@ -252,7 +291,7 @@ public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templ
         Res = res,
         QteTime = 0,
         CastTime = castTime,
-        PawnTempId = 0,
+        PawnTempId = pawnTempId,
         SkillIds = skills,
         HeadId = 0,
         IsShow = false,

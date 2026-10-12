@@ -23,8 +23,8 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
             PlayerId = player.PlayerId,
             NickName = profile.NickName,
             MapId = castle.MapId,
-            CurPosX = castle.PosX + hero.ArmyHomeOffsetX.Value,
-            CurPosY = castle.PosY + hero.ArmyHomeOffsetY.Value,
+            CurPosX = OuterCityPosition(player).PosX,
+            CurPosY = OuterCityPosition(player).PosY,
             State = 0,
             Type = hero.ArmyType.Value,
             SimpleHeroInfo = Hero(player),
@@ -51,6 +51,9 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
         return army;
     }
 
+    public (int PosX, int PosY) OuterCityPosition(GamePlayer player) =>
+        player.OuterCityArmy.Position ?? (player.Castle.PosX + rules.Hero.ArmyHomeOffsetX.Value, player.Castle.PosY + rules.Hero.ArmyHomeOffsetY.Value);
+
     public MapUpdatedMsg Updated(GamePlayer player, int state)
     {
         var profile = player.Profile;
@@ -66,8 +69,8 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
                 PlayerId = player.PlayerId,
                 NickName = profile.NickName,
                 MapId = castle.MapId,
-                CurPosX = castle.PosX + hero.ArmyHomeOffsetX.Value,
-                CurPosY = castle.PosY + hero.ArmyHomeOffsetY.Value,
+                CurPosX = OuterCityPosition(player).PosX,
+                CurPosY = OuterCityPosition(player).PosY,
                 State = state,
                 Type = hero.ArmyType.Value,
                 ConsortiaId = 0,
