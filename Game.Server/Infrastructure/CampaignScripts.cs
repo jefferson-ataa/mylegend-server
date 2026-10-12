@@ -57,6 +57,8 @@ public sealed class CampaignScripts
 
     public Node? Find(int mapId, int campDataId) => _nodes.GetValueOrDefault((mapId, campDataId));
 
+    public IEnumerable<Node> Of(int mapId) => _nodes.Values.Where(node => node.MapId == mapId);
+
     public sealed record Content(
         string Source,
         IReadOnlyList<Node> Nodes,
