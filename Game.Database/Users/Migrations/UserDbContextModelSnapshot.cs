@@ -189,6 +189,50 @@ namespace Game.Database.Users.Migrations
                     b.ToTable("Castle", (string)null);
                 });
 
+            modelBuilder.Entity("Game.Database.Users.Entities.Item", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BagType")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Bind")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<int>("ObjectId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PlayerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Pos")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RandomSkill1")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TemplateId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId");
+
+                    b.ToTable("Item", (string)null);
+                });
+
             modelBuilder.Entity("Game.Database.Users.Entities.Land", b =>
                 {
                     b.Property<int>("PlayerId")
@@ -400,6 +444,17 @@ namespace Game.Database.Users.Migrations
                     b.Navigation("Player");
                 });
 
+            modelBuilder.Entity("Game.Database.Users.Entities.Item", b =>
+                {
+                    b.HasOne("Game.Database.Users.Entities.Player", "Player")
+                        .WithMany("Items")
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Player");
+                });
+
             modelBuilder.Entity("Game.Database.Users.Entities.Land", b =>
                 {
                     b.HasOne("Game.Database.Users.Entities.Player", "Player")
@@ -470,6 +525,8 @@ namespace Game.Database.Users.Migrations
                     b.Navigation("BuildOrders");
 
                     b.Navigation("Castle");
+
+                    b.Navigation("Items");
 
                     b.Navigation("Lands");
 

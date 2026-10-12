@@ -20,6 +20,7 @@ public sealed class LoginLoadRequestHandler(
     LoginPackets packets,
     QuestPackets questPackets,
     ArmyPackets armyPackets,
+    ItemPackets itemPackets,
     OuterCityLands lands,
     TemplateCatalog templates,
     ILogger<LoginLoadRequestHandler> logger) : PlayerPacketHandler<PlayerDataMsg>
@@ -43,6 +44,14 @@ public sealed class LoginLoadRequestHandler(
             {
                 _ = player.SendAsync(Opcode.ArmySerial, armyPackets.Serial(player));
                 _ = player.SendAsync(Opcode.ArmyPawnUpdated, armyPackets.CastlePawns(player));
+            }
+
+            if (message.Bag)
+            {
+                foreach (var bag in itemPackets.Login(player))
+                {
+                    _ = player.SendAsync(Opcode.ItemMoved, bag);
+                }
             }
 
             return;

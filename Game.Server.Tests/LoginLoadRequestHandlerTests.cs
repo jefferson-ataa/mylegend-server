@@ -2,6 +2,7 @@ using System.Net;
 using com.road.yishi.proto.army;
 using com.road.yishi.proto.player;
 using Game.Server.Enums;
+using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
 using Game.Server.Packets.Handlers;
 using Game.Server.Packets.Sending;
@@ -44,6 +45,36 @@ public class LoginLoadRequestHandlerTests
 
         Assert.Equal([Opcode.ArmySerial, Opcode.ArmyPawnUpdated], session.Sent.Skip(12).Select(sent => sent.Opcode));
         Assert.Equal([10101], Assert.IsType<ArmyPawnUpdatedMsg>(session.Sent.Last().Message).ArmyPawns.Select(pawn => pawn.TempateId));
+    }
+
+    [Fact]
+    public async Task TheInitRequestWithTheBagFlagSendsTheBagAfterTheCastleTroops()
+    {
+        var session = new RecordingSession();
+        var client = FakeClientFactory.Create();
+        client.Player = TestPlayers.Heroi(session, items:
+        [
+            new PlayerItems.Item(1, 1012002, 1, 0, 0, 1, true, 70202),
+            new PlayerItems.Item(2, 1042002, 4, 1, 2, 1, true, 70402),
+        ]);
+
+        await Handle(client, new PlayerDataMsg { Castle = true, Army = true, Bag = true });
+
+        Assert.Equal(
+            [Opcode.ArmySerial, Opcode.ArmyPawnUpdated, Opcode.ItemMoved, Opcode.ItemMoved],
+            session.Sent.Skip(12).Select(sent => sent.Opcode));
+    }
+
+    [Fact]
+    public async Task AnEmptyBagSendsNoBagPacket()
+    {
+        var session = new RecordingSession();
+        var client = FakeClientFactory.Create();
+        client.Player = TestPlayers.Heroi(session);
+
+        await Handle(client, new PlayerDataMsg { Castle = true, Bag = true });
+
+        Assert.DoesNotContain(session.Sent, sent => sent.Opcode == Opcode.ItemMoved);
     }
 
     [Fact]
@@ -107,6 +138,7 @@ public class LoginLoadRequestHandlerTests
                 new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), TestTemplates.Catalog(), TimeProvider.System),
                 new QuestPackets(TimeProvider.System),
                 new ArmyPackets(TestTemplates.Catalog(), rules ?? TestRules.Default),
+                new ItemPackets(rules ?? TestRules.Default),
                 OuterCityLands.LoadDefault(),
                 TestTemplates.Catalog(),
                 NullLogger<LoginLoadRequestHandler>.Instance)

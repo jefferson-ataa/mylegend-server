@@ -527,5 +527,13 @@
       "description": "When true, every full RefreshTime of the land template since the last collection credits its Property4 to the castle gold (capped by the gold max as quest rewards are), collected on the castle update (5015); the 152 shows the start of the current cycle so the client countdown ends at the next collection.",
       "source": "The politics window counts RefreshTime down from the 152 create_time and shows Property4 as the yield (Decs/4/scripts/buildings/politics/view/FieldItem.as:150-160); the capture ends before a full 12 h cycle, so how the original credited it is unknown (Docs/27 §9)."
     }
+  },
+  "items": {
+    "beginDate": {
+      "value": "2000-01-01 00:00:00",
+      "status": "observed",
+      "description": "begin_date of every ItemInfoMsg (items without a validity period).",
+      "source": "Capture Records/2026-10-11/22-53-47 #327, #453, #556, #631, #1046 and the login of an older account (Records/2026-10-11/16-15-30 #36, #37): every item carries \"2000-01-01 00:00:00\"."
+    }
   }
 }

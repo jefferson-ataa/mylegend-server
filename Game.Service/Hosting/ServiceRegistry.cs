@@ -51,6 +51,7 @@ internal static class ServiceRegistry
             .AddSingleton<BattleRunner>()
             .AddSingleton<PlayerPackets>()
             .AddSingleton<ArmyPackets>()
+            .AddSingleton<ItemPackets>()
             .AddSingleton<GameServer>();
 
         AddDatabase(services);

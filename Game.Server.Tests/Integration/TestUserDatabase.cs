@@ -64,6 +64,7 @@ internal sealed class TestUserDatabase : IAsyncDisposable
             .AddSingleton<BattleRunner>()
             .AddSingleton<PlayerPackets>()
             .AddSingleton<ArmyPackets>()
+            .AddSingleton<ItemPackets>()
             .AddSingleton<LoginPackets>()
             .AddSingleton<WorldManager>()
             .AddSingleton<PacketHandlerRegistry>()

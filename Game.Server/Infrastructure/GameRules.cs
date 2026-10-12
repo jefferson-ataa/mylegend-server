@@ -14,7 +14,8 @@ public sealed record GameRules(
     GameRules.ExperienceRules Experience,
     GameRules.HeroRules Hero,
     GameRules.ArmyRules Army,
-    GameRules.OuterCityRules OuterCity)
+    GameRules.OuterCityRules OuterCity,
+    GameRules.ItemRules Items)
 {
     public const string FileName = "game-rules.json";
 
@@ -107,6 +108,8 @@ public sealed record GameRules(
         Rule<int> SecondMapRoomCreatedType);
 
     public sealed record ExperienceRules(Rule<bool> DiscardAtMaxLevel, Rule<string> GainedMessage);
+
+    public sealed record ItemRules(Rule<string> BeginDate);
 
     public sealed record OuterCityRules(Rule<string> LandNameFormat, Rule<bool> LandsYieldGold);
 

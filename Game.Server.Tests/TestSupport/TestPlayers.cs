@@ -11,7 +11,8 @@ internal static class TestPlayers
         int orderNeedTime = 0,
         int loginState = 0,
         int gold = 10000,
-        DateTime? goldAccruedAt = null)
+        DateTime? goldAccruedAt = null,
+        IEnumerable<PlayerItems.Item>? items = null)
     {
         var player = new GamePlayer(1);
         var questSite = new byte[255];
@@ -28,6 +29,7 @@ internal static class TestPlayers
         player.Add(new PlayerQuests([new PlayerQuests.Quest(80, 0, 0, 0, 0, 0, new DateTime(2026, 10, 11, 18, 30, 0, DateTimeKind.Utc))]));
         player.Add(new PlayerPawns([]));
         player.Add(new PlayerLands([]));
+        player.Add(new PlayerItems(items ?? []));
         player.Bind(session);
 
         return player;
@@ -44,6 +46,7 @@ internal static class TestPlayers
         player.Add(new PlayerQuests([]));
         player.Add(new PlayerPawns([]));
         player.Add(new PlayerLands([]));
+        player.Add(new PlayerItems([]));
         player.Bind(session);
 
         return player;

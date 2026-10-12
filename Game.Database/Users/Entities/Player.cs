@@ -51,4 +51,6 @@ public sealed class Player
     public List<Pawn> Pawns { get; set; } = [];
 
     public List<Land> Lands { get; set; } = [];
+
+    public List<Item> Items { get; set; } = [];
 }

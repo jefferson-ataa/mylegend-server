@@ -63,6 +63,7 @@ public enum Opcode : ushort
     OuterCityMove = 8254,
     OuterCityAttack = 5160,
     CastleLands = 152,
+    ItemMoved = 115,
     LandGiveUp = 5179,
     LandGivenUp = 108,
     ChatNotice = 111,

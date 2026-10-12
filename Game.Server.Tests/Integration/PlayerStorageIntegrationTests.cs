@@ -160,6 +160,30 @@ public class PlayerStorageIntegrationTests
     }
 
     [SqlServerFact]
+    public async Task TheStoredItemsLoadInIdOrderAndSurviveASave()
+    {
+        await using var database = await TestUserDatabase.CreateAsync();
+        var playerId = await database.CreatePlayerAsync("Heroi");
+        await database.WithDatabaseAsync(async db =>
+        {
+            db.Items.Add(new Item { PlayerId = playerId, TemplateId = 1012002, BagType = 1, Pos = 2, Count = 1, Bind = true, RandomSkill1 = 70202 });
+            db.Items.Add(new Item { PlayerId = playerId, TemplateId = 2040101, BagType = 1, Pos = 0, Count = 3 });
+            return await db.SaveChangesAsync();
+        });
+
+        var player = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!;
+
+        Assert.Equal([(1012002, 2, 1, true, 70202), (2040101, 0, 3, false, 0)], player.Items.All.Select(item => (item.TemplateId, item.Pos, item.Count, item.Bind, item.RandomSkill1)));
+
+        player.Profile.SetLoginState(4);
+        Assert.True(await database.Saves.SaveAsync(player, CancellationToken.None));
+
+        var reloaded = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!;
+
+        Assert.Equal(player.Items.All, reloaded.Items.All);
+    }
+
+    [SqlServerFact]
     public async Task AnUnknownPlayerLoadsAsNull()
     {
         await using var database = await TestUserDatabase.CreateAsync();

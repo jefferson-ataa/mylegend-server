@@ -33,7 +33,9 @@ public class UserDbContextModelTests
     {
         using var context = CreateContext();
 
-        Assert.Equal(7, context.Model.GetEntityTypes().Count());
+        Assert.Equal(
+            ["Account", "BuildOrder", "Building", "Castle", "Item", "Land", "LoginSession", "Pawn", "Player", "Quest"],
+            context.Model.GetEntityTypes().Select(entity => entity.ClrType.Name).Order(StringComparer.Ordinal));
     }
 
     [Fact]
