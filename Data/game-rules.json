@@ -367,6 +367,12 @@
       "status": "choice",
       "description": "When true, a 5012 for a quest whose EndDate has passed is refused.",
       "source": "The client's EndDate check is empty (TaskManage.checkIsAchieved always returns false), so it would list expired quests such as 20 (EndDate 2000-01-01); the server keeps the template's validity (Docs/24)."
+    },
+    "rewardGoldCappedByMax": {
+      "value": true,
+      "status": "inferred",
+      "description": "When true, the gold of a quest reward stops at the castle's gold limit (gold_max).",
+      "source": "An experienced player said gold goes to 10000 when the tutorial ends, while the tutorial quests give 11000 along the way: the gold hits the 10000 limit before the Depot (Docs/18 section 6)."
     }
   }
 }

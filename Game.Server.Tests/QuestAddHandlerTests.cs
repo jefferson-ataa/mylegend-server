@@ -47,7 +47,7 @@ public class QuestAddHandlerTests
         var player = TestPlayers.Heroi(new RecordingSession());
         var rules = TestRules.Default with
         {
-            Quests = new GameRules.QuestRules(TestRules.Default.Quests.EnforceEndDate with { Value = false }),
+            Quests = TestRules.Default.Quests with { EnforceEndDate = TestRules.Default.Quests.EnforceEndDate with { Value = false } },
         };
 
         await HandleAsync(player, [20], rules);

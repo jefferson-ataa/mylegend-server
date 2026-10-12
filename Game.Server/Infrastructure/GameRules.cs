@@ -101,5 +101,5 @@ public sealed record GameRules(
         Rule<int> SecondMapStartY,
         Rule<int> RoomCreatedType);
 
-    public sealed record QuestRules(Rule<bool> EnforceEndDate);
+    public sealed record QuestRules(Rule<bool> EnforceEndDate, Rule<bool> RewardGoldCappedByMax);
 }

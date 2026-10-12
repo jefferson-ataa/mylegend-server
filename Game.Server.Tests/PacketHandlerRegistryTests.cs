@@ -9,8 +9,8 @@ namespace Game.Server.Tests;
 public class PacketHandlerRegistryTests
 {
     [Theory]
-    [InlineData(false, new[] { Opcode.LoginGateway, Opcode.LoginLoadReq, Opcode.PlayerClientState, Opcode.CastleUpdateReq, Opcode.BuildingUpgrade, Opcode.LoadBuildOrderReq, Opcode.PlayerNovice, Opcode.BuildingInit, Opcode.CampaignTraining, Opcode.QuestAdd })]
-    [InlineData(true, new[] { Opcode.LoginGateway, Opcode.LoginLoadReq, Opcode.PlayerClientState, Opcode.CastleUpdateReq, Opcode.BuildingUpgrade, Opcode.LoadBuildOrderReq, Opcode.PlayerNovice, Opcode.BuildingInit, Opcode.CampaignTraining, Opcode.QuestAdd })]
+    [InlineData(false, new[] { Opcode.LoginGateway, Opcode.LoginLoadReq, Opcode.PlayerClientState, Opcode.CastleUpdateReq, Opcode.BuildingUpgrade, Opcode.LoadBuildOrderReq, Opcode.PlayerNovice, Opcode.BuildingInit, Opcode.CampaignTraining, Opcode.QuestAdd, Opcode.QuestFinish })]
+    [InlineData(true, new[] { Opcode.LoginGateway, Opcode.LoginLoadReq, Opcode.PlayerClientState, Opcode.CastleUpdateReq, Opcode.BuildingUpgrade, Opcode.LoadBuildOrderReq, Opcode.PlayerNovice, Opcode.BuildingInit, Opcode.CampaignTraining, Opcode.QuestAdd, Opcode.QuestFinish })]
     public void RegistersTheHandlersOfTheServerAssembly(bool fakeModeEnabled, Opcode[] expected)
     {
         var registry = TestServices.CreateRegistry(fakeModeEnabled: fakeModeEnabled);

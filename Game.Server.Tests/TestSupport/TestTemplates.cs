@@ -34,7 +34,7 @@ internal static class TestTemplates
     [
         Quest(1, 10),
         Quest(2, 20, pre: "10", endDate: new DateTime(2000, 1, 1)),
-        Quest(3, 30, pre: "10"),
+        Quest(3, 30, pre: "10", gold: 1000, crystals: 50),
         Quest(4, 40, pre: "30"),
         Quest(5, 81, needBuilding: 40202),
         Quest(6, 82, needBuilding: 90103),
@@ -42,6 +42,17 @@ internal static class TestTemplates
         Quest(8, 300, isRepeat: true),
         Quest(9, 400, isLeague: true),
         Quest(10, 500, pre: "999"),
+    ];
+
+    internal static readonly QuestConditionInfo[] QuestConditions =
+    [
+        new() { RowNumber = 1, TemplateId = 10, CondictionType = 23, Para1 = "11600" },
+        new() { RowNumber = 2, TemplateId = 30, CondictionType = 23, Para1 = "13000" },
+        new() { RowNumber = 3, TemplateId = 40, CondictionType = 2, Para1 = "901", Para2 = 3 },
+        new() { RowNumber = 4, TemplateId = 40, CondictionType = 3, Para1 = "1", Para2 = 200 },
+        new() { RowNumber = 5, TemplateId = 81, CondictionType = 2, Para1 = "402", Para2 = 2 },
+        new() { RowNumber = 6, TemplateId = 82, CondictionType = 27, Para1 = "2100001", Para2 = 8 },
+        new() { RowNumber = 7, TemplateId = 500, CondictionType = 999 },
     ];
 
     internal static readonly CampaignInfo[] Campaigns =
@@ -75,6 +86,7 @@ internal static class TestTemplates
                 : entity.ClrType == typeof(MapInfo) ? [.. Maps]
                 : entity.ClrType == typeof(CampaignInfo) ? [.. Campaigns]
                 : entity.ClrType == typeof(QuestTempInfo) ? [.. Quests]
+                : entity.ClrType == typeof(QuestConditionInfo) ? [.. QuestConditions]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;
@@ -88,7 +100,9 @@ internal static class TestTemplates
         int needBuilding = 0,
         bool isRepeat = false,
         bool isLeague = false,
-        DateTime? endDate = null) =>
+        DateTime? endDate = null,
+        int gold = 0,
+        int crystals = 0) =>
         new()
         {
             RowNumber = rowNumber,
@@ -101,6 +115,9 @@ internal static class TestTemplates
             IsLeague = isLeague,
             StartDate = new DateTime(2000, 1, 1),
             EndDate = endDate ?? new DateTime(2050, 1, 1),
+            RewardGold = gold,
+            RewardCrystal = crystals,
+            RewardPlayGP = 1000,
         };
 
     internal static BuildingTempInfo Building(

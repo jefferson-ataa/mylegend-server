@@ -118,6 +118,27 @@ public class PlayerStorageIntegrationTests
     }
 
     [SqlServerFact]
+    public async Task AFinishedQuestLeavesTheTableAndStaysInTheBitmap()
+    {
+        await using var database = await TestUserDatabase.CreateAsync();
+        var playerId = await database.CreatePlayerAsync("Heroi");
+        var player = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!;
+
+        player.Quests.Add(new PlayerQuests.Quest(80, 0, 0, 0, 0, 0, new DateTime(2026, 10, 11, 18, 30, 0)));
+        Assert.True(await database.Saves.SaveAsync(player, CancellationToken.None));
+
+        player.Profile.FinishQuest(80);
+        player.Quests.Remove(80);
+        Assert.True(await database.Saves.SaveAsync(player, CancellationToken.None));
+
+        var reloaded = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!;
+
+        Assert.Empty(reloaded.Quests.All);
+        Assert.True(reloaded.Profile.HasFinishedQuest(80));
+        Assert.True(reloaded.Profile.HasFinishedQuest(10));
+    }
+
+    [SqlServerFact]
     public async Task AnUnknownPlayerLoadsAsNull()
     {
         await using var database = await TestUserDatabase.CreateAsync();

@@ -41,6 +41,13 @@ public sealed class QuestsSaver(UserDbContext database) : IPlayerSaver<PlayerQue
             }
         }
 
-        return inserted.Count == 0 ? null : () => quests.MarkStored(inserted);
+        var deleted = quests.Removed.ToList();
+
+        foreach (var questId in deleted)
+        {
+            database.Quests.Remove(new Quest { PlayerId = playerId, QuestId = questId });
+        }
+
+        return inserted.Count == 0 && deleted.Count == 0 ? null : () => quests.MarkStored(inserted, deleted);
     }
 }

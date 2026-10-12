@@ -4,12 +4,15 @@ public sealed class PlayerQuests(IEnumerable<PlayerQuests.Quest> quests) : Playe
 {
     private readonly List<Quest> _quests = quests.ToList();
     private readonly HashSet<int> _stored = quests.Select(quest => quest.QuestId).ToHashSet();
+    private readonly HashSet<int> _removed = [];
 
     public IReadOnlyList<Quest> All => _quests;
 
     public Quest? Find(int questId) => _quests.Find(quest => quest.QuestId == questId);
 
     public bool IsStored(int questId) => _stored.Contains(questId);
+
+    public IReadOnlyCollection<int> Removed => _removed;
 
     public void Add(Quest quest)
     {
@@ -19,10 +22,31 @@ public sealed class PlayerQuests(IEnumerable<PlayerQuests.Quest> quests) : Playe
         }
 
         _quests.Add(quest);
+        _removed.Remove(quest.QuestId);
         Changed();
     }
 
-    public void MarkStored(IEnumerable<int> questIds) => _stored.UnionWith(questIds);
+    public void Remove(int questId)
+    {
+        if (_quests.RemoveAll(quest => quest.QuestId == questId) == 0)
+        {
+            throw new InvalidOperationException($"Quest {questId} was not accepted");
+        }
+
+        if (_stored.Contains(questId))
+        {
+            _removed.Add(questId);
+        }
+
+        Changed();
+    }
+
+    public void MarkStored(IEnumerable<int> inserted, IEnumerable<int> deleted)
+    {
+        _stored.UnionWith(inserted);
+        _stored.ExceptWith(deleted);
+        _removed.ExceptWith(deleted);
+    }
 
     public sealed record Quest(int QuestId, int Condition1, int Condition2, int Condition3, int Condition4, int RepeatFinish, DateTime AddedAt);
 }

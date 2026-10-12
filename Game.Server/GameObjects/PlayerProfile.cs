@@ -41,6 +41,24 @@ public sealed class PlayerProfile(
 
     public int LoginState { get; private set; } = loginState;
 
+    public void FinishQuest(int questId)
+    {
+        var bit = questId - 1;
+
+        if (bit < 0 || bit / 8 >= QuestSite.Length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(questId), questId, "The quest does not fit in the quest bitmap");
+        }
+
+        if (HasFinishedQuest(questId))
+        {
+            return;
+        }
+
+        QuestSite[bit / 8] |= (byte)(1 << (bit % 8));
+        Changed();
+    }
+
     public bool HasFinishedQuest(int questId)
     {
         var bit = questId - 1;

@@ -1,0 +1,124 @@
+using com.road.yishi.proto.castle;
+using com.road.yishi.proto.quest;
+using Game.Server.Enums;
+using Game.Server.GameObjects;
+using Game.Server.Infrastructure;
+using Game.Server.Network;
+using Game.Server.Packets.Handlers;
+using Game.Server.Packets.Sending;
+using Game.Server.Tests.TestSupport;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace Game.Server.Tests;
+
+public class QuestFinishHandlerTests
+{
+    [Fact]
+    public async Task TheFirstTutorialQuestWaitsForTheTutorialStepAndThenSetsItsBit()
+    {
+        var session = new RecordingSession();
+        var player = TestPlayers.Novato(session);
+        Accept(player, 10);
+        player.Profile.SetNoviceProcess(11000);
+
+        await HandleAsync(player, 10);
+
+        Assert.Empty(session.Sent);
+        Assert.NotNull(player.Quests.Find(10));
+
+        player.Profile.SetNoviceProcess(12000);
+
+        await HandleAsync(player, 10);
+
+        Assert.True(player.Profile.HasFinishedQuest(10));
+        Assert.Null(player.Quests.Find(10));
+        Assert.Equal([Opcode.QuestUpdated, Opcode.QuestFinished], session.Sent.Select(sent => sent.Opcode));
+
+        var update = Assert.IsType<QuestUpdatedRspMsg>(session.Sent.First().Message);
+
+        Assert.Empty(update.Quests);
+        Assert.Equal(0x02, update.States[1]);
+        Assert.Equal(10, Assert.IsType<QuestFinishedRspMsg>(session.Sent.Last().Message).TemplateId);
+    }
+
+    [Theory]
+    [InlineData(true, 10000)]
+    [InlineData(false, 11000)]
+    public async Task TheGoldRewardStopsAtTheGoldLimitWhenTheRulesSaySo(bool capped, int gold)
+    {
+        var session = new RecordingSession();
+        var player = TestPlayers.Heroi(session);
+        Accept(player, 30);
+
+        await HandleAsync(player, 30, TestRules.Default with
+        {
+            Quests = TestRules.Default.Quests with { RewardGoldCappedByMax = TestRules.Default.Quests.RewardGoldCappedByMax with { Value = capped } },
+        });
+
+        Assert.Equal((gold, 1050), (player.Castle.Gold, player.Castle.Crystals));
+        Assert.Equal([Opcode.CastleUpdate, Opcode.QuestUpdated, Opcode.QuestFinished], session.Sent.Select(sent => sent.Opcode));
+        Assert.Equal(gold, Assert.IsType<CastleYieldMsg>(session.Sent.First().Message).GoldTotalCount);
+    }
+
+    [Theory]
+    [InlineData(199, false)]
+    [InlineData(200, true)]
+    public async Task ACountedConditionComesFromTheStoredValue(int count, bool finished)
+    {
+        var player = TestPlayers.Heroi(new RecordingSession());
+        player.Quests.Add(new PlayerQuests.Quest(40, 0, count, 0, 0, 0, DateTime.UtcNow));
+
+        await HandleAsync(player, 40);
+
+        Assert.Equal(finished, player.Profile.HasFinishedQuest(40));
+    }
+
+    [Theory]
+    [InlineData(81)]
+    [InlineData(82)]
+    [InlineData(187)]
+    [InlineData(999)]
+    public async Task RefusesAnUnmetBuildingAClientOnlyConditionNoConditionsOrAQuestNotAccepted(int questId)
+    {
+        var session = new RecordingSession();
+        var player = TestPlayers.Heroi(session);
+
+        if (questId != 999)
+        {
+            Accept(player, questId);
+        }
+
+        await HandleAsync(player, questId);
+
+        Assert.Empty(session.Sent);
+        Assert.False(player.Profile.HasFinishedQuest(questId));
+    }
+
+    [Fact]
+    public async Task AConditionTypeTheClientDoesNotCheckCountsAsMet()
+    {
+        var player = TestPlayers.Heroi(new RecordingSession());
+        Accept(player, 500);
+
+        await HandleAsync(player, 500);
+
+        Assert.True(player.Profile.HasFinishedQuest(500));
+    }
+
+    private static void Accept(GamePlayer player, int questId) =>
+        player.Quests.Add(new PlayerQuests.Quest(questId, 0, 0, 0, 0, 0, DateTime.UtcNow));
+
+    private static async Task HandleAsync(GamePlayer player, int questId, GameRules? rules = null)
+    {
+        GameClient client = FakeClientFactory.Create();
+        client.Player = player;
+
+        await new QuestFinishHandler(
+                TestTemplates.Catalog(),
+                rules ?? TestRules.Default,
+                TimeProvider.System,
+                new QuestPackets(TimeProvider.System),
+                NullLogger<QuestFinishHandler>.Instance)
+            .HandleAsync(client, TestPacketHeader.For(Opcode.QuestFinish), new QuestFinishedReqMsg { TemplateId = questId });
+    }
+}

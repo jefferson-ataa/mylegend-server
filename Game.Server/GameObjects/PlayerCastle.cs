@@ -80,6 +80,25 @@ public sealed class PlayerCastle(
         Changed();
     }
 
+    public void Earn(int gold, int crystals, bool goldCappedByMax)
+    {
+        if (gold < 0 || crystals < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(gold), "Earnings cannot be negative");
+        }
+
+        var newGold = goldCappedByMax ? Math.Max(Gold, Math.Min(GoldMax, Gold + gold)) : Gold + gold;
+
+        if (newGold == Gold && crystals == 0)
+        {
+            return;
+        }
+
+        Gold = newGold;
+        Crystals += crystals;
+        Changed();
+    }
+
     public bool TrySpend(int gold, int crystals)
     {
         if (gold < 0 || crystals < 0 || Gold < gold || Crystals < crystals)

@@ -40,6 +40,8 @@ public enum Opcode : ushort
     PlayerNovice = 5017,
     QuestUpdated = 112,
     QuestAdd = 5012,
+    QuestFinish = 5014,
+    QuestFinished = 52,
     BuildingInit = 8281,
 
     CastleUpdateReq = 5015,
