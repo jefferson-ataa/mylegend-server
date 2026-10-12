@@ -33,7 +33,7 @@ public class LoginRequestHandlerTests
             TestServices.CreateWorld(services),
             new PlayerCreator(database, new TemplateCatalog(), TimeProvider.System, NullLogger<PlayerCreator>.Instance),
             TestRules.Default,
-            new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), TimeProvider.System),
+            new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), TestTemplates.Catalog(), TimeProvider.System),
             NullLogger<LoginRequestHandler>.Instance);
         var client = FakeClientFactory.Create();
 

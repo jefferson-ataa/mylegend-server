@@ -1,4 +1,5 @@
 using com.road.yishi.proto.castle;
+using com.road.yishi.proto.player;
 using com.road.yishi.proto.quest;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
@@ -32,13 +33,15 @@ public class QuestFinishHandlerTests
 
         Assert.True(player.Profile.HasFinishedQuest(10));
         Assert.Null(player.Quests.Find(10));
-        Assert.Equal([Opcode.QuestUpdated, Opcode.QuestFinished], session.Sent.Select(sent => sent.Opcode));
+        Assert.Equal([Opcode.QuestUpdated, Opcode.QuestFinished, Opcode.PlayerInfo], session.Sent.Select(sent => sent.Opcode));
+        Assert.Equal((1, 1000), (player.Profile.Grades, player.Profile.Gp));
 
         var update = Assert.IsType<QuestUpdatedRspMsg>(session.Sent.First().Message);
 
         Assert.Empty(update.Quests);
         Assert.Equal(0x02, update.States[1]);
-        Assert.Equal(10, Assert.IsType<QuestFinishedRspMsg>(session.Sent.Last().Message).TemplateId);
+        Assert.Equal(10, Assert.IsType<QuestFinishedRspMsg>(session.Sent.ElementAt(1).Message).TemplateId);
+        Assert.Equal(1000, Assert.IsType<PlayerMsg>(session.Sent.Last().Message).Gp);
     }
 
     [Theory]
@@ -56,7 +59,7 @@ public class QuestFinishHandlerTests
         });
 
         Assert.Equal((gold, 1050), (player.Castle.Gold, player.Castle.Crystals));
-        Assert.Equal([Opcode.CastleUpdate, Opcode.QuestUpdated, Opcode.QuestFinished], session.Sent.Select(sent => sent.Opcode));
+        Assert.Equal([Opcode.CastleUpdate, Opcode.QuestUpdated, Opcode.QuestFinished, Opcode.PlayerInfo], session.Sent.Select(sent => sent.Opcode));
         Assert.Equal(gold, Assert.IsType<CastleYieldMsg>(session.Sent.First().Message).GoldTotalCount);
     }
 
@@ -118,6 +121,7 @@ public class QuestFinishHandlerTests
                 rules ?? TestRules.Default,
                 TimeProvider.System,
                 new QuestPackets(TimeProvider.System),
+                new PlayerPackets(TestTemplates.Catalog()),
                 NullLogger<QuestFinishHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.QuestFinish), new QuestFinishedReqMsg { TemplateId = questId });
     }

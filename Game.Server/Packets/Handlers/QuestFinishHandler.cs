@@ -17,6 +17,7 @@ public sealed class QuestFinishHandler(
     GameRules rules,
     TimeProvider clock,
     QuestPackets packets,
+    PlayerPackets playerPackets,
     ILogger<QuestFinishHandler> logger) : PlayerPacketHandler<QuestFinishedReqMsg>
 {
     private static readonly HashSet<int> CountedConditionTypes =
@@ -56,6 +57,7 @@ public sealed class QuestFinishHandler(
         castle.UpdateGold(templates, rules.Gold, player.Buildings, clock.GetUtcNow().UtcDateTime);
         castle.Earn(template.RewardGold, template.RewardCrystal, rules.Quests.RewardGoldCappedByMax.Value);
 
+        var levels = player.Profile.GainExperience(templates, template.RewardPlayGP, rules.Experience.DiscardAtMaxLevel.Value);
         player.Profile.FinishQuest(questId);
         player.Quests.Remove(questId);
 
@@ -67,13 +69,20 @@ public sealed class QuestFinishHandler(
         _ = player.SendAsync(Opcode.QuestUpdated, packets.Updated(player, []));
         _ = player.SendAsync(Opcode.QuestFinished, new QuestFinishedRspMsg { TemplateId = questId });
 
+        if (template.RewardPlayGP > 0)
+        {
+            _ = player.SendAsync(Opcode.PlayerInfo, playerPackets.Experience(player));
+        }
+
         logger.LogInformation(
-            "Player {PlayerId} finished quest {QuestId}: {Gold} gold, {Crystals} crystals; {Gp} GP and the item rewards are not credited yet",
+            "Player {PlayerId} finished quest {QuestId}: {Gold} gold, {Crystals} crystals, {Gp} GP ({Levels} levels up, now level {Grades}); item rewards are not credited yet",
             player.PlayerId,
             questId,
             template.RewardGold,
             template.RewardCrystal,
-            template.RewardPlayGP);
+            template.RewardPlayGP,
+            levels,
+            player.Profile.Grades);
 
         return ValueTask.CompletedTask;
     }

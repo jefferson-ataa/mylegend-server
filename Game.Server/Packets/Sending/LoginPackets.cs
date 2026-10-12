@@ -1,15 +1,16 @@
 using System.Globalization;
+using Game.Database.Templates;
+using Game.Server.Enums;
+using Game.Server.GameObjects;
+using Game.Server.Infrastructure;
 using com.road.yishi.proto.army;
 using com.road.yishi.proto.farm;
 using com.road.yishi.proto.player;
 using com.road.yishi.proto.simple;
-using Game.Server.Enums;
-using Game.Server.GameObjects;
-using Game.Server.Infrastructure;
 
 namespace Game.Server.Packets.Sending;
 
-public sealed class LoginPackets(ServerSettings settings, BuildQueuePackets buildQueue, TimeProvider clock)
+public sealed class LoginPackets(ServerSettings settings, BuildQueuePackets buildQueue, TemplateCatalog templates, TimeProvider clock)
 {
     public const int ColosseumChallengeCount = 10;
 
@@ -30,6 +31,7 @@ public sealed class LoginPackets(ServerSettings settings, BuildQueuePackets buil
             QuestSite = profile.QuestSite.ToArray(),
             Grades = profile.Grades,
             Gp = profile.Gp,
+            totalGp = profile.TotalGp(templates),
             Repute = profile.Repute,
             NoviceProcess = profile.NoviceProcess,
             Job = profile.Job,

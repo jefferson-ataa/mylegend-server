@@ -42,6 +42,7 @@ internal static class ServiceRegistry
             .AddSingleton<LoginPackets>()
             .AddSingleton<BuildQueuePackets>()
             .AddSingleton<QuestPackets>()
+            .AddSingleton<PlayerPackets>()
             .AddSingleton<GameServer>();
 
         AddDatabase(services);

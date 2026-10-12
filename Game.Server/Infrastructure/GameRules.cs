@@ -10,7 +10,8 @@ public sealed record GameRules(
     GameRules.StarterKitRules NewAccountKit,
     GameRules.TutorialRules Tutorial,
     GameRules.TrainingCampaignRules TrainingCampaign,
-    GameRules.QuestRules Quests)
+    GameRules.QuestRules Quests,
+    GameRules.ExperienceRules Experience)
 {
     public const string FileName = "game-rules.json";
 
@@ -100,6 +101,8 @@ public sealed record GameRules(
         Rule<int> SecondMapStartX,
         Rule<int> SecondMapStartY,
         Rule<int> RoomCreatedType);
+
+    public sealed record ExperienceRules(Rule<bool> DiscardAtMaxLevel);
 
     public sealed record QuestRules(Rule<bool> EnforceEndDate, Rule<bool> RewardGoldCappedByMax);
 }

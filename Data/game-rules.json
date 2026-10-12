@@ -374,5 +374,13 @@
       "description": "When true, the gold of a quest reward stops at the castle's gold limit (gold_max).",
       "source": "An experienced player said gold goes to 10000 when the tutorial ends, while the tutorial quests give 11000 along the way: the gold hits the 10000 limit before the Depot (Docs/18 section 6)."
     }
+  },
+  "experience": {
+    "discardAtMaxLevel": {
+      "value": true,
+      "status": "inferred",
+      "description": "When true, experience earned at the last level of the UpGradeTempInfo type 3 table (level 80) is dropped and gp stays at 0.",
+      "source": "The client shows a full bar when there is no next level (PlayerExperenceView.as:122-126) and says nothing about what the original server kept (Docs/25)."
+    }
   }
 }

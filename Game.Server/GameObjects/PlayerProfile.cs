@@ -1,3 +1,7 @@
+using Game.Database.Templates;
+using Game.Database.Templates.Entities;
+using Game.Server.Enums;
+
 namespace Game.Server.GameObjects;
 
 public sealed class PlayerProfile(
@@ -25,9 +29,9 @@ public sealed class PlayerProfile(
 
     public int Job { get; } = job;
 
-    public int Grades { get; } = grades;
+    public int Grades { get; private set; } = grades;
 
-    public int Gp { get; } = gp;
+    public int Gp { get; private set; } = gp;
 
     public int Repute { get; } = repute;
 
@@ -40,6 +44,46 @@ public sealed class PlayerProfile(
     public byte[] QuestSite { get; } = questSite;
 
     public int LoginState { get; private set; } = loginState;
+
+    public int GainExperience(TemplateCatalog templates, int experience, bool discardAtMaxLevel)
+    {
+        if (experience <= 0)
+        {
+            return 0;
+        }
+
+        var table = LevelTable(templates);
+        var grades = Grades;
+        var gp = (long)Gp + experience;
+
+        while (table.TryGetValue(grades + 1, out var needed) && gp >= needed)
+        {
+            gp -= needed;
+            grades++;
+        }
+
+        if (discardAtMaxLevel && !table.ContainsKey(grades + 1))
+        {
+            gp = 0;
+        }
+
+        var gained = grades - Grades;
+        var newGp = (int)Math.Min(gp, int.MaxValue);
+
+        if (gained == 0 && newGp == Gp)
+        {
+            return 0;
+        }
+
+        Grades = grades;
+        Gp = newGp;
+        Changed();
+
+        return gained;
+    }
+
+    public long TotalGp(TemplateCatalog templates) =>
+        LevelTable(templates).Where(level => level.Key <= Grades).Sum(level => (long)level.Value) + Gp;
 
     public void FinishQuest(int questId)
     {
@@ -87,4 +131,9 @@ public sealed class PlayerProfile(
         LoginState = loginState;
         Changed();
     }
+
+    private static Dictionary<int, int> LevelTable(TemplateCatalog templates) =>
+        templates.All<UpGradeTempInfo>()
+            .Where(level => level.Types == (int)UpgradeType.PlayerGrade)
+            .ToDictionary(level => level.Grades, level => level.Data);
 }

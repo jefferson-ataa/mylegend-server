@@ -45,7 +45,7 @@ public class ClientStateHandlerTests
     public void TheNextLoginOnlyRestoresScenesTheServerCanResume(ClientState stored, ClientState sent)
     {
         var session = new RecordingSession();
-        var packets = new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), TimeProvider.System);
+        var packets = new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), TestTemplates.Catalog(), TimeProvider.System);
 
         packets.SendLoginState(TestPlayers.Heroi(session, loginState: (int)stored));
 

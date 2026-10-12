@@ -55,6 +55,7 @@ internal sealed class TestUserDatabase : IAsyncDisposable
             .AddSingleton(new FakeModeSettings(false))
             .AddSingleton<BuildQueuePackets>()
             .AddSingleton<QuestPackets>()
+            .AddSingleton<PlayerPackets>()
             .AddSingleton<LoginPackets>()
             .AddSingleton<WorldManager>()
             .AddSingleton<PacketHandlerRegistry>()

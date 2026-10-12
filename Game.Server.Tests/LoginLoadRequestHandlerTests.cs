@@ -89,7 +89,7 @@ public class LoginLoadRequestHandlerTests
                 TestServices.OfflineBuildingCreator(),
                 rules ?? TestRules.Default,
                 TimeProvider.System,
-                new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), TimeProvider.System),
+                new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), TestTemplates.Catalog(), TimeProvider.System),
                 new QuestPackets(TimeProvider.System),
                 NullLogger<LoginLoadRequestHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.LoginLoadReq, clientId: 1), message);

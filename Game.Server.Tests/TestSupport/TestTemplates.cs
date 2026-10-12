@@ -55,6 +55,13 @@ internal static class TestTemplates
         new() { RowNumber = 7, TemplateId = 500, CondictionType = 999 },
     ];
 
+    internal static readonly UpGradeTempInfo[] Upgrades =
+    [
+        .. new[] { 0, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10800, 14000 }
+            .Select((data, index) => new UpGradeTempInfo { RowNumber = index + 1, Id = 30001 + index, Types = 3, Grades = index + 1, Data = data }),
+        new() { RowNumber = 11, Id = 10102, Types = 1, Grades = 2, Data = 16 },
+    ];
+
     internal static readonly CampaignInfo[] Campaigns =
     [
         new() { RowNumber = 1, CampaignId = 1, CampaignName = "Mapa Iniciante", Capacity = 1 },
@@ -87,6 +94,7 @@ internal static class TestTemplates
                 : entity.ClrType == typeof(CampaignInfo) ? [.. Campaigns]
                 : entity.ClrType == typeof(QuestTempInfo) ? [.. Quests]
                 : entity.ClrType == typeof(QuestConditionInfo) ? [.. QuestConditions]
+                : entity.ClrType == typeof(UpGradeTempInfo) ? [.. Upgrades]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;

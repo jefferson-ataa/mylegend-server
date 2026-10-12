@@ -155,7 +155,7 @@ public class LoginPacketsTests
     }
 
     private static LoginPackets Packets() =>
-        new(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null, "S-Test", OpenedAt), new BuildQueuePackets(TimeProvider.System), TimeProvider.System);
+        new(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null, "S-Test", OpenedAt), new BuildQueuePackets(TimeProvider.System), TestTemplates.Catalog(), TimeProvider.System);
 
     private static TMessage Message<TMessage>(RecordingSession session, Opcode opcode) =>
         Assert.IsType<TMessage>(session.Sent.First(sent => sent.Opcode == opcode).Message);
