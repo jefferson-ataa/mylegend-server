@@ -170,6 +170,7 @@ LegendOnline/Workspace/Server/LegendOnline/
 │   ├── Users/                 # UserDbContext (Db_Wartune_User): Entities/, Mappings/ (Fluent API), Migrations/
 │   └── Templates/             # TemplateDbContext (Db_Wartune), TemplateCatalog: Entities/ geradas, Import/, Migrations/
 ├── Game.Sniffer*/             # Captura e visualização de tráfego
+├── Game.TestClient/           # Cliente headless: login como o Flash e roteiro de opcodes (Docs/11)
 └── *.Tests/                   # xUnit, um projeto espelho por projeto testado
 ```
 
