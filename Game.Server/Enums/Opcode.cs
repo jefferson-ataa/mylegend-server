@@ -58,6 +58,8 @@ public enum Opcode : ushort
     CampaignExited = 22,
     FightSpecialBoss = 8251,
     ArmyRecruit = 5155,
+    ArmyEdit = 5156,
+    ArmyEdited = 93,
     ChatNotice = 111,
     RoomCreated = 125,
     RoomEnter = 21,

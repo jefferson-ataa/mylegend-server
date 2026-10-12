@@ -52,8 +52,11 @@ public class PlayerStorageIntegrationTests
         Assert.Equal((10101, 900, 900), (reloaded.Pawns.Find(101)!.TemplateId, reloaded.Pawns.Find(101)!.OwnPawns, reloaded.Pawns.Population));
 
         reloaded.Pawns.Recruit(101, 10101, 100, 1);
+        reloaded.Pawns.PutInArmy(101, 150);
         Assert.True(await database.Saves.SaveAsync(reloaded, CancellationToken.None));
-        Assert.Equal(1000, (await database.Loads.LoadAsync(playerId, CancellationToken.None))!.Pawns.Find(101)!.OwnPawns);
+
+        var lancers = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!.Pawns.Find(101)!;
+        Assert.Equal((850, 150), (lancers.OwnPawns, lancers.InArmy));
         Assert.Equal(321, reloaded.Castle.LeftEnergy);
         Assert.Equal(850, reloaded.Buildings.All.Single(building => building.Id == residence.Id).Property1);
         Assert.Equal(60, reloaded.BuildQueue.All.Single().NeedTime);

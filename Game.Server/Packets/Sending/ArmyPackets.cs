@@ -17,7 +17,7 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
         var castle = player.Castle;
         var hero = rules.Hero;
 
-        return new ArmyMsg
+        var army = new ArmyMsg
         {
             ArmyId = player.PlayerId,
             PlayerId = player.PlayerId,
@@ -45,6 +45,10 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
             PetQuqlity = 0,
             PetName = "",
         };
+
+        army.ArmyPawns.AddRange(ArmyPawns(player));
+
+        return army;
     }
 
     public MapUpdatedMsg Updated(GamePlayer player, int state)
@@ -191,11 +195,14 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
         };
     }
 
-    public static ArmyPawnInfoMsg CastlePawn(PawnTempInfo pawn, int ownPawns)
+    public IEnumerable<ArmyPawnInfoMsg> ArmyPawns(GamePlayer player) =>
+        player.Pawns.InArmy.Select(pawn => CastlePawn(templates.Get<PawnTempInfo>(pawn.TemplateId), pawn.InArmy, player.PlayerId));
+
+    public static ArmyPawnInfoMsg CastlePawn(PawnTempInfo pawn, int ownPawns, int armyId = 0)
     {
         var info = new ArmyPawnInfoMsg
         {
-            ArmyId = 0,
+            ArmyId = armyId,
             Sites = 0,
             SonType = pawn.SonType,
             TempateId = pawn.TemplateId,

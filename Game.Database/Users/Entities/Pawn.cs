@@ -11,4 +11,6 @@ public sealed class Pawn
     public int TemplateId { get; set; }
 
     public int OwnPawns { get; set; }
+
+    public int InArmy { get; set; }
 }

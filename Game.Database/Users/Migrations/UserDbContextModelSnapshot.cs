@@ -222,6 +222,9 @@ namespace Game.Database.Users.Migrations
                     b.Property<int>("SonType")
                         .HasColumnType("int");
 
+                    b.Property<int>("InArmy")
+                        .HasColumnType("int");
+
                     b.Property<int>("OwnPawns")
                         .HasColumnType("int");
 

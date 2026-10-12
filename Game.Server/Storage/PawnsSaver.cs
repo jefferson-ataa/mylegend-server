@@ -19,11 +19,12 @@ public sealed class PawnsSaver(UserDbContext database) : IPlayerSaver<PlayerPawn
                 SonType = pawn.SonType,
                 TemplateId = pawn.TemplateId,
                 OwnPawns = pawn.OwnPawns,
+                InArmy = pawn.InArmy,
             };
 
             if (pawns.IsStored(pawn.SonType))
             {
-                database.Attach(row).Modified(nameof(Pawn.TemplateId), nameof(Pawn.OwnPawns));
+                database.Attach(row).Modified(nameof(Pawn.TemplateId), nameof(Pawn.OwnPawns), nameof(Pawn.InArmy));
             }
             else
             {

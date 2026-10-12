@@ -21,6 +21,7 @@ public sealed class PawnsLoader(UserDbContext database, TemplateCatalog template
             row.SonType,
             row.TemplateId,
             row.OwnPawns,
-            templates.Get<PawnTempInfo>(row.TemplateId).NeedPopulation)));
+            templates.Get<PawnTempInfo>(row.TemplateId).NeedPopulation,
+            row.InArmy)));
     }
 }

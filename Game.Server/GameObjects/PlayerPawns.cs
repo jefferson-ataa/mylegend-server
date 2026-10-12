@@ -7,7 +7,9 @@ public sealed class PlayerPawns(IEnumerable<PlayerPawns.Pawn> pawns) : PlayerCom
 
     public IReadOnlyList<Pawn> All => _pawns;
 
-    public int Population => _pawns.Sum(pawn => pawn.OwnPawns * pawn.UnitPopulation);
+    public IEnumerable<Pawn> InArmy => _pawns.Where(pawn => pawn.InArmy > 0);
+
+    public int Population => _pawns.Sum(pawn => (pawn.OwnPawns + pawn.InArmy) * pawn.UnitPopulation);
 
     public Pawn? Find(int sonType) => _pawns.Find(pawn => pawn.SonType == sonType);
 
@@ -34,7 +36,40 @@ public sealed class PlayerPawns(IEnumerable<PlayerPawns.Pawn> pawns) : PlayerCom
         return pawn;
     }
 
+    public IReadOnlyList<Pawn> PutInArmy(int sonType, int count)
+    {
+        var changed = new List<Pawn>();
+
+        for (var index = 0; index < _pawns.Count; index++)
+        {
+            var pawn = _pawns[index];
+            var wanted = pawn.SonType == sonType ? count : 0;
+
+            if (pawn.InArmy == wanted)
+            {
+                continue;
+            }
+
+            var total = pawn.OwnPawns + pawn.InArmy;
+
+            if (wanted > total)
+            {
+                throw new InvalidOperationException($"Troop {sonType} has only {total} soldiers");
+            }
+
+            _pawns[index] = pawn with { OwnPawns = total - wanted, InArmy = wanted };
+            changed.Add(_pawns[index]);
+        }
+
+        if (changed.Count > 0)
+        {
+            Changed();
+        }
+
+        return changed;
+    }
+
     public void MarkStored(IEnumerable<int> inserted) => _stored.UnionWith(inserted);
 
-    public sealed record Pawn(int SonType, int TemplateId, int OwnPawns, int UnitPopulation);
+    public sealed record Pawn(int SonType, int TemplateId, int OwnPawns, int UnitPopulation, int InArmy = 0);
 }
