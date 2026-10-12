@@ -51,6 +51,8 @@ public enum Opcode : ushort
     BattleStop = 69,
     FightOverMovie = 4382,
     PlayerNodeState = 4208,
+    CampaignBuffer = 4165,
+    CampaignFinish = 134,
     RoomCreated = 125,
     RoomEnter = 21,
     CampaignNodeList = 127,

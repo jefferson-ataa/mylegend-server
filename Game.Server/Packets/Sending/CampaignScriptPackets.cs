@@ -4,6 +4,7 @@ using com.road.yishi.proto.player;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
+using Game.Server.Packets.Dispatch;
 using Microsoft.Extensions.Logging;
 
 namespace Game.Server.Packets.Sending;
@@ -109,6 +110,15 @@ public sealed class CampaignScriptPackets(
 
             case CampaignActionType.ChangeMap:
                 ChangeMap(player, node, action);
+                break;
+
+            case CampaignActionType.Finish:
+                campaign.Leave();
+                _ = player.SendAsync(Opcode.CampaignBuffer, new CampaignBufferMsg { ArmyId = player.PlayerId });
+                _ = player.SendAsync(Opcode.ArmySerial, armyPackets.Serial(player));
+                _ = player.SendAsync(Opcode.ArmySerial, armyPackets.Serial(player));
+                _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Idle));
+                _ = player.SendAsync(Opcode.CampaignFinish, new EmptyMessage());
                 break;
 
             default:

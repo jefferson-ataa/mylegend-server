@@ -5,6 +5,7 @@ using com.road.yishi.proto.room;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Network;
+using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Handlers;
 using Game.Server.Packets.Sending;
 using Game.Server.Tests.TestSupport;
@@ -126,6 +127,30 @@ public class CampaignScriptHandlersTests
         await ArriveAsync(player, 1000205);
 
         Assert.Equal([Opcode.Plot], Drain(session));
+    }
+
+    [Fact]
+    public async Task TheLastNodeOfTheTrainingEndsTheCampaign()
+    {
+        var session = new RecordingSession();
+        var player = TestPlayers.Novato(session);
+        player.Campaign.Enter(10002, 22, 8);
+
+        await ArriveAsync(player, 1000206);
+
+        Assert.Equal(
+            [Opcode.CampaignBuffer, Opcode.ArmySerial, Opcode.ArmySerial, Opcode.MapUpdated, Opcode.CampaignFinish],
+            session.Sent.Select(sent => sent.Opcode));
+
+        var buffer = Assert.IsType<CampaignBufferMsg>(session.Sent.First().Message);
+
+        Assert.Equal(player.PlayerId, buffer.ArmyId);
+        Assert.False(buffer.ShouldSerializeProperty1());
+        Assert.Empty(TestPackets.Serialize(Assert.IsType<EmptyMessage>(session.Sent.Last().Message)));
+        Assert.False(player.Campaign.IsOn(10002));
+
+        await ArriveAsync(player, 1000206);
+        Assert.Equal(5, session.Sent.Count);
     }
 
     [Theory]

@@ -23,6 +23,12 @@ public sealed class PlayerCampaign
         _stepsTaken.Clear();
     }
 
+    public void Leave()
+    {
+        MapId = 0;
+        _stepsTaken.Clear();
+    }
+
     public void MoveTo(int posX, int posY)
     {
         PosX = posX;
