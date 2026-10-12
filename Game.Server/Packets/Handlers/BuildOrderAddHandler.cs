@@ -5,7 +5,6 @@ using Game.Database.Users.Entities;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
-using Game.Server.Logic;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Sending;
@@ -18,7 +17,6 @@ public sealed class BuildOrderAddHandler(
     UserDbContext database,
     GameRules rules,
     LoginPackets loginPackets,
-    DailyGuide dailyGuide,
     TimeProvider clock,
     ILogger<BuildOrderAddHandler> logger) : PlayerPacketHandler<PayTypeMsg>
 {
@@ -53,10 +51,7 @@ public sealed class BuildOrderAddHandler(
         _ = player.SendAsync(Opcode.BuildOrderAdded, new OrderInfoMsg { OrderId = row.OrderId, OrderType = row.OrderType, RemainTime = 0 });
         _ = player.SendAsync(Opcode.PlayerInfo, loginPackets.PlayerInfo(player));
 
-        if (dailyGuide.Count(player, LeedType.SpendDiamonds) is { } raised)
-        {
-            _ = player.SendAsync(Opcode.ChatChannel, raised);
-        }
+        player.OnDiamondsSpent(rules.BuildQueue.ExtraQueuePrice.Value);
 
         logger.LogInformation("Player {PlayerId} bought building queue {OrderId}", player.PlayerId, row.OrderId);
     }

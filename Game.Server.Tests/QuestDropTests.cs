@@ -50,7 +50,7 @@ public class QuestDropTests
         player.Bind(session);
         player.Pawns.Recruit(101, 10101, 900, 1);
         player.Pawns.PutInArmy(101, 162);
-        player.Quests.Add(new PlayerQuests.Quest(90, 0, 0, 0, 0, 0, DateTime.UtcNow));
+        TestQuests.Accept(player, new PlayerQuests.Quest(90, 0, 0, 0, 0, 0, DateTime.UtcNow));
         player.Campaign.Enter(1011, 18, 86, 1001);
 
         await WinWolfAsync(player, database.Services.GetRequiredService<IServiceScopeFactory>());
@@ -70,7 +70,7 @@ public class QuestDropTests
 
         if (withQuest)
         {
-            player.Quests.Add(new PlayerQuests.Quest(90, 0, 0, 0, 0, 0, DateTime.UtcNow));
+            TestQuests.Accept(player, new PlayerQuests.Quest(90, 0, 0, 0, 0, 0, DateTime.UtcNow));
         }
 
         player.Campaign.Enter(1011, 18, 86, 1001);

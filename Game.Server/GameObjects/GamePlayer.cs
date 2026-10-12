@@ -5,6 +5,7 @@ namespace Game.Server.GameObjects;
 public sealed class GamePlayer(int playerId)
 {
     private readonly Dictionary<Type, PlayerComponent> _components = [];
+    private int _raising;
 
     public int PlayerId { get; } = playerId;
 
@@ -49,6 +50,28 @@ public sealed class GamePlayer(int playerId)
         Find(typeof(TComponent)) as TComponent
             ?? throw new InvalidOperationException($"Player {PlayerId} has no {typeof(TComponent).Name} loaded");
 
+    public event Action<GamePlayer>? LoggedIn;
+
+    public event Action<GamePlayer, int, int>? PawnsRecruited;
+
+    public event Action<GamePlayer, int>? LandOccupied;
+
+    public event Action<GamePlayer, int>? CampaignCompleted;
+
+    public event Action<GamePlayer, int>? DiamondsSpent;
+
+    public event Action<GamePlayer>? EventsHandled;
+
+    public void OnLoggedIn() => Raise(() => LoggedIn?.Invoke(this));
+
+    public void OnPawnsRecruited(int masterType, int count) => Raise(() => PawnsRecruited?.Invoke(this, masterType, count));
+
+    public void OnLandOccupied(int sonType) => Raise(() => LandOccupied?.Invoke(this, sonType));
+
+    public void OnCampaignCompleted(int campaignId) => Raise(() => CampaignCompleted?.Invoke(this, campaignId));
+
+    public void OnDiamondsSpent(int amount) => Raise(() => DiamondsSpent?.Invoke(this, amount));
+
     public Task SendAsync<TMessage>(Opcode opcode, TMessage message) =>
         Session?.SendAsync(opcode, message, PlayerId) ?? Task.CompletedTask;
 
@@ -64,4 +87,21 @@ public sealed class GamePlayer(int playerId)
     }
 
     internal void Unbind() => Session = null;
+
+    private void Raise(Action invoke)
+    {
+        _raising++;
+
+        try
+        {
+            invoke();
+        }
+        finally
+        {
+            if (--_raising == 0)
+            {
+                EventsHandled?.Invoke(this);
+            }
+        }
+    }
 }

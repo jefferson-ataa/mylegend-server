@@ -71,7 +71,7 @@ public class QuestFinishHandlerTests
     public async Task ACountedConditionComesFromTheStoredValue(int count, bool finished)
     {
         var player = TestPlayers.Heroi(new RecordingSession());
-        player.Quests.Add(new PlayerQuests.Quest(40, 0, count, 0, 0, 0, DateTime.UtcNow));
+        TestQuests.Accept(player, new PlayerQuests.Quest(40, 0, count, 0, 0, 0, DateTime.UtcNow));
 
         await HandleAsync(player, 40);
 
@@ -165,7 +165,7 @@ public class QuestFinishHandlerTests
     }
 
     private static void Accept(GamePlayer player, int questId) =>
-        player.Quests.Add(new PlayerQuests.Quest(questId, 0, 0, 0, 0, 0, DateTime.UtcNow));
+        TestQuests.Accept(player, new PlayerQuests.Quest(questId, 0, 0, 0, 0, 0, DateTime.UtcNow));
 
     private static async Task HandleAsync(GamePlayer player, int questId, GameRules? rules = null, IEnumerable<QuestGoods>? questGoods = null)
     {
@@ -182,6 +182,7 @@ public class QuestFinishHandlerTests
                 TestServices.OfflineItemCreator(),
                 new ItemPackets(TestRules.Default),
                 new BuildQueuePackets(TimeProvider.System),
+                TestQuests.Tracker(),
                 NullLogger<QuestFinishHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.QuestFinish), new QuestFinishedReqMsg { TemplateId = questId });
     }

@@ -55,10 +55,10 @@ public class RefiningSoulIntegrationTests
             var stream = client.GetStream();
             await stream.WriteAsync(segment);
 
-            var packets = await TestPackets.ReadAsync(stream, Ekeys, count: 5);
+            var packets = await TestPackets.ReadAsync(stream, Ekeys, count: 4);
             var opcodes = packets.Select(packet => (Opcode)packet.Header.Code).ToList();
 
-            Assert.Equal([Opcode.PlayerInfo, Opcode.RefiningSoulRefreshed, Opcode.RefiningSoulRefreshed, Opcode.PlayerInfo, Opcode.LeedUpdated], opcodes);
+            Assert.Equal([Opcode.PlayerInfo, Opcode.RefiningSoulRefreshed, Opcode.RefiningSoulRefreshed, Opcode.PlayerInfo], opcodes);
 
             var refreshed = Serializer.Deserialize<PlayerRefiningSoulMsg>(packets[1].Body);
             var swapped = Serializer.Deserialize<PlayerRefiningSoulMsg>(packets[2].Body);

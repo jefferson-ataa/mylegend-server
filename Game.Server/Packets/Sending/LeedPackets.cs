@@ -26,10 +26,10 @@ public sealed class LeedPackets(TemplateCatalog templates, GameRules rules, Time
         return message;
     }
 
-    public LeedUpdatedRspMsg Changed(GamePlayer player, PlayerLeeds.Leed leed)
+    public LeedUpdatedRspMsg Changed(GamePlayer player, IEnumerable<PlayerLeeds.Leed> leeds)
     {
         var message = Updated(player);
-        message.Leeds.Add(Data(player, leed));
+        message.Leeds.AddRange(leeds.Select(leed => Data(player, leed)));
 
         return message;
     }

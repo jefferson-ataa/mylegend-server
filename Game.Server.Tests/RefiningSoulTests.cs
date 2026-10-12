@@ -78,9 +78,11 @@ public class RefiningSoulTests
         player.Add(new PlayerBuildQueue([]));
         player.Add(new PlayerPawns([]));
         player.Add(new PlayerLeeds([]));
+        player.Add(new PlayerQuests([]));
         player.Bind(session);
+        player.LoginDataSent = true;
 
-        return (player, session);
+        return (TestQuests.Listened(player), session);
     }
 
     private static RefiningSoulPackets Packets(TimeProvider clock) => new(TestTemplates.Catalog(), TestRules.Default, clock);
@@ -105,7 +107,6 @@ public class RefiningSoulTests
                 clock,
                 Packets(clock),
                 new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(clock), TestTemplates.Catalog(), clock),
-                TestDailyGuide.Create(clock),
                 NullLogger<RefiningSoulSwapHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.RefiningSoulSwap), new EmptyMessage());
     }

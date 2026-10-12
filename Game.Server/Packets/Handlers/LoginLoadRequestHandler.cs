@@ -22,7 +22,6 @@ public sealed class LoginLoadRequestHandler(
     ArmyPackets armyPackets,
     ItemPackets itemPackets,
     LeedPackets leedPackets,
-    DailyGuide dailyGuide,
     OuterCityLands lands,
     TemplateCatalog templates,
     ILogger<LoginLoadRequestHandler> logger) : PlayerPacketHandler<PlayerDataMsg>
@@ -39,7 +38,6 @@ public sealed class LoginLoadRequestHandler(
             }
 
             await creator.CreateUnlockedByLevelAsync(player, client.ConnectionAborted);
-            dailyGuide.Count(player, LeedType.DailyLogin, send: false);
             packets.SendInitData(player);
             _ = player.SendAsync(Opcode.CastleLands, OuterCityPackets.Lands(player, lands, templates, rules.OuterCity));
 

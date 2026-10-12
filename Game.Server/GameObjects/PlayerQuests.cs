@@ -1,6 +1,4 @@
-using Game.Database.Templates;
-using Game.Database.Templates.Entities;
-using Game.Server.Enums;
+using Game.Server.Quests;
 
 namespace Game.Server.GameObjects;
 
@@ -9,6 +7,8 @@ public sealed class PlayerQuests(IEnumerable<PlayerQuests.Quest> quests) : Playe
     private readonly List<Quest> _quests = quests.ToList();
     private readonly HashSet<int> _stored = quests.Select(quest => quest.QuestId).ToHashSet();
     private readonly HashSet<int> _removed = [];
+    private readonly Dictionary<int, BaseQuest> _tracked = [];
+    private readonly List<Quest> _changed = [];
 
     public IReadOnlyList<Quest> All => _quests;
 
@@ -91,34 +91,24 @@ public sealed class PlayerQuests(IEnumerable<PlayerQuests.Quest> quests) : Playe
         Changed();
     }
 
-    public IReadOnlyList<Quest> Count(TemplateCatalog templates, QuestConditionType type, Func<string, bool> matches, int amount)
+    public BaseQuest? Tracked(int questId) => _tracked.GetValueOrDefault(questId);
+
+    public void Track(BaseQuest quest) => _tracked[quest.QuestId] = quest;
+
+    public BaseQuest? Untrack(int questId) => _tracked.Remove(questId, out var quest) ? quest : null;
+
+    public void MarkChanged(Quest quest)
     {
-        var counted = new List<Quest>();
+        _changed.RemoveAll(changed => changed.QuestId == quest.QuestId);
+        _changed.Add(quest);
+    }
 
-        foreach (var quest in _quests.Where(quest => quest.Accepted).ToList())
-        {
-            var conditions = templates.All<QuestConditionInfo>()
-                .Where(condition => condition.TemplateId == quest.QuestId)
-                .OrderBy(condition => condition.RowNumber)
-                .Take(4)
-                .ToList();
-            var updated = quest;
+    public IReadOnlyList<Quest> TakeChanged()
+    {
+        var changed = _changed.ToList();
+        _changed.Clear();
 
-            for (var index = 0; index < conditions.Count; index++)
-            {
-                if (conditions[index].CondictionType == (int)type && matches(conditions[index].Para1))
-                {
-                    updated = AddToCondition(quest.QuestId, index, amount);
-                }
-            }
-
-            if (updated != quest)
-            {
-                counted.Add(updated);
-            }
-        }
-
-        return counted;
+        return changed;
     }
 
     public Quest AddToCondition(int questId, int index, int amount)

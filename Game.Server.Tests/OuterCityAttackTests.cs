@@ -70,7 +70,7 @@ public class OuterCityAttackTests
         await TestCampaignNodes.Runner().FinishAsync(player, fight, CancellationToken.None);
 
         Assert.Equal(
-            [Opcode.BattleOver, Opcode.ArmySerial, Opcode.BattleReport, Opcode.MapUpdated, Opcode.MapUpdated, Opcode.LeedUpdated, Opcode.CastleUpdate, Opcode.CastleLands, Opcode.MapUpdated, Opcode.ChatChannel],
+            [Opcode.BattleOver, Opcode.ArmySerial, Opcode.BattleReport, Opcode.MapUpdated, Opcode.MapUpdated, Opcode.LeedUpdated, Opcode.ChatChannel, Opcode.CastleUpdate, Opcode.CastleLands, Opcode.MapUpdated],
             session.Sent.Select(sent => sent.Opcode));
         Assert.Equal(4, Assert.IsType<BattleReportMsg>(session.Sent.ElementAt(2).Message).BattleScene);
 
@@ -85,7 +85,7 @@ public class OuterCityAttackTests
     {
         var session = new RecordingSession();
         var player = WithArmy(session, 150);
-        player.Quests.Add(new PlayerQuests.Quest(60, 0, 0, 0, 0, 0, DateTime.UtcNow));
+        TestQuests.Accept(player, new PlayerQuests.Quest(60, 0, 0, 0, 0, 0, DateTime.UtcNow));
         await AttackAsync(player, 16, 34);
         var fight = player.Battle.Current!;
         session.Sent.Clear();
@@ -114,6 +114,7 @@ public class OuterCityAttackTests
     private static GamePlayer WithArmy(RecordingSession session, int soldiers)
     {
         var player = TestPlayers.Heroi(session);
+        player.LoginDataSent = true;
         player.Pawns.Recruit(101, 10101, 900, 1);
         player.Pawns.PutInArmy(101, soldiers);
 

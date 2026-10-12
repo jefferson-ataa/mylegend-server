@@ -19,7 +19,6 @@ public sealed class BattleRunner(
     ArmyPackets armyPackets,
     PlayerPackets playerPackets,
     CampaignScriptPackets scriptPackets,
-    QuestPackets questPackets,
     OuterCityLands lands,
     CampaignNodes campaignNodes,
     TemplateCatalog templates,
@@ -27,7 +26,6 @@ public sealed class BattleRunner(
     IServiceScopeFactory scopes,
     ItemPackets itemPackets,
     BuildQueuePackets queuePackets,
-    DailyGuide dailyGuide,
     Random random,
     TimeProvider clock,
     ILogger<BattleRunner> logger)
@@ -239,23 +237,12 @@ public sealed class BattleRunner(
             });
         }
 
-        var campaignId = campaign.CampaignId.ToString(CultureInfo.InvariantCulture);
-        var counted = player.Quests.Count(templates, QuestConditionType.CompleteCampaign, para1 => para1 == campaignId, 1);
-
-        if (counted.Count > 0)
-        {
-            _ = player.SendAsync(Opcode.QuestUpdated, questPackets.Updated(player, counted));
-        }
+        player.OnCampaignCompleted(campaign.CampaignId);
 
         _ = player.SendAsync(Opcode.CampaignBuffer, new CampaignBufferMsg { ArmyId = player.PlayerId });
         _ = player.SendAsync(Opcode.ArmySerial, armyPackets.Serial(player));
         _ = player.SendAsync(Opcode.ArmySerial, armyPackets.Serial(player));
         _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Idle));
-
-        if (dailyGuide.Count(player, LeedType.SingleCampaign) is { } raised)
-        {
-            _ = player.SendAsync(Opcode.ChatChannel, raised);
-        }
 
         await CreateUnlockedBuildingsAsync(player, levels, cancellationToken);
 
@@ -274,15 +261,7 @@ public sealed class BattleRunner(
 
         player.Lands.Occupy(landId, clock.GetUtcNow().UtcDateTime);
 
-        var sonType = templates.Get<MapPhysicsTempInfo>(land.TemplateId).SonType.ToString(CultureInfo.InvariantCulture);
-        var counted = player.Quests.Count(templates, QuestConditionType.OccupyLand, para1 => para1 == sonType, 1);
-
-        if (counted.Count > 0)
-        {
-            _ = player.SendAsync(Opcode.QuestUpdated, questPackets.Updated(player, counted));
-        }
-
-        var raised = dailyGuide.Count(player, LeedType.NaturalMine);
+        player.OnLandOccupied(templates.Get<MapPhysicsTempInfo>(land.TemplateId).SonType);
 
         _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(player));
         _ = player.SendAsync(Opcode.CastleLands, OuterCityPackets.Lands(player, lands, templates, rules.OuterCity));
@@ -291,11 +270,6 @@ public sealed class BattleRunner(
             UpdatedType = (int)MapUpdateType.WildLand,
             WildLand = OuterCityPackets.WildLand(land, OuterCityPackets.CreateDate(clock), player),
         });
-
-        if (raised is not null)
-        {
-            _ = player.SendAsync(Opcode.ChatChannel, raised);
-        }
 
         logger.LogInformation("Player {PlayerId} occupied land {LandId} at ({PosX}, {PosY})", player.PlayerId, landId, land.PosX, land.PosY);
     }

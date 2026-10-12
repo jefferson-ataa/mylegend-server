@@ -67,7 +67,7 @@ public class CastleTutorialQuestsTests
     }
 
     private static Task AcceptAsync(GamePlayer player, params int[] questIds) =>
-        new QuestAddHandler(TestTemplates.Catalog(), TestRules.Default, TimeProvider.System, new QuestPackets(TimeProvider.System), TestCampaignNodes.Scripts, TestCampaignNodes.ScriptPackets(), NullLogger<QuestAddHandler>.Instance)
+        new QuestAddHandler(TestTemplates.Catalog(), TestRules.Default, TimeProvider.System, new QuestPackets(TimeProvider.System), TestCampaignNodes.Scripts, TestQuests.Tracker(), TestCampaignNodes.ScriptPackets(), NullLogger<QuestAddHandler>.Instance)
             .HandleAsync(Client(player), TestPacketHeader.For(Opcode.QuestAdd), new QuestAddedMsg { QuestIds = questIds })
             .AsTask();
 
@@ -82,6 +82,7 @@ public class CastleTutorialQuestsTests
                 TestServices.OfflineItemCreator(),
                 new ItemPackets(TestRules.Default),
                 new BuildQueuePackets(TimeProvider.System),
+                TestQuests.Tracker(),
                 NullLogger<QuestFinishHandler>.Instance)
             .HandleAsync(Client(player), TestPacketHeader.For(Opcode.QuestFinish), new QuestFinishedReqMsg { TemplateId = questId })
             .AsTask();

@@ -116,11 +116,13 @@ public sealed class CampaignScriptPackets(
                 break;
 
             case CampaignActionType.Finish:
+                var campaignId = campaign.CampaignId;
                 campaign.Leave();
                 _ = player.SendAsync(Opcode.CampaignBuffer, new CampaignBufferMsg { ArmyId = player.PlayerId });
                 _ = player.SendAsync(Opcode.ArmySerial, armyPackets.Serial(player));
                 _ = player.SendAsync(Opcode.ArmySerial, armyPackets.Serial(player));
                 _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Idle));
+                player.OnCampaignCompleted(campaignId);
                 _ = player.SendAsync(Opcode.CampaignFinish, new EmptyMessage());
                 break;
 

@@ -54,16 +54,17 @@ public class RepeatableQuestTests
     }
 
     [Fact]
-    public async Task ACompletedRepeatableDoesNotCountConditions()
+    public async Task ACompletedRepeatableStopsListeningUntilItIsAcceptedAgain()
     {
         var clock = new ManualClock(DateTimeOffset.UtcNow);
         var player = TestPlayers.Heroi(new RecordingSession());
         await AcceptAsync(player, clock);
+
+        Assert.NotNull(player.Quests.Tracked(300));
+
         await FinishAsync(player, clock);
 
-        var counted = player.Quests.Count(TestTemplates.Catalog(), QuestConditionType.TutorialStep, _ => true, 1);
-
-        Assert.Empty(counted);
+        Assert.Null(player.Quests.Tracked(300));
     }
 
     private static ValueTask AcceptAsync(GamePlayer player, TimeProvider clock)
@@ -77,6 +78,7 @@ public class RepeatableQuestTests
                 clock,
                 new QuestPackets(clock),
                 TestCampaignNodes.Scripts,
+                TestQuests.Tracker(),
                 TestCampaignNodes.ScriptPackets(),
                 NullLogger<QuestAddHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.QuestAdd), new QuestAddedMsg { QuestIds = [300] });
@@ -97,6 +99,7 @@ public class RepeatableQuestTests
                 TestServices.OfflineItemCreator(),
                 new ItemPackets(TestRules.Default),
                 new BuildQueuePackets(clock),
+                TestQuests.Tracker(),
                 NullLogger<QuestFinishHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.QuestFinish), new QuestFinishedReqMsg { TemplateId = 300 });
     }

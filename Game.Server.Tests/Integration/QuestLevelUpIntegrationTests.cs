@@ -24,7 +24,7 @@ public class QuestLevelUpIntegrationTests
         var player = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!;
         var session = new RecordingSession();
         player.Bind(session);
-        player.Quests.Add(new PlayerQuests.Quest(600, 0, 0, 0, 0, 0, DateTime.UtcNow));
+        TestQuests.Accept(player, new PlayerQuests.Quest(600, 0, 0, 0, 0, 0, DateTime.UtcNow));
 
         GameClient client = FakeClientFactory.Create();
         client.Player = player;
@@ -43,6 +43,7 @@ public class QuestLevelUpIntegrationTests
                     new ItemCreator(scope.ServiceProvider.GetRequiredService<UserDbContext>(), TestRules.Default, new Random(0), NullLogger<ItemCreator>.Instance),
                     new ItemPackets(TestRules.Default),
                     new BuildQueuePackets(TimeProvider.System),
+                    TestQuests.Tracker(),
                     NullLogger<QuestFinishHandler>.Instance)
                 .HandleAsync(client, TestPacketHeader.For(Opcode.QuestFinish), new QuestFinishedReqMsg { TemplateId = 600 });
         }

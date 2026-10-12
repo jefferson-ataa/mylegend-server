@@ -3,7 +3,6 @@ using Game.Database.Templates.Entities;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
-using Game.Server.Logic;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Sending;
@@ -18,7 +17,6 @@ public sealed class RefiningSoulSwapHandler(
     TimeProvider clock,
     RefiningSoulPackets packets,
     LoginPackets loginPackets,
-    DailyGuide dailyGuide,
     ILogger<RefiningSoulSwapHandler> logger) : PlayerPacketHandler<EmptyMessage>
 {
     protected override ValueTask HandleAsync(GameClient client, GamePlayer player, EmptyMessage message)
@@ -45,10 +43,7 @@ public sealed class RefiningSoulSwapHandler(
         _ = player.SendAsync(Opcode.RefiningSoulRefreshed, packets.Refreshed(player, soul));
         _ = player.SendAsync(Opcode.PlayerInfo, loginPackets.PlayerInfo(player));
 
-        if (dailyGuide.Count(player, LeedType.SpendDiamonds) is { } raised)
-        {
-            _ = player.SendAsync(Opcode.ChatChannel, raised);
-        }
+        player.OnDiamondsSpent(cost);
 
         logger.LogInformation("Player {PlayerId} summoned {Soul} spirits for {Cost} diamonds ({Count} today)", player.PlayerId, soul, cost, done + 1);
 

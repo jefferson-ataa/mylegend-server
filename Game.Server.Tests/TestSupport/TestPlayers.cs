@@ -15,7 +15,8 @@ internal static class TestPlayers
         IEnumerable<PlayerItems.Item>? items = null,
         int weary = 0,
         string nickName = "Heroi",
-        int point = 0)
+        int point = 0,
+        TimeProvider? clock = null)
     {
         var player = new GamePlayer(1);
         var questSite = new byte[255];
@@ -36,7 +37,7 @@ internal static class TestPlayers
         player.Add(new PlayerItems(items ?? []));
         player.Bind(session);
 
-        return player;
+        return TestQuests.Listened(player, clock);
     }
 
     internal static GamePlayer Novato(RecordingSession session)
@@ -54,6 +55,6 @@ internal static class TestPlayers
         player.Add(new PlayerItems([]));
         player.Bind(session);
 
-        return player;
+        return TestQuests.Listened(player);
     }
 }

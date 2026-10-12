@@ -100,9 +100,11 @@ public class AlchemyTests
         player.Add(new PlayerBuildQueue([]));
         player.Add(new PlayerPawns([]));
         player.Add(new PlayerLeeds([]));
+        player.Add(new PlayerQuests([]));
         player.Bind(session);
+        player.LoginDataSent = true;
 
-        return (player, session);
+        return (TestQuests.Listened(player), session);
     }
 
     private static ValueTask RefreshAsync(GamePlayer player, TimeProvider clock)
@@ -125,7 +127,6 @@ public class AlchemyTests
                 clock,
                 new AlchemyPackets(TestRules.Default, clock),
                 new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(clock), TestTemplates.Catalog(), clock),
-                TestDailyGuide.Create(clock),
                 NullLogger<LuckySwapHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.LuckySwap), new EmptyMessage());
     }

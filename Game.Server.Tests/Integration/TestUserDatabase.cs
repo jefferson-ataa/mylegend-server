@@ -2,6 +2,7 @@ using System.Net;
 using Game.Database.Templates;
 using Game.Database.Templates.Entities;
 using Game.Database.Users;
+using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
 using Game.Server.Logic;
 using Game.Server.Logic.Creation;
@@ -10,6 +11,7 @@ using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Fake;
 using Game.Server.Packets.Handlers;
 using Game.Server.Packets.Sending;
+using Game.Server.Quests;
 using Game.Server.Storage;
 using Game.Server.Tests.TestSupport;
 using Game.Server.World;
@@ -63,7 +65,10 @@ internal sealed class TestUserDatabase : IAsyncDisposable
             .AddSingleton<AlchemyPackets>()
             .AddSingleton<LeedPackets>()
             .AddSingleton<RefiningSoulPackets>()
+            .AddSingleton<QuestTracker>()
+            .AddSingleton<IPlayerListener>(services => services.GetRequiredService<QuestTracker>())
             .AddSingleton<DailyGuide>()
+            .AddSingleton<IPlayerListener>(services => services.GetRequiredService<DailyGuide>())
             .AddSingleton<CampaignScriptPackets>()
             .AddSingleton<CampaignPackets>()
             .AddSingleton<BattlePackets>()

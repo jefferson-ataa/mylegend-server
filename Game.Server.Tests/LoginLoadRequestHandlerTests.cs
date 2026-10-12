@@ -140,7 +140,6 @@ public class LoginLoadRequestHandlerTests
                 new ArmyPackets(TestTemplates.Catalog(), rules ?? TestRules.Default),
                 new ItemPackets(rules ?? TestRules.Default),
                 TestDailyGuide.Packets(),
-                TestDailyGuide.Create(),
                 OuterCityLands.LoadDefault(),
                 TestTemplates.Catalog(),
                 NullLogger<LoginLoadRequestHandler>.Instance)

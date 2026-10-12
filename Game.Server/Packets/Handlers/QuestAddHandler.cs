@@ -7,6 +7,7 @@ using Game.Server.Infrastructure;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Sending;
+using Game.Server.Quests;
 using Microsoft.Extensions.Logging;
 
 namespace Game.Server.Packets.Handlers;
@@ -18,6 +19,7 @@ public sealed class QuestAddHandler(
     TimeProvider clock,
     QuestPackets packets,
     CampaignScripts campaignScripts,
+    QuestTracker tracker,
     CampaignScriptPackets campaignScriptPackets,
     ILogger<QuestAddHandler> logger) : PlayerPacketHandler<QuestAddedMsg>
 {
@@ -43,6 +45,8 @@ public sealed class QuestAddHandler(
             {
                 player.Quests.Add(quest);
             }
+
+            tracker.Track(player, questId);
 
             accepted.Add(quest);
         }

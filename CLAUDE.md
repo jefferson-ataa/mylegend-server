@@ -79,6 +79,7 @@ Game.Server/
 ├── Storage/           # como os GameObjects vão e voltam do banco: pipelines, atributos, um loader e um saver por componente
 ├── Logic/             # regras compartilhadas que precisam do banco ou são usadas fora dos handlers (BuildingCreator)
 │   └── Creation/      # criação de jogador (CLI --create-player): PlayerCreator, StarterKit, posição do castelo
+├── Quests/            # condições de missão como no DDTank: BaseCondition + uma classe por tipo, BaseQuest, QuestTracker
 └── World/             # quem está online: WorldManager, PlayerSaveScheduler
 ```
 
@@ -98,6 +99,12 @@ Game.Server/
 | a mesma mensagem é montada por **mais de um handler** | `Packets/Sending/<X>Packets` | `CastlePackets.Resources` (o `109`) |
 | a mesma regra **precisa do banco** e é usada por mais de um handler | `Logic/` | `BuildingCreator`, usado pelo upgrade e pelo login |
 | a regra é usada **fora de um pacote** (CLI, scheduler, PHP) | `Logic/` | `PlayerCreator`, usado pelo `--create-player` |
+
+**Exceção: o que reage a acontecimentos do jogo é ouvinte de evento, como no DDTank** (a referência da 7Road, `Quests/BaseCondition.cs` de lá). Quem gera o acontecimento só dispara um evento do `GamePlayer` (`player.OnPawnsRecruited(...)`, `OnLandOccupied`, `OnCampaignCompleted`, `OnDiamondsSpent`, `OnLoggedIn`) e não conhece quem ouve. Os ouvintes implementam `IPlayerListener` e são ligados a cada jogador ao fim do `PlayerLoadPipeline`:
+
+- **Missões** (`Quests/`): uma classe por tipo de condição, derivada de `BaseCondition` (`AddTrigger`/`RemoveTrigger` se inscrevem nos eventos, `IsCompleted`, `Finish`); a única `switch` por tipo é a fábrica `QuestTracker.CreateCondition`. O `QuestTracker` rastreia as missões aceitas (no login, no `5012`) e as solta na entrega (`5014`). Tipo novo = classe nova + linha na fábrica.
+- **Guia diário** (`Logic/DailyGuide`): ouve os mesmos eventos.
+- **Ordem dos pacotes:** durante o evento os ouvintes só mudam o estado; no fim (`GamePlayer.EventsHandled`) cada um manda o que mudou, na ordem em que foi ligado — o `112` das missões antes do `4152`/`83` do guia, como o `BeginChanges`/`CommitChanges` do `QuestInventory` do DDTank. O guia não manda nada antes de o cliente pedir os dados de login (`LoginDataSent`).
 
 Sem um desses ganhos, **não** se cria classe, serviço, record ou enum: nada de `XxxService`/`XxxUpgrader` com um único chamador, nem `Result`/`FailureReason` que só existe para levar a resposta de uma classe para o handler. Uma parte do handler que precisa de teste próprio vira um método `internal static` do próprio handler (como `LoginRequestHandler.ConsumeLoginSessionAsync`), não uma classe nova. E não se divide uma classe coesa em vários arquivos só para separar papéis.
 
@@ -158,6 +165,7 @@ LegendOnline/Workspace/Server/LegendOnline/
 │   ├── GameObjects/           # GamePlayer e os componentes do jogador em memória
 │   ├── Storage/               # load/save: pipelines e um loader/saver por componente
 │   ├── Logic/                 # regras compartilhadas com banco (BuildingCreator); Creation/ (criação de jogador)
+│   ├── Quests/                # condições de missão (BaseCondition, uma classe por tipo), QuestTracker
 │   └── World/                 # WorldManager, PlayerSaveScheduler
 ├── Game.Network/              # Transporte (sem dependência do domínio)
 │   ├── Clients/               # BaseClient (leitura, fila de envio), ClientPool

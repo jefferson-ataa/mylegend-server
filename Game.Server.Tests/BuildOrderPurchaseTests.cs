@@ -27,6 +27,7 @@ public class BuildOrderPurchaseTests
     {
         var session = new RecordingSession();
         var player = TestPlayers.Heroi(session, orderBeginUtc: Now, orderNeedTime: remaining, point: point);
+        player.LoginDataSent = true;
 
         await QuickAsync(player, index);
 
@@ -47,6 +48,7 @@ public class BuildOrderPurchaseTests
     {
         var session = new RecordingSession();
         var player = TestPlayers.Heroi(session, orderBeginUtc: Now, orderNeedTime: remaining, point: point);
+        player.LoginDataSent = true;
 
         await QuickAsync(player, index);
 
@@ -63,6 +65,7 @@ public class BuildOrderPurchaseTests
         var player = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!;
         var session = new RecordingSession();
         player.Bind(session);
+        player.LoginDataSent = true;
 
         await BuyAsync(database, player);
         await BuyAsync(database, player);
@@ -82,7 +85,7 @@ public class BuildOrderPurchaseTests
         GameClient client = FakeClientFactory.Create();
         client.Player = player;
 
-        return new BuildOrderQuickHandler(TestRules.Default, LoginPackets(), TestDailyGuide.Create(), new ManualClock(Now), NullLogger<BuildOrderQuickHandler>.Instance)
+        return new BuildOrderQuickHandler(TestRules.Default, LoginPackets(), new ManualClock(Now), NullLogger<BuildOrderQuickHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.BuildOrderQuick), new BuildingReqMsg { OrderId = 1, Index = index });
     }
 
@@ -92,7 +95,7 @@ public class BuildOrderPurchaseTests
         client.Player = player;
         await using var scope = database.Services.CreateAsyncScope();
 
-        await new BuildOrderAddHandler(scope.ServiceProvider.GetRequiredService<UserDbContext>(), TestRules.Default, LoginPackets(), TestDailyGuide.Create(), TimeProvider.System, NullLogger<BuildOrderAddHandler>.Instance)
+        await new BuildOrderAddHandler(scope.ServiceProvider.GetRequiredService<UserDbContext>(), TestRules.Default, LoginPackets(), TimeProvider.System, NullLogger<BuildOrderAddHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.BuildOrderAdd), new PayTypeMsg { PayType = 1 });
     }
 

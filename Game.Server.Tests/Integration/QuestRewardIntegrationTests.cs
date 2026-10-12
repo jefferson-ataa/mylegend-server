@@ -29,8 +29,8 @@ public class QuestRewardIntegrationTests
         var player = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!;
         var session = new RecordingSession();
         player.Bind(session);
-        player.Quests.Add(new PlayerQuests.Quest(45, 0, 0, 0, 0, 0, DateTime.UtcNow));
-        player.Quests.Add(new PlayerQuests.Quest(50, 0, 0, 0, 0, 0, DateTime.UtcNow));
+        TestQuests.Accept(player, new PlayerQuests.Quest(45, 0, 0, 0, 0, 0, DateTime.UtcNow));
+        TestQuests.Accept(player, new PlayerQuests.Quest(50, 0, 0, 0, 0, 0, DateTime.UtcNow));
 
         await FinishAsync(database, player, 45);
         await FinishAsync(database, player, 50);
@@ -71,6 +71,7 @@ public class QuestRewardIntegrationTests
                 new ItemCreator(users, TestRules.Default, new Random(0), NullLogger<ItemCreator>.Instance),
                 new ItemPackets(TestRules.Default),
                 new BuildQueuePackets(TimeProvider.System),
+                TestQuests.Tracker(),
                 NullLogger<QuestFinishHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.QuestFinish), new QuestFinishedReqMsg { TemplateId = questId });
     }

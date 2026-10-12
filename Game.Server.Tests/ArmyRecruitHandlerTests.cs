@@ -44,7 +44,7 @@ public class ArmyRecruitHandlerTests
     {
         var session = new RecordingSession();
         var player = TestPlayers.Heroi(session);
-        player.Quests.Add(new PlayerQuests.Quest(52, 0, 0, 0, 0, 0, DateTime.UtcNow));
+        TestQuests.Accept(player, new PlayerQuests.Quest(52, 0, 0, 0, 0, 0, DateTime.UtcNow));
 
         await HandleAsync(player, 10101, 900);
 
@@ -108,7 +108,7 @@ public class ArmyRecruitHandlerTests
         GameClient client = FakeClientFactory.Create();
         client.Player = player;
 
-        await new ArmyRecruitHandler(TestTemplates.Catalog(), rules ?? TestRules.Default, TimeProvider.System, new QuestPackets(TimeProvider.System), new ArmyPackets(TestTemplates.Catalog(), rules ?? TestRules.Default), NullLogger<ArmyRecruitHandler>.Instance)
+        await new ArmyRecruitHandler(TestTemplates.Catalog(), rules ?? TestRules.Default, TimeProvider.System, new ArmyPackets(TestTemplates.Catalog(), rules ?? TestRules.Default), NullLogger<ArmyRecruitHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.ArmyRecruit), new ArmyPawnInfoMsg { TempateId = templateId, OwnPawns = count });
     }
 }

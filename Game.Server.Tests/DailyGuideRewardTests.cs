@@ -32,7 +32,7 @@ public class DailyGuideRewardTests
 
         foreach (var type in done)
         {
-            guide.Count(player, type, send: false);
+            guide.Count(player, type);
         }
 
         await OpenAsync(player, site, TestServices.OfflineItemCreator());
@@ -50,8 +50,8 @@ public class DailyGuideRewardTests
         var session = new RecordingSession();
         player.Bind(session);
         var guide = TestDailyGuide.Create();
-        guide.Count(player, LeedType.DailyLogin, send: false);
-        guide.Count(player, LeedType.SingleCampaign, send: false);
+        guide.Count(player, LeedType.DailyLogin);
+        guide.Count(player, LeedType.SingleCampaign);
 
         await using (var scope = database.Services.CreateAsyncScope())
         {

@@ -49,6 +49,11 @@ public sealed class PlayerLoadPipeline
             player.Add(component);
         }
 
+        foreach (var listener in scope.ServiceProvider.GetServices<IPlayerListener>())
+        {
+            listener.Attach(player);
+        }
+
         return player;
     }
 

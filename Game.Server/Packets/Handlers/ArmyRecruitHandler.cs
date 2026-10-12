@@ -18,7 +18,6 @@ public sealed class ArmyRecruitHandler(
     TemplateCatalog templates,
     GameRules rules,
     TimeProvider clock,
-    QuestPackets questPackets,
     ArmyPackets armyPackets,
     ILogger<ArmyRecruitHandler> logger) : PlayerPacketHandler<ArmyPawnInfoMsg>
 {
@@ -60,13 +59,7 @@ public sealed class ArmyRecruitHandler(
 
         _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(player));
 
-        var masterType = pawn.MasterType.ToString(CultureInfo.InvariantCulture);
-        var counted = player.Quests.Count(templates, QuestConditionType.RecruitPawn, para1 => para1 == masterType, count);
-
-        if (counted.Count > 0)
-        {
-            _ = player.SendAsync(Opcode.QuestUpdated, questPackets.Updated(player, counted));
-        }
+        player.OnPawnsRecruited(pawn.MasterType, count);
 
         var recruited = pawns.Recruit(pawn.SonType, pawn.TemplateId, count, pawn.NeedPopulation);
         var updated = new ArmyPawnUpdatedMsg();

@@ -20,7 +20,7 @@ public class Quest60FlowTests
         var player = TestPlayers.Heroi(session);
         player.Pawns.Recruit(101, 10101, 900, 1);
         player.Pawns.PutInArmy(101, 150);
-        player.Quests.Add(new PlayerQuests.Quest(60, 0, 0, 0, 0, 0, DateTime.UtcNow));
+        TestQuests.Accept(player, new PlayerQuests.Quest(60, 0, 0, 0, 0, 0, DateTime.UtcNow));
 
         await FinishAsync(player, 60);
         Assert.DoesNotContain(session.Sent, sent => sent.Opcode == Opcode.QuestFinished);
@@ -69,6 +69,7 @@ public class Quest60FlowTests
                 TestServices.OfflineItemCreator(),
                 new ItemPackets(TestRules.Default),
                 new BuildQueuePackets(TimeProvider.System),
+                TestQuests.Tracker(),
                 NullLogger<QuestFinishHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.QuestFinish), new QuestFinishedReqMsg { TemplateId = questId });
     }

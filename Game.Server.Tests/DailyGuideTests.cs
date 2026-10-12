@@ -10,18 +10,16 @@ public class DailyGuideTests
     private static readonly DateTimeOffset Evening = new DateTimeOffset(2026, 10, 11, 22, 53, 1, TimeZoneInfo.Local.GetUtcOffset(new DateTime(2026, 10, 11, 22, 53, 1))).ToUniversalTime();
 
     [Fact]
-    public void TheDailyLoginCompletesTheFirstTaskAndTheListShowsEveryTaskAsInTheCapture()
+    public void TheLoginCompletesTheDailyLoginSilentlyAndTheListShowsEveryTaskAsInTheCapture()
     {
         var clock = new ManualClock(Evening);
         var session = new RecordingSession();
-        var player = TestPlayers.Heroi(session);
+        var player = TestPlayers.Heroi(session, clock: clock);
 
-        var raised = TestDailyGuide.Create(clock).Count(player, LeedType.DailyLogin, send: false);
+        player.OnLoggedIn();
         var list = TestDailyGuide.Packets(clock).All(player);
 
         Assert.Empty(session.Sent);
-        Assert.Equal("O seu nível de atividade elevou para 5", Assert.IsType<ChatChannelMsg>(raised).EncodeMsg);
-        Assert.Equal(3, raised.Channel);
         Assert.Equal((0, 5), (list.leedProcess, list.totalNum));
         Assert.Equal([33, 28, 27, 25, 24, 23, 22, 20, 19, 18, 17, 16, 15, 13, 12, 10, 9, 8, 5, 4, 1], list.Leeds.Select(leed => leed.TemplateId));
         Assert.All(list.Leeds, leed => Assert.Equal((player.PlayerId, "2026-10-11 22:53:01"), (leed.UserId, leed.BeginDate)));
@@ -34,56 +32,49 @@ public class DailyGuideTests
     {
         var clock = new ManualClock(Evening);
         var session = new RecordingSession();
-        var player = TestPlayers.Heroi(session);
-        var guide = TestDailyGuide.Create(clock);
+        var player = TestPlayers.Heroi(session, clock: clock);
 
-        guide.Count(player, LeedType.DailyLogin, send: false);
-        var raised = guide.Count(player, LeedType.SingleCampaign);
+        player.OnLoggedIn();
+        player.LoginDataSent = true;
+        player.OnCampaignCompleted(1011);
 
-        var (opcode, message) = Assert.Single(session.Sent);
-        var updated = Assert.IsType<LeedUpdatedRspMsg>(message);
+        var sent = session.Sent.ToList();
+        var updated = Assert.IsType<LeedUpdatedRspMsg>(sent[0].Message);
         var leed = Assert.Single(updated.Leeds);
 
-        Assert.Equal(Opcode.LeedUpdated, opcode);
+        Assert.Equal([Opcode.LeedUpdated, Opcode.ChatChannel], sent.Select(packet => packet.Opcode));
         Assert.Equal((4, 1, true, 10), (leed.TemplateId, leed.CurrentCount, leed.IsComplete, updated.totalNum));
-        Assert.Equal("O seu nível de atividade elevou para 10", raised!.EncodeMsg);
+        Assert.Equal((3, "O seu nível de atividade elevou para 10"), (Assert.IsType<ChatChannelMsg>(sent[1].Message).Channel, ((ChatChannelMsg)sent[1].Message!).EncodeMsg));
 
         session.Sent.Clear();
+        player.OnCampaignCompleted(1011);
 
-        Assert.Null(guide.Count(player, LeedType.SingleCampaign));
         Assert.Empty(session.Sent);
     }
 
     [Fact]
-    public void ATaskOfTenStepsCountsWithoutRaisingUntilTheLast()
+    public void ATaskOfTenStepsCompletesOnlyOnTheLast()
     {
         var clock = new ManualClock(Evening);
-        var session = new RecordingSession();
-        var player = TestPlayers.Heroi(session);
+        var player = TestPlayers.Heroi(new RecordingSession(), clock: clock);
         var guide = TestDailyGuide.Create(clock);
 
-        for (var step = 1; step < 10; step++)
-        {
-            Assert.Null(guide.Count(player, LeedType.ChallengePlayer));
-        }
+        var steps = Enumerable.Range(1, 10).Select(_ => guide.Count(player, LeedType.ChallengePlayer)!).ToList();
 
-        Assert.NotNull(guide.Count(player, LeedType.ChallengePlayer));
-
-        var counts = session.Sent.Select(sent => Assert.Single(((LeedUpdatedRspMsg)sent.Message!).Leeds).CurrentCount);
-
-        Assert.Equal(Enumerable.Range(1, 10), counts);
+        Assert.Equal(Enumerable.Range(1, 10), steps.Select(leed => leed.CurrentCount));
+        Assert.Equal(Enumerable.Range(1, 10).Select(step => step == 10), steps.Select(leed => leed.IsComplete));
+        Assert.Null(guide.Count(player, LeedType.ChallengePlayer));
     }
 
     [Fact]
     public void TheTasksCountAgainAfterFiveInTheMorning()
     {
         var clock = new ManualClock(Evening);
-        var player = TestPlayers.Heroi(new RecordingSession());
-        var guide = TestDailyGuide.Create(clock);
+        var player = TestPlayers.Heroi(new RecordingSession(), clock: clock);
         var packets = TestDailyGuide.Packets(clock);
 
-        guide.Count(player, LeedType.DailyLogin, send: false);
-        guide.Count(player, LeedType.SpendDiamonds, send: false);
+        player.OnLoggedIn();
+        player.OnDiamondsSpent(2);
 
         Assert.Equal(15, packets.All(player).totalNum);
 
@@ -97,7 +88,8 @@ public class DailyGuideTests
         Assert.Equal(0, tomorrow.totalNum);
         Assert.All(tomorrow.Leeds, leed => Assert.Equal((0, false, "2026-10-12 05:00:00"), (leed.CurrentCount, leed.IsComplete, leed.BeginDate)));
 
-        Assert.NotNull(guide.Count(player, LeedType.DailyLogin, send: false));
+        player.OnLoggedIn();
+
         Assert.Equal(5, packets.All(player).totalNum);
     }
 }

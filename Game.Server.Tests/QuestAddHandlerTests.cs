@@ -110,6 +110,7 @@ public class QuestAddHandlerTests
                 TimeProvider.System,
                 new QuestPackets(TimeProvider.System),
                 TestCampaignNodes.Scripts,
+                TestQuests.Tracker(),
                 TestCampaignNodes.ScriptPackets(),
                 NullLogger<QuestAddHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.QuestAdd), new QuestAddedMsg { QuestIds = questIds });

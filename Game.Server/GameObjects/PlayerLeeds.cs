@@ -4,6 +4,7 @@ public sealed class PlayerLeeds(IEnumerable<PlayerLeeds.Leed> leeds) : PlayerCom
 {
     private readonly Dictionary<int, Leed> _leeds = leeds.ToDictionary(leed => leed.TemplateId);
     private readonly HashSet<int> _stored = leeds.Select(leed => leed.TemplateId).ToHashSet();
+    private readonly List<Leed> _changed = [];
 
     public IReadOnlyCollection<Leed> All => _leeds.Values;
 
@@ -25,6 +26,20 @@ public sealed class PlayerLeeds(IEnumerable<PlayerLeeds.Leed> leeds) : PlayerCom
         Changed();
 
         return leed;
+    }
+
+    public void MarkChanged(Leed leed)
+    {
+        _changed.RemoveAll(changed => changed.TemplateId == leed.TemplateId);
+        _changed.Add(leed);
+    }
+
+    public IReadOnlyList<Leed> TakeChanged()
+    {
+        var changed = _changed.ToList();
+        _changed.Clear();
+
+        return changed;
     }
 
     public bool IsStored(int templateId) => _stored.Contains(templateId);
