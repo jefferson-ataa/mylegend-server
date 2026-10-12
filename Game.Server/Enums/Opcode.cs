@@ -93,7 +93,6 @@ public enum Opcode : ushort
     OuterCityArmyGrid = 169,
     ArmySerial = 150,
     ArmyPawnUpdated = 100,
-    EnterCastle = 8747,
 
     InviteInfoList = 8209,
     ShopHasBuy = 8218,
