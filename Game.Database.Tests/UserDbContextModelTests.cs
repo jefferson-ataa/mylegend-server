@@ -34,7 +34,7 @@ public class UserDbContextModelTests
         using var context = CreateContext();
 
         Assert.Equal(
-            ["Account", "BuildOrder", "Building", "Castle", "Item", "Land", "Leed", "LoginSession", "Pawn", "Player", "Quest"],
+            ["Account", "BuildOrder", "Building", "CampaignRank", "Castle", "Item", "Land", "Leed", "LoginSession", "Pawn", "Player", "Quest"],
             context.Model.GetEntityTypes().Select(entity => entity.ClrType.Name).Order(StringComparer.Ordinal));
     }
 

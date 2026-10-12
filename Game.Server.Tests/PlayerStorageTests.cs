@@ -121,7 +121,7 @@ public class PlayerStorageTests
 
         var (loads, _) = Pipelines(services, typeof(PlayerLoadPipeline).Assembly.GetTypes());
 
-        Assert.Equal(9, loads.Components.Count);
+        Assert.Equal(10, loads.Components.Count);
     }
 
     private static StorageLog Log(IServiceProvider services) => services.GetRequiredService<StorageLog>();

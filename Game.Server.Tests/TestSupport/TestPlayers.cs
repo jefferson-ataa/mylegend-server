@@ -31,6 +31,7 @@ internal static class TestPlayers
         ]));
         player.Add(new PlayerBuildQueue([new PlayerBuildQueue.Order(10, 1, 1, orderBeginUtc ?? DateTime.UtcNow, orderNeedTime)]));
         player.Add(new PlayerLeeds([]));
+        player.Add(new PlayerCampaignRanks(new Dictionary<int, int>()));
         player.Add(new PlayerQuests([new PlayerQuests.Quest(80, 0, 0, 0, 0, 0, new DateTime(2026, 10, 11, 18, 30, 0, DateTimeKind.Utc))]));
         player.Add(new PlayerPawns([]));
         player.Add(new PlayerLands([]));
@@ -50,6 +51,7 @@ internal static class TestPlayers
         player.Add(new PlayerBuildQueue([]));
         player.Add(new PlayerQuests([]));
         player.Add(new PlayerLeeds([]));
+        player.Add(new PlayerCampaignRanks(new Dictionary<int, int>()));
         player.Add(new PlayerPawns([]));
         player.Add(new PlayerLands([]));
         player.Add(new PlayerItems([]));

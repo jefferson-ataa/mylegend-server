@@ -1,3 +1,4 @@
+using com.road.yishi.proto.campaign;
 using System.Net;
 using com.road.yishi.proto.army;
 using com.road.yishi.proto.player;
@@ -31,7 +32,25 @@ public class LoginLoadRequestHandlerTests
 
         await Handle(client, LoginOverRequest);
 
-        Assert.Equal([Opcode.QuestUpdated, Opcode.PlayerLoginState], session.Sent.Skip(12).Select(sent => sent.Opcode));
+        Assert.Equal([Opcode.QuestUpdated, Opcode.PlayerLoginState, Opcode.CampaignRank], session.Sent.Skip(12).Select(sent => sent.Opcode));
+    }
+
+    [Fact]
+    public async Task TheLoginOverRequestTellsTheCampaignsAlreadyCompletedSoTheNextOnesOpen()
+    {
+        var session = new RecordingSession();
+        var client = FakeClientFactory.Create();
+        client.Player = TestPlayers.Heroi(session);
+        client.Player.CampaignRanks.Record(1002, 3);
+        client.Player.CampaignRanks.Record(1001, 4);
+
+        await Handle(client, InitRequest);
+        await Handle(client, LoginOverRequest);
+
+        var ranks = Assert.IsType<RankListRspMsg>(session.Sent.Last().Message);
+
+        Assert.Equal(Opcode.CampaignRank, session.Sent.Last().Opcode);
+        Assert.Equal([(1, 1001, 4), (1, 1002, 3)], ranks.RankInfoes.Select(rank => (rank.UserId, rank.CampaignId, rank.Rank)));
     }
 
     [Fact]
@@ -90,7 +109,7 @@ public class LoginLoadRequestHandlerTests
         await Handle(client, LoginOverRequest);
         await Handle(client, new PlayerDataMsg { User = true });
 
-        Assert.Equal(14, session.Sent.Count);
+        Assert.Equal(15, session.Sent.Count);
     }
 
     [Fact]

@@ -50,13 +50,14 @@ public class NewAccountLoginIntegrationTests
             var stream = client.GetStream();
             await stream.WriteAsync(segment);
 
-            var packets = await TestPackets.ReadAsync(stream, Ekeys, count: 21);
+            var packets = await TestPackets.ReadAsync(stream, Ekeys, count: 22);
             var opcodes = packets.Select(packet => (Opcode)packet.Header.Code).ToList();
 
             Assert.Equal(Opcode.PlayerInfo, opcodes[0]);
             Assert.Equal(
-                [Opcode.QuestUpdated, Opcode.PlayerLoginState, Opcode.RoomCreated, Opcode.MapUpdated, Opcode.RoomEnter, Opcode.CampaignNodeList, Opcode.CampaignFog, Opcode.PlayerMovie],
-                opcodes[^8..]);
+                [Opcode.QuestUpdated, Opcode.PlayerLoginState, Opcode.CampaignRank, Opcode.RoomCreated, Opcode.MapUpdated, Opcode.RoomEnter, Opcode.CampaignNodeList, Opcode.CampaignFog, Opcode.PlayerMovie],
+                opcodes[^9..]);
+            Assert.Empty(packets[^7].Body);
 
             var playerMsg = Serializer.Deserialize<PlayerMsg>(packets[0].Body);
 

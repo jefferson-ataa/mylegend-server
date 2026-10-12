@@ -219,9 +219,8 @@ public sealed class BattleRunner(
             PetGp = 0,
         });
 
-        var rank = new RankListRspMsg();
-        rank.RankInfoes.Add(new RankMsg { UserId = player.PlayerId, CampaignId = campaign.CampaignId, Rank = report.TotalAppraisal.Value });
-        _ = player.SendAsync(Opcode.CampaignRank, rank);
+        player.CampaignRanks.Record(campaign.CampaignId, report.TotalAppraisal.Value);
+        _ = player.SendAsync(Opcode.CampaignRank, CampaignPackets.Ranks(player, [new(campaign.CampaignId, report.TotalAppraisal.Value)]));
         _ = player.SendAsync(Opcode.ChatChannel, battlePackets.ExperienceGained(gp));
 
         if (!campaign.WithoutGains)

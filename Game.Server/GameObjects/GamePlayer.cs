@@ -39,6 +39,8 @@ public sealed class GamePlayer(int playerId)
 
     public PlayerLeeds Leeds => Get<PlayerLeeds>();
 
+    public PlayerCampaignRanks CampaignRanks => Get<PlayerCampaignRanks>();
+
     public PlayerPawns Pawns => Get<PlayerPawns>();
 
     public PlayerLands Lands => Get<PlayerLands>();

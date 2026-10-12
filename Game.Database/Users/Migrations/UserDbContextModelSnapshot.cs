@@ -129,6 +129,22 @@ namespace Game.Database.Users.Migrations
                     b.ToTable("Building", (string)null);
                 });
 
+            modelBuilder.Entity("Game.Database.Users.Entities.CampaignRank", b =>
+                {
+                    b.Property<int>("PlayerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CampaignId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Rank")
+                        .HasColumnType("int");
+
+                    b.HasKey("PlayerId", "CampaignId");
+
+                    b.ToTable("CampaignRank", (string)null);
+                });
+
             modelBuilder.Entity("Game.Database.Users.Entities.Castle", b =>
                 {
                     b.Property<int>("Id")
@@ -497,6 +513,17 @@ namespace Game.Database.Users.Migrations
                     b.Navigation("Castle");
                 });
 
+            modelBuilder.Entity("Game.Database.Users.Entities.CampaignRank", b =>
+                {
+                    b.HasOne("Game.Database.Users.Entities.Player", "Player")
+                        .WithMany("CampaignRanks")
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Player");
+                });
+
             modelBuilder.Entity("Game.Database.Users.Entities.Castle", b =>
                 {
                     b.HasOne("Game.Database.Users.Entities.Player", "Player")
@@ -598,6 +625,8 @@ namespace Game.Database.Users.Migrations
             modelBuilder.Entity("Game.Database.Users.Entities.Player", b =>
                 {
                     b.Navigation("BuildOrders");
+
+                    b.Navigation("CampaignRanks");
 
                     b.Navigation("Castle");
 

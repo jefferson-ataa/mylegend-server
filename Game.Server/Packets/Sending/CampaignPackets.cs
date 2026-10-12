@@ -9,6 +9,16 @@ namespace Game.Server.Packets.Sending;
 
 public sealed class CampaignPackets(CampaignNodes campaignNodes)
 {
+    public static RankListRspMsg Ranks(GamePlayer player, IEnumerable<KeyValuePair<int, int>> ranks)
+    {
+        var message = new RankListRspMsg();
+        message.RankInfoes.AddRange(ranks
+            .OrderBy(rank => rank.Key)
+            .Select(rank => new RankMsg { UserId = player.PlayerId, CampaignId = rank.Key, Rank = rank.Value }));
+
+        return message;
+    }
+
     private const int FogCellWidth = 110;
     private const int MapNameMovieTarget = 3;
     private const string MapNameMovie = "MOVIE_MAP_NAME";

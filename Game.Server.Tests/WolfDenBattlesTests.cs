@@ -139,6 +139,7 @@ public class WolfDenBattlesTests
             sent.Skip(report - 1).Take(10).Select(packet => packet.Opcode));
         Assert.Equal("0A1953494E474C455F43414D504149474E5F4D41505F5343454E45100518052000", Serialize(sent[report + 3].Message!));
         Assert.True(player.Campaign.CardsOffered);
+        Assert.Equal(4, player.CampaignRanks.All[1001]);
 
         var rank = Assert.Single(Assert.IsType<com.road.yishi.proto.campaign.RankListRspMsg>(sent[report + 1].Message).RankInfoes);
 

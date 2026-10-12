@@ -74,6 +74,8 @@ public sealed class Player
 
     public List<Leed> Leeds { get; set; } = [];
 
+    public List<CampaignRank> CampaignRanks { get; set; } = [];
+
     public List<Pawn> Pawns { get; set; } = [];
 
     public List<Land> Lands { get; set; } = [];

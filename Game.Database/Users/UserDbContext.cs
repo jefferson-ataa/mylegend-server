@@ -21,6 +21,8 @@ public sealed class UserDbContext(DbContextOptions<UserDbContext> options) : DbC
 
     public DbSet<Leed> Leeds => Set<Leed>();
 
+    public DbSet<CampaignRank> CampaignRanks => Set<CampaignRank>();
+
     public DbSet<Pawn> Pawns => Set<Pawn>();
 
     public DbSet<Land> Lands => Set<Land>();

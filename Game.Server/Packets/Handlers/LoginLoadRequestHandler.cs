@@ -68,6 +68,7 @@ public sealed class LoginLoadRequestHandler(
             player.LoginStateSent = true;
             _ = player.SendAsync(Opcode.QuestUpdated, questPackets.Updated(player, player.Quests.All));
             packets.SendLoginState(player);
+            _ = player.SendAsync(Opcode.CampaignRank, CampaignPackets.Ranks(player, player.CampaignRanks.All));
             return;
         }
 
