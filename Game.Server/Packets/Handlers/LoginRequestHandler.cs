@@ -58,6 +58,9 @@ public sealed class LoginRequestHandler(
 
         client.Player = player;
 
+        var campaigns = rules.Campaigns;
+        player.Profile.RechargeWeary(clock.GetLocalNow().DateTime, campaigns.WearyRechargeHour.Value, campaigns.WearyDailyRecharge.Value, campaigns.WearyMax.Value);
+
         _ = player.SendAsync(Opcode.PlayerInfo, packets.PlayerInfo(player));
 
         logger.LogInformation(

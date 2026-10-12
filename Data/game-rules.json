@@ -695,6 +695,24 @@
       "status": "observed",
       "description": "Seconds between two patrol ticks of the campaign monsters (4122); each tick moves every live monster that is not in the battle to its next patrol point.",
       "source": "Capture Records/2026-10-11/22-53-47 #793-#977: the 4122 come in bursts about 6 s apart (02:00:22, :28, :34, :40, :46, :53, :59, 02:01:05, :11, :17...). The original moved only some wolves on each tick; which ones is unknown, so all of them move."
+    },
+    "wearyMax": {
+      "value": 200,
+      "status": "inferred",
+      "description": "Most energy (weary) the daily recharge fills up to.",
+      "source": "Client text mainBar.view.ResourceView.componetPower (Web/Assets/ui/zh_cn/language.txt): \"Maximo 200, recupera automaticamente 100 energia as 05:00 todos os dias. Pocao de Energia pode recuperar no maximo 300 energia por dia.\"; the energy bar also divides by 200 (Decs/2(Legend.swf)/scripts/mainBar/view/PowerExperenceView.as:61-62)."
+    },
+    "wearyDailyRecharge": {
+      "value": 100,
+      "status": "inferred",
+      "description": "Energy added at each daily recharge, without going over wearyMax.",
+      "source": "Client text mainBar.view.ResourceView.componetPower (Web/Assets/ui/zh_cn/language.txt): \"Maximo 200, recupera automaticamente 100 energia as 05:00 todos os dias. Pocao de Energia pode recuperar no maximo 300 energia por dia.\"; the energy bar also divides by 200 (Decs/2(Legend.swf)/scripts/mainBar/view/PowerExperenceView.as:61-62)."
+    },
+    "wearyRechargeHour": {
+      "value": 5,
+      "status": "inferred",
+      "description": "Server local hour of the daily energy recharge; the server applies every recharge missed since the last one when the player logs in or enters a campaign.",
+      "source": "Client text mainBar.view.ResourceView.componetPower (Web/Assets/ui/zh_cn/language.txt): \"Maximo 200, recupera automaticamente 100 energia as 05:00 todos os dias. Pocao de Energia pode recuperar no maximo 300 energia por dia.\"; the energy bar also divides by 200 (Decs/2(Legend.swf)/scripts/mainBar/view/PowerExperenceView.as:61-62)."
     }
   }
 }

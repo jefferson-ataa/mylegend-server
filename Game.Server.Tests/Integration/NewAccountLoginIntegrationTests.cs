@@ -63,6 +63,7 @@ public class NewAccountLoginIntegrationTests
             Assert.Equal((playerId, "Novato", 0, 1), (playerMsg.PlayerId, playerMsg.NickName, playerMsg.NoviceProcess, playerMsg.Grades));
             Assert.Equal(255, playerMsg.QuestSite.Length);
             Assert.Equal((0, 6, 1, 3), (playerMsg.Sex, playerMsg.Pic, playerMsg.Camp, playerMsg.Job));
+            Assert.Equal(200, playerMsg.Weary);
 
             var buildings = Serializer.Deserialize<BuildingInfoListMsg>(packets[opcodes.IndexOf(Opcode.LoadBuild)].Body);
             var orders = Serializer.Deserialize<BuildOrderList>(packets[opcodes.IndexOf(Opcode.LoadBuildOrder)].Body);

@@ -36,7 +36,9 @@ public sealed class CampaignEnterHandler(
     {
         var campaignId = message.ParaInt2;
         var profile = player.Profile;
-        var cost = rules.Campaigns.WearyCost.Value;
+        var campaigns = rules.Campaigns;
+        var cost = campaigns.WearyCost.Value;
+        profile.RechargeWeary(clock.GetLocalNow().DateTime, campaigns.WearyRechargeHour.Value, campaigns.WearyDailyRecharge.Value, campaigns.WearyMax.Value);
         var campaign = templates.All<CampaignInfo>().FirstOrDefault(candidate => candidate.CampaignId == campaignId);
         var map = templates.All<MapInfo>().Where(candidate => candidate.CampaignId == campaignId).OrderBy(candidate => candidate.Index).FirstOrDefault();
         var start = map is null ? null : nodes.Of(map.Id).FirstOrDefault(node => node.MasterType == StartNodeMasterType);

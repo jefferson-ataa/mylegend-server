@@ -20,7 +20,8 @@ public sealed class PlayerProfile(
     int loginState,
     string fastKey = "",
     int gradeProcess = 0,
-    int weary = 0) : PlayerComponent
+    int weary = 0,
+    DateTime wearyRechargedAt = default) : PlayerComponent
 {
     public string NickName { get; } = nickName;
 
@@ -46,6 +47,8 @@ public sealed class PlayerProfile(
 
     public int Weary { get; private set; } = weary;
 
+    public DateTime WearyRechargedAt { get; private set; } = wearyRechargedAt;
+
     public int NoviceProcess { get; private set; } = noviceProcess;
 
     public byte[] QuestSite { get; } = questSite;
@@ -53,6 +56,31 @@ public sealed class PlayerProfile(
     public int LoginState { get; private set; } = loginState;
 
     public string FastKey { get; private set; } = fastKey;
+
+    public int RechargeWeary(DateTime localNow, int hour, int amount, int max)
+    {
+        if (WearyRechargedAt == default)
+        {
+            WearyRechargedAt = localNow;
+            Changed();
+
+            return 0;
+        }
+
+        var recharges = (int)(LastRecharge(localNow, hour) - LastRecharge(WearyRechargedAt, hour)).TotalDays;
+
+        if (recharges <= 0)
+        {
+            return 0;
+        }
+
+        var before = Weary;
+        Weary = Math.Max(Weary, (int)Math.Min(max, Weary + (long)recharges * amount));
+        WearyRechargedAt = localNow;
+        Changed();
+
+        return Weary - before;
+    }
 
     public bool SpendWeary(int amount)
     {
@@ -181,4 +209,11 @@ public sealed class PlayerProfile(
         templates.All<UpGradeTempInfo>()
             .Where(level => level.Types == (int)UpgradeType.PlayerGrade)
             .ToDictionary(level => level.Grades, level => level.Data);
+
+    private static DateTime LastRecharge(DateTime at, int hour)
+    {
+        var today = at.Date.AddHours(hour);
+
+        return at >= today ? today : today.AddDays(-1);
+    }
 }

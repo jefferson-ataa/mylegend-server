@@ -105,7 +105,10 @@ public sealed record GameRules(
         Rule<int> HurtAppraisal,
         Rule<int> FailedAppraisal,
         Rule<int> TotalAppraisal,
-        Rule<int> PatrolIntervalSeconds);
+        Rule<int> PatrolIntervalSeconds,
+        Rule<int> WearyMax,
+        Rule<int> WearyDailyRecharge,
+        Rule<int> WearyRechargeHour);
 
     public sealed record TrainingCampaignRules(
         Rule<int> MaxNoviceProcess,

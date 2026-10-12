@@ -95,6 +95,8 @@ public sealed class PlayerCreator(
             var now = clock.GetUtcNow().UtcDateTime;
             player.Castle = NewCastle(kit, player.NickName, playerId, now);
             player.BuildOrders.AddRange(NewBuildOrders(kit, now));
+            player.Weary = kit.Weary.Value;
+            player.WearyRechargedAt = clock.GetLocalNow().DateTime;
 
             logger.LogInformation(
                 "Gave player {PlayerId} '{NickName}' a castle at {MapId} ({PosX}, {PosY}) on the first login",
@@ -124,6 +126,7 @@ public sealed class PlayerCreator(
             Gp = kit.Gp.Value,
             GiftToken = kit.GiftToken.Value,
             Weary = kit.Weary.Value,
+            WearyRechargedAt = clock.GetLocalNow().DateTime,
             NoviceProcess = kit.NoviceProcess.Value,
             QuestSite = QuestSite(kit.QuestSiteHex.Value),
             BuildOrders = NewBuildOrders(kit, now),
