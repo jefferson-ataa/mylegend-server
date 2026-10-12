@@ -36,6 +36,11 @@ public sealed class BuildingCreator(
             }
         }
 
+        if (player.Profile.Grades >= rules.Taxes.MinPlayerLevel.Value)
+        {
+            await AddQueueAsync(player, BuildOrderType.Alchemy, cancellationToken);
+        }
+
         return created;
     }
 
@@ -85,12 +90,9 @@ public sealed class BuildingCreator(
         }
     }
 
-    public static bool OpensTechnologyQueue(IEnumerable<PlayerBuildings.Building> created) =>
-        created.Any(building => building.SonType == (int)BuildingType.Seminary);
-
-    private async Task AddTechnologyQueueAsync(GamePlayer player, CancellationToken cancellationToken)
+    private async Task AddQueueAsync(GamePlayer player, BuildOrderType type, CancellationToken cancellationToken)
     {
-        if (player.BuildQueue.All.Any(order => order.OrderType == (int)BuildOrderType.Technology))
+        if (player.BuildQueue.All.Any(order => order.OrderType == (int)type))
         {
             return;
         }
@@ -99,7 +101,7 @@ public sealed class BuildingCreator(
         {
             PlayerId = player.PlayerId,
             OrderId = player.BuildQueue.All.Select(order => order.OrderId).DefaultIfEmpty(0).Max() + 1,
-            OrderType = (int)BuildOrderType.Technology,
+            OrderType = (int)type,
             BeginTime = clock.GetUtcNow().UtcDateTime,
             NeedTime = 0,
         };
@@ -109,7 +111,7 @@ public sealed class BuildingCreator(
 
         player.BuildQueue.Add(new PlayerBuildQueue.Order(row.Id, row.OrderId, row.OrderType, row.BeginTime, row.NeedTime));
 
-        logger.LogInformation("Player {PlayerId} received the technology queue {OrderId}", player.PlayerId, row.OrderId);
+        logger.LogInformation("Player {PlayerId} received the {Type} queue {OrderId}", player.PlayerId, type, row.OrderId);
     }
 
     private async Task CreateAsync(
@@ -135,7 +137,7 @@ public sealed class BuildingCreator(
 
         if (building.SonType == (int)BuildingType.Seminary)
         {
-            await AddTechnologyQueueAsync(player, cancellationToken);
+            await AddQueueAsync(player, BuildOrderType.Technology, cancellationToken);
         }
 
         logger.LogInformation("Player {PlayerId} received building {BuildingId} with template {TemplateId}", player.PlayerId, row.Id, row.TemplateId);

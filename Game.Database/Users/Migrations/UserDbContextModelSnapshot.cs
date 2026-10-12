@@ -372,6 +372,9 @@ namespace Game.Database.Users.Migrations
                     b.Property<int>("Sex")
                         .HasColumnType("int");
 
+                    b.Property<DateTime>("TaxedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("Weary")
                         .HasColumnType("int");
 

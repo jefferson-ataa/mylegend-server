@@ -22,7 +22,8 @@ public sealed class PlayerProfile(
     int gradeProcess = 0,
     int weary = 0,
     DateTime wearyRechargedAt = default,
-    int wearyLimit = 0) : PlayerComponent
+    int wearyLimit = 0,
+    DateTime taxedAt = default) : PlayerComponent
 {
     public string NickName { get; } = nickName;
 
@@ -51,6 +52,8 @@ public sealed class PlayerProfile(
     public DateTime WearyRechargedAt { get; private set; } = wearyRechargedAt;
 
     public int WearyLimit { get; private set; } = wearyLimit;
+
+    public DateTime TaxedAt { get; private set; } = taxedAt;
 
     public int NoviceProcess { get; private set; } = noviceProcess;
 
@@ -111,6 +114,15 @@ public sealed class PlayerProfile(
         Changed();
 
         return true;
+    }
+
+    public bool TaxesResetSince(DateTime localNow, int hour) =>
+        TaxedAt == default || LastRecharge(localNow, hour) > LastRecharge(TaxedAt, hour);
+
+    public void Tax(DateTime localNow)
+    {
+        TaxedAt = localNow;
+        Changed();
     }
 
     public bool SpendDiamonds(int cost, bool boundFirst)

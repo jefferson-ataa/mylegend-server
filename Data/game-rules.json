@@ -786,5 +786,43 @@
       "description": "Diamonds of an extra building queue (5175).",
       "source": "Client constant of the buy queue frame (Docs/17 §4: \"Comprar fila de construcao ... por 100 diamantes\")."
     }
+  },
+  "taxes": {
+    "minPlayerLevel": {
+      "value": 14,
+      "status": "inferred",
+      "description": "Player level that opens the taxes and gives the alchemy queue (order_type 3) the 4242 needs.",
+      "source": "Docs/17 §3: the client opens the taxes at OpenGrades.ALCHEMY (14) and shows Prefeitura.Property1 x 6 + Refinaria.Property1 x 3 as the yield (Decs/4/.../buildings/politics/view/LevyView.as:118-131)."
+    },
+    "townHallMultiplier": {
+      "value": 6,
+      "status": "inferred",
+      "description": "Gold of a tax collection per point of the Prefeitura Property1 (gold per hour).",
+      "source": "Docs/17 §3: the client opens the taxes at OpenGrades.ALCHEMY (14) and shows Prefeitura.Property1 x 6 + Refinaria.Property1 x 3 as the yield (Decs/4/.../buildings/politics/view/LevyView.as:118-131)."
+    },
+    "refineryMultiplier": {
+      "value": 3,
+      "status": "inferred",
+      "description": "Gold of a tax collection per point of the Refinaria Property1.",
+      "source": "Docs/17 §3: the client opens the taxes at OpenGrades.ALCHEMY (14) and shows Prefeitura.Property1 x 6 + Refinaria.Property1 x 3 as the yield (Decs/4/.../buildings/politics/view/LevyView.as:118-131)."
+    },
+    "cooldownSeconds": {
+      "value": 600,
+      "status": "choice",
+      "description": "Seconds the alchemy queue stays busy after a tax collection.",
+      "source": "Not in the client nor in the XML (Docs/17 §3); chosen so the 5 daily collections cannot be done at once."
+    },
+    "resetHour": {
+      "value": 5,
+      "status": "inferred",
+      "description": "Server local hour from which the used tax collections of the Prefeitura (Property1) go back to 0.",
+      "source": "Not in the client (Docs/17 §3); the energy, the daily quests and the transmitter of the client all reset at 05:00 (language.txt)."
+    },
+    "goldCappedByMax": {
+      "value": true,
+      "status": "inferred",
+      "description": "When true, the tax gold stops at the castle gold_max, as quest rewards do.",
+      "source": "No capture of a tax collection; same choice as quests.rewardGoldCappedByMax."
+    }
   }
 }

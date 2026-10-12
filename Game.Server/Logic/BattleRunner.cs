@@ -344,6 +344,7 @@ public sealed class BattleRunner(
         }
 
         await using var scope = scopes.CreateAsyncScope();
+        var queues = player.BuildQueue.All.Count;
         var created = await scope.ServiceProvider.GetRequiredService<BuildingCreator>().CreateUnlockedByLevelAsync(player, cancellationToken);
 
         if (created.Count > 0)
@@ -351,7 +352,7 @@ public sealed class BattleRunner(
             _ = player.SendAsync(Opcode.BuildingInfoList, BuildingPackets.Changed(player, created));
         }
 
-        if (BuildingCreator.OpensTechnologyQueue(created))
+        if (player.BuildQueue.All.Count != queues)
         {
             _ = player.SendAsync(Opcode.BuildingOrderSend, queuePackets.List(player));
         }

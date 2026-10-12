@@ -18,7 +18,8 @@ public sealed record GameRules(
     GameRules.ItemRules Items,
     GameRules.CampaignRules Campaigns,
     GameRules.TechnologyRules Technology,
-    GameRules.BuildQueueRules BuildQueue)
+    GameRules.BuildQueueRules BuildQueue,
+    GameRules.TaxRules Taxes)
 {
     public const string FileName = "game-rules.json";
 
@@ -98,6 +99,14 @@ public sealed record GameRules(
     public sealed record StarterBuilding(int TemplateId, int Property1, int Property2);
 
     public sealed record TutorialRules(Rule<IReadOnlyList<int>> InitialCastleBuildings, Rule<bool> NoviceProcessOnlyForward, Rule<int> SpecialBattleBeforeNovice);
+
+    public sealed record TaxRules(
+        Rule<int> MinPlayerLevel,
+        Rule<int> TownHallMultiplier,
+        Rule<int> RefineryMultiplier,
+        Rule<int> CooldownSeconds,
+        Rule<int> ResetHour,
+        Rule<bool> GoldCappedByMax);
 
     public sealed record BuildQueueRules(Rule<int> QuickSecondsPerDiamond, Rule<int> MaxBuildingQueues, Rule<int> ExtraQueuePrice);
 

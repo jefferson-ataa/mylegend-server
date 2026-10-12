@@ -120,6 +120,7 @@ public sealed class QuestFinishHandler(
 
         if (levels > 0)
         {
+            var queues = player.BuildQueue.All.Count;
             var created = await creator.CreateUnlockedByLevelAsync(player, client.ConnectionAborted);
 
             if (created.Count > 0)
@@ -127,7 +128,7 @@ public sealed class QuestFinishHandler(
                 _ = player.SendAsync(Opcode.BuildingInfoList, BuildingPackets.Changed(player, created));
             }
 
-            if (BuildingCreator.OpensTechnologyQueue(created))
+            if (player.BuildQueue.All.Count != queues)
             {
                 _ = player.SendAsync(Opcode.BuildingOrderSend, queuePackets.List(player));
             }

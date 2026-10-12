@@ -122,4 +122,6 @@ public enum Opcode : ushort
     BuildOrderQuickDone = 102,
     BuildOrderAdd = 5175,
     BuildOrderAdded = 104,
+    TaxCollect = 8327,
+    TaxCollected = 4242,
 }

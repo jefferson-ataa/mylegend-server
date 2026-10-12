@@ -29,6 +29,7 @@ public sealed class ProfileLoader(UserDbContext database) : IPlayerLoader<Player
                 player.GradeProcess,
                 player.Weary,
                 player.WearyRechargedAt,
-                player.WearyLimit))
+                player.WearyLimit,
+                player.TaxedAt))
             .SingleOrDefaultAsync(cancellationToken);
 }
