@@ -1,0 +1,430 @@
+{
+  "source": "Captured from the original server: Game.Sniffer Records/2026-10-11/22-53-47_148.153.47.21_5007.pcap (Docs/22 §10). What the server did on each 5125 (arrive) and 5032 (callback, script = CallBackReqMsg.map_id) of the training maps, in order: each step runs once, the next request on the node runs the next step. Plot lines are the 138 PlotMsg as sent; player lines take the hero template (role_id) and nick name of the player. nodeState is a 128 CampaignNodeUpdateMsg; camera 142; flicker 143 FLICKER; teleport 4162; follow 4124 + 4122; battle the 140 + 128 (state 4) + 131 + 157 of Docs/23 §10; weapon the class weapon of the node param4 (needs the bag); changeMap and finish are item 2.8. onVictory runs after a won battle. questUnlocks: the 128 sent when the quest is accepted.",
+  "nodes": [
+    {
+      "mapId": 10001,
+      "campDataId": 1000103,
+      "steps": [
+        {
+          "on": "arrive",
+          "actions": [
+            {
+              "type": "battle"
+            }
+          ]
+        }
+      ],
+      "onVictory": []
+    },
+    {
+      "mapId": 10001,
+      "campDataId": 1000104,
+      "steps": [
+        {
+          "on": "arrive",
+          "actions": [
+            {
+              "type": "battle"
+            }
+          ]
+        }
+      ],
+      "onVictory": []
+    },
+    {
+      "mapId": 10001,
+      "campDataId": 1000110,
+      "steps": [
+        {
+          "on": "arrive",
+          "actions": [
+            {
+              "type": "plot",
+              "capturePacket": 208,
+              "lines": [
+                {
+                  "index": 1,
+                  "direction": 0,
+                  "player": false,
+                  "roleId": 8,
+                  "roleName": "Tina",
+                  "event": "",
+                  "param": "",
+                  "text": "Socorro!",
+                  "delayTime": 0
+                },
+                {
+                  "index": 0,
+                  "direction": 1,
+                  "player": true,
+                  "roleId": 0,
+                  "roleName": "",
+                  "event": "SESSION_OVER",
+                  "param": "mapId:3130|nodeId:1000110|command:2",
+                  "text": "",
+                  "delayTime": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "on": "callback",
+          "script": 3130,
+          "actions": [
+            {
+              "type": "camera",
+              "x": 66,
+              "y": 15,
+              "delay": 0
+            },
+            {
+              "type": "flicker",
+              "campDataId": 1000106,
+              "delay": 10
+            },
+            {
+              "type": "plot",
+              "capturePacket": 213,
+              "lines": [
+                {
+                  "index": 1,
+                  "direction": 1,
+                  "player": false,
+                  "roleId": 20,
+                  "roleName": "Furbolg Demônio",
+                  "event": "",
+                  "param": "",
+                  "text": "Alta Sacerdotisa <font color='#ef0101'><b>Tina</b></font>, você não escapará!",
+                  "delayTime": 0
+                },
+                {
+                  "index": 2,
+                  "direction": 0,
+                  "player": false,
+                  "roleId": 8,
+                  "roleName": "Tina",
+                  "event": "",
+                  "param": "",
+                  "text": "Mesmo se me matar, o mal nunca poderá destruir a glória dos Deuses!",
+                  "delayTime": 0
+                },
+                {
+                  "index": 3,
+                  "direction": 0,
+                  "player": true,
+                  "roleId": 0,
+                  "roleName": "",
+                  "event": "",
+                  "param": "",
+                  "text": "Pare!",
+                  "delayTime": 0
+                },
+                {
+                  "index": 0,
+                  "direction": 1,
+                  "player": true,
+                  "roleId": 0,
+                  "roleName": "",
+                  "event": "SESSION_OVER",
+                  "param": "mapId:3130|nodeId:1000110|command:2",
+                  "text": "",
+                  "delayTime": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "on": "callback",
+          "script": 3130,
+          "actions": [
+            {
+              "type": "teleport",
+              "x": 70,
+              "y": 20,
+              "flag": 0
+            },
+            {
+              "type": "nodeState",
+              "campDataId": 1000110,
+              "state": 8
+            }
+          ]
+        }
+      ],
+      "onVictory": []
+    },
+    {
+      "mapId": 10001,
+      "campDataId": 1000106,
+      "steps": [
+        {
+          "on": "arrive",
+          "actions": [
+            {
+              "type": "plot",
+              "capturePacket": 228,
+              "lines": [
+                {
+                  "index": 1,
+                  "direction": 0,
+                  "player": false,
+                  "roleId": 20,
+                  "roleName": "Furbolg Demônio",
+                  "event": "",
+                  "param": "",
+                  "text": "Vá pro inferno, sujeito intrometido! ",
+                  "delayTime": 0
+                },
+                {
+                  "index": 2,
+                  "direction": 1,
+                  "player": false,
+                  "roleId": 8,
+                  "roleName": "Tina",
+                  "event": "",
+                  "param": "",
+                  "text": "Esse furbolg foi demonificado, cuidado!",
+                  "delayTime": 0
+                },
+                {
+                  "index": 0,
+                  "direction": 1,
+                  "player": true,
+                  "roleId": 0,
+                  "roleName": "",
+                  "event": "SESSION_OVER",
+                  "param": "mapId:3130|nodeId:1000106|command:2",
+                  "text": "",
+                  "delayTime": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "on": "callback",
+          "script": 3130,
+          "actions": [
+            {
+              "type": "battle"
+            }
+          ]
+        },
+        {
+          "on": "callback",
+          "script": 10001,
+          "actions": [
+            {
+              "type": "nodeState",
+              "campDataId": 1000107,
+              "state": 2
+            },
+            {
+              "type": "follow",
+              "campDataId": 1000107
+            }
+          ]
+        }
+      ],
+      "onVictory": [
+        {
+          "type": "nodeState",
+          "campDataId": 1000109,
+          "state": 1
+        }
+      ]
+    },
+    {
+      "mapId": 10001,
+      "campDataId": 1000108,
+      "steps": [
+        {
+          "on": "arrive",
+          "actions": [
+            {
+              "type": "changeMap",
+              "mapId": 10002
+            }
+          ]
+        }
+      ],
+      "onVictory": []
+    },
+    {
+      "mapId": 10002,
+      "campDataId": 1000202,
+      "steps": [
+        {
+          "on": "arrive",
+          "actions": [
+            {
+              "type": "weapon"
+            },
+            {
+              "type": "nodeState",
+              "campDataId": 1000202,
+              "state": 8
+            }
+          ]
+        }
+      ],
+      "onVictory": []
+    },
+    {
+      "mapId": 10002,
+      "campDataId": 1000203,
+      "steps": [
+        {
+          "on": "arrive",
+          "actions": [
+            {
+              "type": "battle"
+            }
+          ]
+        }
+      ],
+      "onVictory": []
+    },
+    {
+      "mapId": 10002,
+      "campDataId": 1000208,
+      "steps": [
+        {
+          "on": "arrive",
+          "actions": [
+            {
+              "type": "teleport",
+              "x": 32,
+              "y": 15,
+              "flag": 1
+            },
+            {
+              "type": "nodeState",
+              "campDataId": 1000208,
+              "state": 8
+            }
+          ]
+        }
+      ],
+      "onVictory": []
+    },
+    {
+      "mapId": 10002,
+      "campDataId": 1000205,
+      "steps": [
+        {
+          "on": "arrive",
+          "actions": [
+            {
+              "type": "plot",
+              "capturePacket": 406,
+              "lines": [
+                {
+                  "index": 1,
+                  "direction": 1,
+                  "player": false,
+                  "roleId": 14,
+                  "roleName": "Soldado Tau",
+                  "event": "",
+                  "param": "",
+                  "text": "Alta Sacerdotisa Tina, você apareceu na hora certa!",
+                  "delayTime": 0
+                },
+                {
+                  "index": 2,
+                  "direction": 0,
+                  "player": false,
+                  "roleId": 8,
+                  "roleName": "Tina",
+                  "event": "",
+                  "param": "",
+                  "text": "Por favor, pare de ferir vidas inocentes, os Deuses lhe perdoarão e lhes darão o seu amor.",
+                  "delayTime": 0
+                },
+                {
+                  "index": 3,
+                  "direction": 1,
+                  "player": false,
+                  "roleId": 14,
+                  "roleName": "Soldado Tau",
+                  "event": "",
+                  "param": "",
+                  "text": "Não ligamos para Deus algum, cale-se e torne-se nossa escrava!",
+                  "delayTime": 0
+                },
+                {
+                  "index": 4,
+                  "direction": 0,
+                  "player": true,
+                  "roleId": 0,
+                  "roleName": "",
+                  "event": "",
+                  "param": "",
+                  "text": "Malditos Taus, paguem por sua estupidez!",
+                  "delayTime": 0
+                },
+                {
+                  "index": 0,
+                  "direction": 1,
+                  "player": true,
+                  "roleId": 0,
+                  "roleName": "",
+                  "event": "SESSION_OVER",
+                  "param": "mapId:3131|nodeId:1000205|command:2",
+                  "text": "",
+                  "delayTime": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "on": "callback",
+          "script": 3131,
+          "actions": [
+            {
+              "type": "battle"
+            }
+          ]
+        }
+      ],
+      "onVictory": [
+        {
+          "type": "nodeState",
+          "campDataId": 1000207,
+          "state": 1
+        },
+        {
+          "type": "nodeState",
+          "campDataId": 1000206,
+          "state": 1
+        }
+      ]
+    },
+    {
+      "mapId": 10002,
+      "campDataId": 1000206,
+      "steps": [
+        {
+          "on": "arrive",
+          "actions": [
+            {
+              "type": "finish"
+            }
+          ]
+        }
+      ],
+      "onVictory": []
+    }
+  ],
+  "questUnlocks": [
+    {
+      "questId": 40,
+      "mapId": 10001,
+      "campDataId": 1000108,
+      "state": 1
+    }
+  ]
+}
