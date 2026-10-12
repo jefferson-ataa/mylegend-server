@@ -168,6 +168,32 @@ public class WolfDenBattlesTests
         Assert.Equal(1011, player.Campaign.MapId);
     }
 
+    [Fact]
+    public async Task WithoutGainsTheWolfGivesNoExperienceAndTheBagNoGold()
+    {
+        var session = new RecordingSession();
+        var player = TestPlayers.Heroi(session, gold: 1000);
+        player.Pawns.Recruit(101, 10101, 900, 1);
+        player.Pawns.PutInArmy(101, 162);
+        player.Campaign.Enter(1011, 18, 86, 1001, withoutGains: true);
+        var (gp, gold) = (player.Profile.Gp, player.Castle.Gold);
+        GameClient client = FakeClientFactory.Create();
+        client.Player = player;
+
+        await TestCampaignNodes.ArriveHandler()
+            .HandleAsync(client, TestPacketHeader.For(Opcode.CampaignArrive), new CampaignReqMsg { ParaInt1 = 101102, ParaBool1 = true });
+        await TestCampaignNodes.Runner().FinishAsync(player, player.Battle.Current!, CancellationToken.None);
+        session.Sent.Clear();
+        await TestCampaignNodes.ArriveHandler()
+            .HandleAsync(client, TestPacketHeader.For(Opcode.CampaignArrive), new CampaignReqMsg { ParaInt1 = 101108, ParaBool1 = true });
+
+        var bag = Assert.IsType<CampaignNodeUpdateMsg>(Assert.Single(session.Sent).Message);
+
+        Assert.Equal((27705, 8, 0), (bag.NodeId, bag.NodeState, bag.Param1));
+        Assert.Equal(gp, player.Profile.Gp);
+        Assert.InRange(player.Castle.Gold, gold, gold + 100);
+    }
+
     private static ValueTask LockAsync(GamePlayer player, int campDataId, bool locked)
     {
         GameClient client = FakeClientFactory.Create();

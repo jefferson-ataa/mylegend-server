@@ -76,6 +76,18 @@ public sealed class CampaignArriveHandler(
         var bag = nodes.Of(node.MapId).First(candidate => candidate.CampDataId == node.CampDataId);
         var castle = player.Castle;
 
+        if (player.Campaign.WithoutGains)
+        {
+            _ = player.SendAsync(Opcode.CampaignNodeUpdate, new CampaignNodeUpdateMsg
+            {
+                NodeId = bag.NodeId,
+                NodeState = (int)CampaignNodeState.Destroyed,
+                Param1 = 0,
+            });
+
+            return;
+        }
+
         castle.UpdateGold(templates, rules.Gold, player.Buildings, clock.GetUtcNow().UtcDateTime);
         castle.Earn(bag.Param1, 0, rules.Campaigns.GoldCappedByMax.Value);
 

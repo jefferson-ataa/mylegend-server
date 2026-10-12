@@ -44,11 +44,23 @@ public class CampaignEnterHandlerTests
         Assert.True(player.Profile.IsDirty);
     }
 
+    [Fact]
+    public async Task WithoutEnoughEnergyThePlayerEntersWithoutGainsAndKeepsTheEnergy()
+    {
+        var session = new RecordingSession();
+        var player = TestPlayers.Heroi(session, weary: 19);
+
+        await EnterAsync(player, 1001);
+
+        Assert.Equal((1011, 19, true), (player.Campaign.MapId, player.Profile.Weary, player.Campaign.WithoutGains));
+        Assert.Equal(Opcode.PlayerInfo, session.Sent.Last().Opcode);
+        Assert.DoesNotContain(session.Sent, sent => sent.Opcode == Opcode.ChatChannel);
+    }
+
     [Theory]
-    [InlineData(19, 1001)]
     [InlineData(200, 1)]
     [InlineData(200, 9999)]
-    public async Task WithoutEnergyOrOutsideANormalCampaignNothingHappens(int weary, int campaignId)
+    public async Task OutsideANormalCampaignNothingHappens(int weary, int campaignId)
     {
         var session = new RecordingSession();
         var player = TestPlayers.Heroi(session, weary: weary);

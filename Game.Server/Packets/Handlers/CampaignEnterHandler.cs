@@ -48,8 +48,7 @@ public sealed class CampaignEnterHandler(
             || map is null
             || map.CampaignId == templates.Get<MapInfo>(rules.TrainingCampaign.FirstMapId.Value).CampaignId
             || start is null
-            || profile.Grades < campaign.MinLevel
-            || profile.Weary < cost)
+            || profile.Grades < campaign.MinLevel)
         {
             logger.LogWarning(
                 "Player {PlayerId} cannot enter campaign {CampaignId} (level {Grades}, energy {Weary})",
@@ -61,8 +60,8 @@ public sealed class CampaignEnterHandler(
             return ValueTask.CompletedTask;
         }
 
-        profile.SpendWeary(cost);
-        player.Campaign.Enter(map.Id, start.PosX, start.PosY, campaignId, clock.GetUtcNow());
+        var withoutGains = !profile.SpendWeary(cost);
+        player.Campaign.Enter(map.Id, start.PosX, start.PosY, campaignId, clock.GetUtcNow(), withoutGains);
 
         _ = player.SendAsync(Opcode.RoomCreated, CampaignPackets.RoomCreated(rules.Campaigns.RoomCreatedType.Value, map.Id));
         _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Idle));
@@ -79,18 +78,22 @@ public sealed class CampaignEnterHandler(
         patrol.Start(player);
 
         _ = player.SendAsync(Opcode.PlayerInfo, loginPackets.PlayerInfo(player));
-        _ = player.SendAsync(Opcode.ChatChannel, new ChatChannelMsg
+
+        if (!withoutGains)
         {
-            Channel = SystemChannel,
-            EncodeMsg = string.Format(CultureInfo.InvariantCulture, rules.Campaigns.EnteredMessage.Value, campaign.CampaignName, cost),
-        });
+            _ = player.SendAsync(Opcode.ChatChannel, new ChatChannelMsg
+            {
+                Channel = SystemChannel,
+                EncodeMsg = string.Format(CultureInfo.InvariantCulture, rules.Campaigns.EnteredMessage.Value, campaign.CampaignName, cost),
+            });
+        }
 
         logger.LogInformation(
-            "Player {PlayerId} entered campaign {CampaignId} on map {MapId} for {Cost} energy, {Weary} left",
+            "Player {PlayerId} entered campaign {CampaignId} on map {MapId} {Gains} ({Weary} energy left)",
             player.PlayerId,
             campaignId,
             map.Id,
-            cost,
+            withoutGains ? "without gains" : $"for {cost} energy",
             profile.Weary);
 
         return ValueTask.CompletedTask;

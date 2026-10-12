@@ -231,11 +231,11 @@ public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templ
         return over;
     }
 
-    public static BattleReportMsg Victory(PlayerBattle.Fight fight) => new()
+    public static BattleReportMsg Victory(PlayerBattle.Fight fight, int gpBonus) => new()
     {
         BattleResult = VictoryResult,
         StrategyBonus = 0,
-        GpBonus = fight.Setup.GpBonus,
+        GpBonus = gpBonus,
         BattleScene = fight.Setup.BattleScene != 0 ? fight.Setup.BattleScene : CampaignBattleScene,
         FailCount = 0,
         GoldBonus = 0,

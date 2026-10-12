@@ -22,14 +22,17 @@ public sealed class PlayerCampaign
 
     public bool Completed { get; private set; }
 
+    public bool WithoutGains { get; private set; }
+
     public int PosX { get; private set; }
 
     public int PosY { get; private set; }
 
     public bool IsOn(int mapId) => MapId != 0 && MapId == mapId;
 
-    public void Enter(int mapId, int posX, int posY, int campaignId = 0, DateTimeOffset enteredAt = default)
+    public void Enter(int mapId, int posX, int posY, int campaignId = 0, DateTimeOffset enteredAt = default, bool withoutGains = false)
     {
+        WithoutGains = withoutGains;
         MapId = mapId;
         PosX = posX;
         PosY = posY;
@@ -46,6 +49,7 @@ public sealed class PlayerCampaign
 
     public void Leave()
     {
+        WithoutGains = false;
         MapId = 0;
         CampaignId = 0;
         Completed = false;

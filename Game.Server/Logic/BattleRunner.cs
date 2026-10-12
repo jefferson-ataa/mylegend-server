@@ -97,16 +97,17 @@ public sealed class BattleRunner(
         battle.End();
         battle.HeroSp = setup.OverLivings?.FirstOrDefault(living => living.LivingId == setup.PlayerLivingId)?.Sp ?? battle.HeroSp;
 
-        battle.GpToShow = setup.GpBonus;
+        var gp = fight.InCampaign && player.Campaign.WithoutGains ? 0 : setup.GpBonus;
+        battle.GpToShow = gp;
 
-        var levels = player.Profile.GainExperience(templates, setup.GpBonus, rules.Experience.DiscardAtMaxLevel.Value);
+        var levels = player.Profile.GainExperience(templates, gp, rules.Experience.DiscardAtMaxLevel.Value);
 
         _ = player.SendAsync(Opcode.BattleOver, BattlePackets.Over(fight));
 
-        if (setup.GpBonus > 0)
+        if (gp > 0)
         {
             _ = player.SendAsync(Opcode.PlayerInfo, playerPackets.Experience(player));
-            _ = player.SendAsync(Opcode.ChatChannel, battlePackets.ExperienceGained(setup.GpBonus));
+            _ = player.SendAsync(Opcode.ChatChannel, battlePackets.ExperienceGained(gp));
         }
 
         if (fight.LandId != 0)
@@ -114,7 +115,7 @@ public sealed class BattleRunner(
             _ = player.SendAsync(Opcode.ArmySerial, armyPackets.Serial(player));
         }
 
-        _ = player.SendAsync(Opcode.BattleReport, BattlePackets.Victory(fight));
+        _ = player.SendAsync(Opcode.BattleReport, BattlePackets.Victory(fight, gp));
 
         if (!fight.InCampaign)
         {
@@ -157,7 +158,7 @@ public sealed class BattleRunner(
             fight.BattleId,
             fight.CampDataId,
             fight.MapId,
-            setup.GpBonus,
+            gp,
             levels,
             player.Profile.Grades);
     }
@@ -184,7 +185,7 @@ public sealed class BattleRunner(
         var campaign = player.Campaign;
         var info = templates.All<CampaignInfo>().First(candidate => candidate.CampaignId == campaign.CampaignId);
         var report = rules.Campaigns;
-        var gp = (int)((long)info.BaseGp * report.CompletionGpPercent.Value / 100);
+        var gp = campaign.WithoutGains ? 0 : (int)((long)info.BaseGp * report.CompletionGpPercent.Value / 100);
         var levels = player.Profile.GainExperience(templates, gp, rules.Experience.DiscardAtMaxLevel.Value);
 
         _ = player.SendAsync(Opcode.PlayerInfo, playerPackets.Experience(player));
