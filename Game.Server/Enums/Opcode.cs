@@ -25,6 +25,8 @@ public enum Opcode : ushort
     PlayerLoginState = 6,
     PlayerClientState = 5035,
     CampaignTraining = 5127,
+    CampaignEnter = 5039,
+    CampaignFog = 130,
     CampaignMove = 5124,
     CampaignArrive = 5125,
     CampaignCallback = 5032,

@@ -28,6 +28,7 @@ internal static class TestTemplates
     [
         new() { RowNumber = 1, Id = 10001, CampaignId = 1, MapName = "Trilhas de Llane" },
         new() { RowNumber = 2, Id = 10002, CampaignId = 1, MapName = "Trilhas de Llane" },
+        new() { RowNumber = 3, Id = 1011, CampaignId = 1001, MapName = "Toca dos Lobos", MinLevel = 5, MaxLevel = 7, Width = 2000, Height = 2000 },
     ];
 
     internal static readonly QuestTempInfo[] Quests =
@@ -136,6 +137,7 @@ internal static class TestTemplates
     internal static readonly CampaignInfo[] Campaigns =
     [
         new() { RowNumber = 1, CampaignId = 1, CampaignName = "Mapa Iniciante", Capacity = 1 },
+        new() { RowNumber = 2, CampaignId = 1001, CampaignName = "Toca dos Lobos", MinLevel = 5, MaxLevel = 7, Capacity = 1 },
     ];
 
     internal static TemplateCatalog Catalog(IEnumerable<BuildingTempInfo>? buildings = null, IEnumerable<QuestGoods>? questGoods = null)

@@ -123,6 +123,7 @@ public sealed class PlayerCreator(
             Grades = kit.Grades.Value,
             Gp = kit.Gp.Value,
             GiftToken = kit.GiftToken.Value,
+            Weary = kit.Weary.Value,
             NoviceProcess = kit.NoviceProcess.Value,
             QuestSite = QuestSite(kit.QuestSiteHex.Value),
             BuildOrders = NewBuildOrders(kit, now),

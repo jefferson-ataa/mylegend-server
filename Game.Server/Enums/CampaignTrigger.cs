@@ -4,4 +4,5 @@ public enum CampaignTrigger
 {
     Arrive,
     Callback,
+    Enter,
 }

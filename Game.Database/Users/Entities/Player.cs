@@ -30,6 +30,8 @@ public sealed class Player
 
     public int GradeProcess { get; set; }
 
+    public int Weary { get; set; }
+
     public int NoviceProcess { get; set; }
 
     public byte[] QuestSite { get; set; } = [];

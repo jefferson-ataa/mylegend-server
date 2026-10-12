@@ -207,6 +207,10 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
         };
     }
 
+    public string Arm(GamePlayer player) => Avatar(player, WeaponSlot);
+
+    public string Cloth(GamePlayer player) => Avatar(player, ClothSlot);
+
     public string Avatar(GamePlayer player, int slot) =>
         Equipment(player).FirstOrDefault(item => item.Pos == slot) is { } item ? templates.Get<ItemTempInfo>(item.TemplateId).Avata : "";
 

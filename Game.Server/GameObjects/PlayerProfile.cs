@@ -19,7 +19,8 @@ public sealed class PlayerProfile(
     byte[] questSite,
     int loginState,
     string fastKey = "",
-    int gradeProcess = 0) : PlayerComponent
+    int gradeProcess = 0,
+    int weary = 0) : PlayerComponent
 {
     public string NickName { get; } = nickName;
 
@@ -43,6 +44,8 @@ public sealed class PlayerProfile(
 
     public int GradeProcess { get; private set; } = gradeProcess;
 
+    public int Weary { get; private set; } = weary;
+
     public int NoviceProcess { get; private set; } = noviceProcess;
 
     public byte[] QuestSite { get; } = questSite;
@@ -50,6 +53,19 @@ public sealed class PlayerProfile(
     public int LoginState { get; private set; } = loginState;
 
     public string FastKey { get; private set; } = fastKey;
+
+    public bool SpendWeary(int amount)
+    {
+        if (amount > Weary)
+        {
+            return false;
+        }
+
+        Weary -= amount;
+        Changed();
+
+        return true;
+    }
 
     public void EarnGiftToken(int amount)
     {

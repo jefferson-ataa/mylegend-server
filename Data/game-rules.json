@@ -175,6 +175,12 @@
       "status": "inferred",
       "description": "Buildings of a new castle: Barracks 1, Residence 1, Town Hall 3.",
       "source": "Copied from the capture of 2026-10-11, an account at level 7. Templates say the Residence comes from Barracks level 2, so a fresh account may start without it."
+    },
+    "weary": {
+      "value": 200,
+      "status": "observed",
+      "description": "Energy (PlayerMsg.weary) of a new player; entering a normal campaign spends campaigns.wearyCost.",
+      "source": "Capture Records/2026-10-11/22-53-47: the PlayerMsg of the new account carries weary 200 (#7) until the first normal campaign (#785: 180)."
     }
   },
   "newAccountKit": {
@@ -285,6 +291,12 @@
       "status": "inferred",
       "description": "Buildings of a fresh account: none; the 8281 creates the first ones and the build queue.",
       "source": "The client needs no building before novice 19000, when it sends 8281 (Docs/18)."
+    },
+    "weary": {
+      "value": 200,
+      "status": "observed",
+      "description": "Energy (PlayerMsg.weary) of a new player; entering a normal campaign spends campaigns.wearyCost.",
+      "source": "Capture Records/2026-10-11/22-53-47: the PlayerMsg of the new account carries weary 200 (#7) until the first normal campaign (#785: 180)."
     }
   },
   "tutorial": {
@@ -615,6 +627,32 @@
       "status": "inferred",
       "description": "Levels (last two digits of the skill id) of the random_skill_1 drawn for new equipment without DefaultSkill; type and level are drawn uniformly.",
       "source": "Equipment without DefaultSkill in the captures: ring 1070002 got 70604 \"ATQ+9\" (Records/2026-10-11/22-53-47 #631) and 70502 \"Fisico +2\" (Records/2026-10-11/16-15-30 #37), emblem 1080002 got 70503 \"Fisico +3\" (#631) and 70904 \"Resistencia +9\" (16-15-30 #36), Banshee feathers 1080012 got 70403 \"Lideranca +3\" (16-15-30 #36). The table the original drew from is not in the client nor in tempinfos; the pool keeps only the attribute types and levels seen (skill 70000 + type x 100 + level, Docs/29 §2)."
+    }
+  },
+  "campaigns": {
+    "wearyCost": {
+      "value": 20,
+      "status": "observed",
+      "description": "Energy (weary) spent to enter a normal campaign.",
+      "source": "Capture Records/2026-10-11/22-53-47 #785-#786: weary 200 -> 180 and \"Entrou no [Toca dos Lobos], 20 energia deduzida\" on entering campaign 1001."
+    },
+    "enteredMessage": {
+      "value": "Entrou no [{0}], {1} energia deduzida",
+      "status": "observed",
+      "description": "83 notice (channel 3) on entering a normal campaign; {0} is the CampaignName, {1} the energy spent.",
+      "source": "Capture Records/2026-10-11/22-53-47 #786."
+    },
+    "fogCellHeight": {
+      "value": 85,
+      "status": "inferred",
+      "description": "Height in pixels of a fog cell: the 130 has ceil(MapInfo.Height / fogCellHeight) rows of ceil(MapInfo.Width / 110) cells.",
+      "source": "The client reads the fog as rows of ceil(Width / 110) cells (Decs/3/map/campaign/CampaignSocketManger.as:1169); the captured 130 has 18 rows for the 1500 px maps 10001/10002 (#105, #310) and 24 for the 2000 px map 1011 (#782): any height from 84 to 86 gives both."
+    },
+    "roomCreatedType": {
+      "value": 1,
+      "status": "observed",
+      "description": "created_type of the 125 sent on entering a normal campaign.",
+      "source": "Capture Records/2026-10-11/22-53-47 #777 (campaign 1001)."
     }
   }
 }

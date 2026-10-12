@@ -7,13 +7,21 @@ namespace Game.Server.Packets.Sending;
 
 public sealed class CampaignPackets(CampaignNodes campaignNodes)
 {
+    public static CampaignFogMsg Fog(int mapId, int rows, int columns)
+    {
+        var fog = new CampaignFogMsg { Row = rows, Col = columns, maptempId = mapId };
+        fog.ForArrays.AddRange(Enumerable.Range(0, rows).Select(_ => new byte[columns]));
+
+        return fog;
+    }
+
     public static RoomCreatedMsg RoomCreated(int createdType, int mapId) => new()
     {
         CreatedType = createdType,
         Room = new RoomMsg { campaignId = mapId },
     };
 
-    public static RoomEnterMsg RoomEnter(GamePlayer player, int mapId, int posX, int posY)
+    public static RoomEnterMsg RoomEnter(GamePlayer player, int mapId, int posX, int posY, string arm = "", string cloth = "")
     {
         var profile = player.Profile;
 
@@ -25,8 +33,8 @@ public sealed class CampaignPackets(CampaignNodes campaignNodes)
             Grades = profile.Grades,
             NickName = profile.NickName,
             TemplateId = profile.Pic,
-            Arm = "",
-            Cloth = "",
+            Arm = arm,
+            Cloth = cloth,
             ArmyId = player.PlayerId,
             FightingCapacity = 0,
             CurPosX = posX,
