@@ -9,4 +9,6 @@ public sealed class Land
     public int LandId { get; set; }
 
     public DateTime OccupiedAt { get; set; }
+
+    public DateTime YieldedAt { get; set; }
 }

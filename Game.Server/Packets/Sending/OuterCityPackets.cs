@@ -47,7 +47,7 @@ public static class OuterCityPackets
                 WildYield = template.Property4,
                 WildRefreshTime = template.RefreshTime,
                 MapId = land.MapId,
-                CreateTime = occupied.OccupiedAt.ToLocalTime().ToString(CreateDateFormat, CultureInfo.InvariantCulture),
+                CreateTime = occupied.YieldedAt.ToLocalTime().ToString(CreateDateFormat, CultureInfo.InvariantCulture),
             });
         }
 

@@ -21,7 +21,7 @@ public sealed class PlayerLands(IEnumerable<PlayerLands.Land> lands) : PlayerCom
             return;
         }
 
-        _lands.Add(new Land(landId, occupiedAt));
+        _lands.Add(new Land(landId, occupiedAt, occupiedAt));
         _removed.Remove(landId);
         Changed();
     }
@@ -43,6 +43,38 @@ public sealed class PlayerLands(IEnumerable<PlayerLands.Land> lands) : PlayerCom
         return true;
     }
 
+    public int CollectYields(DateTime utcNow, Func<int, (int RefreshSeconds, int Yield)?> yieldOf)
+    {
+        var gold = 0;
+
+        for (var index = 0; index < _lands.Count; index++)
+        {
+            var land = _lands[index];
+
+            if (yieldOf(land.LandId) is not { RefreshSeconds: > 0 } cycle)
+            {
+                continue;
+            }
+
+            var cycles = (long)Math.Floor((utcNow - land.YieldedAt).TotalSeconds / cycle.RefreshSeconds);
+
+            if (cycles <= 0)
+            {
+                continue;
+            }
+
+            gold += (int)Math.Min(int.MaxValue - gold, cycles * cycle.Yield);
+            _lands[index] = land with { YieldedAt = land.YieldedAt.AddSeconds(cycles * cycle.RefreshSeconds) };
+        }
+
+        if (gold > 0)
+        {
+            Changed();
+        }
+
+        return gold;
+    }
+
     public void MarkStored(IEnumerable<int> inserted, IEnumerable<int> deleted)
     {
         _stored.UnionWith(inserted);
@@ -50,5 +82,5 @@ public sealed class PlayerLands(IEnumerable<PlayerLands.Land> lands) : PlayerCom
         _removed.ExceptWith(deleted);
     }
 
-    public sealed record Land(int LandId, DateTime OccupiedAt);
+    public sealed record Land(int LandId, DateTime OccupiedAt, DateTime YieldedAt);
 }

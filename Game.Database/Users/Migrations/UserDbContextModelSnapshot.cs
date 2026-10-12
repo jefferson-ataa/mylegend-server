@@ -200,6 +200,9 @@ namespace Game.Database.Users.Migrations
                     b.Property<DateTime>("OccupiedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime>("YieldedAt")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("PlayerId", "LandId");
 
                     b.ToTable("Land", (string)null);

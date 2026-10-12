@@ -108,7 +108,7 @@ public sealed record GameRules(
 
     public sealed record ExperienceRules(Rule<bool> DiscardAtMaxLevel, Rule<string> GainedMessage);
 
-    public sealed record OuterCityRules(Rule<string> LandNameFormat);
+    public sealed record OuterCityRules(Rule<string> LandNameFormat, Rule<bool> LandsYieldGold);
 
     public sealed record ArmyRules(Rule<bool> RecruitCostsGold, Rule<string> RecruitedMessage);
 

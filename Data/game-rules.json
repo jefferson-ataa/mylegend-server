@@ -520,6 +520,12 @@
       "status": "observed",
       "description": "wild_name of a land in the 152; {0} is the MapPhysicsTempName of the land template and {1} its Grades.",
       "source": "Capture Records/2026-10-11/22-53-47 #677: \"Mina de Ouro nível 8\" for template 200408 (MapPhysicsTempName \"Mina de Ouro\", Grades 8)."
+    },
+    "landsYieldGold": {
+      "value": true,
+      "status": "choice",
+      "description": "When true, every full RefreshTime of the land template since the last collection credits its Property4 to the castle gold (capped by the gold max as quest rewards are), collected on the castle update (5015); the 152 shows the start of the current cycle so the client countdown ends at the next collection.",
+      "source": "The politics window counts RefreshTime down from the 152 create_time and shows Property4 as the yield (Decs/4/scripts/buildings/politics/view/FieldItem.as:150-160); the capture ends before a full 12 h cycle, so how the original credited it is unknown (Docs/27 §9)."
     }
   }
 }

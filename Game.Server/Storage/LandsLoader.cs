@@ -12,6 +12,6 @@ public sealed class LandsLoader(UserDbContext database) : IPlayerLoader<PlayerLa
             .AsNoTracking()
             .Where(land => land.PlayerId == playerId)
             .OrderBy(land => land.LandId)
-            .Select(land => new PlayerLands.Land(land.LandId, land.OccupiedAt))
+            .Select(land => new PlayerLands.Land(land.LandId, land.OccupiedAt, land.YieldedAt))
             .ToListAsync(cancellationToken));
 }

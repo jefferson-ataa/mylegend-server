@@ -11,9 +11,18 @@ public sealed class LandsSaver(UserDbContext database) : IPlayerSaver<PlayerLand
     {
         var inserted = lands.All.Where(land => !lands.IsStored(land.LandId)).ToList();
 
-        foreach (var land in inserted)
+        foreach (var land in lands.All)
         {
-            database.Lands.Add(new Land { PlayerId = playerId, LandId = land.LandId, OccupiedAt = land.OccupiedAt });
+            var row = new Land { PlayerId = playerId, LandId = land.LandId, OccupiedAt = land.OccupiedAt, YieldedAt = land.YieldedAt };
+
+            if (lands.IsStored(land.LandId))
+            {
+                database.Attach(row).Modified(nameof(Land.YieldedAt));
+            }
+            else
+            {
+                database.Lands.Add(row);
+            }
         }
 
         var deleted = lands.Removed.ToList();
