@@ -1,0 +1,92 @@
+using com.road.yishi.proto.quest;
+using Game.Database.Templates;
+using Game.Database.Templates.Entities;
+using Game.Server.Enums;
+using Game.Server.GameObjects;
+using Game.Server.Infrastructure;
+using Game.Server.Network;
+using Game.Server.Packets.Dispatch;
+using Game.Server.Packets.Sending;
+using Microsoft.Extensions.Logging;
+
+namespace Game.Server.Packets.Handlers;
+
+[Packet(Opcode.QuestAdd)]
+public sealed class QuestAddHandler(
+    TemplateCatalog templates,
+    GameRules rules,
+    TimeProvider clock,
+    QuestPackets packets,
+    ILogger<QuestAddHandler> logger) : PlayerPacketHandler<QuestAddedMsg>
+{
+    protected override ValueTask HandleAsync(GameClient client, GamePlayer player, QuestAddedMsg message)
+    {
+        var now = clock.GetUtcNow().UtcDateTime;
+        var localNow = clock.GetLocalNow().DateTime;
+        var accepted = new List<PlayerQuests.Quest>();
+
+        foreach (var questId in (message.QuestIds ?? []).Distinct())
+        {
+            if (templates.Find<QuestTempInfo>(questId) is not { } template || !IsAvailable(player, template, localNow))
+            {
+                logger.LogWarning("Player {PlayerId} asked for quest {QuestId}, which is not available to them", player.PlayerId, questId);
+                continue;
+            }
+
+            var quest = new PlayerQuests.Quest(questId, 0, 0, 0, 0, 0, now);
+            player.Quests.Add(quest);
+            accepted.Add(quest);
+        }
+
+        if (accepted.Count > 0)
+        {
+            _ = player.SendAsync(Opcode.QuestUpdated, packets.Updated(player, accepted));
+
+            logger.LogInformation(
+                "Player {PlayerId} accepted quests {QuestIds}",
+                player.PlayerId,
+                string.Join(',', accepted.Select(quest => quest.QuestId)));
+        }
+
+        return ValueTask.CompletedTask;
+    }
+
+    private bool IsAvailable(GamePlayer player, QuestTempInfo template, DateTime localNow)
+    {
+        var profile = player.Profile;
+
+        if (template.IsRepeat
+            || localNow < template.StartDate
+            || (rules.Quests.EnforceEndDate.Value && localNow > template.EndDate)
+            || profile.Grades < template.NeedMinLevel
+            || profile.Grades > template.NeedMaxLevel
+            || player.Quests.Find(template.TemplateId) is not null
+            || profile.HasFinishedQuest(template.TemplateId)
+            || template.IsLeague)
+        {
+            return false;
+        }
+
+        var preQuests = template.PreQuestId.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        if (preQuests.Any(pre => !int.TryParse(pre, out var preId)
+                || (templates.Find<QuestTempInfo>(preId) is not null && !profile.HasFinishedQuest(preId))))
+        {
+            return false;
+        }
+
+        return template.NeedBuildingTemp == 0 || NeedsTheBuildingUpgrade(player, template.NeedBuildingTemp);
+    }
+
+    private bool NeedsTheBuildingUpgrade(GamePlayer player, int needBuildingTemp)
+    {
+        if (templates.Find<BuildingTempInfo>(needBuildingTemp) is not { } needed)
+        {
+            return false;
+        }
+
+        return player.Buildings.All
+            .Select(building => templates.Get<BuildingTempInfo>(building.TemplateId))
+            .Any(current => current.SonType == needed.SonType && needed.BuildingGrade > current.BuildingGrade);
+    }
+}

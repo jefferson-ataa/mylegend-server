@@ -41,6 +41,13 @@ public sealed class PlayerProfile(
 
     public int LoginState { get; private set; } = loginState;
 
+    public bool HasFinishedQuest(int questId)
+    {
+        var bit = questId - 1;
+
+        return bit >= 0 && bit / 8 < QuestSite.Length && (QuestSite[bit / 8] & (1 << (bit % 8))) != 0;
+    }
+
     public void SetNoviceProcess(int noviceProcess)
     {
         if (NoviceProcess == noviceProcess)

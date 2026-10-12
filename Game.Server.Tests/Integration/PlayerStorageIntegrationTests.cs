@@ -97,6 +97,27 @@ public class PlayerStorageIntegrationTests
     }
 
     [SqlServerFact]
+    public async Task AnAcceptedQuestIsInsertedOnceAndThenUpdated()
+    {
+        await using var database = await TestUserDatabase.CreateAsync();
+        var playerId = await database.CreatePlayerAsync("Heroi");
+        var player = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!;
+
+        player.Quests.Add(new PlayerQuests.Quest(80, 0, 0, 0, 0, 0, new DateTime(2026, 10, 11, 18, 30, 0)));
+
+        Assert.True(await database.Saves.SaveAsync(player, CancellationToken.None));
+        Assert.True(player.Quests.IsStored(80));
+
+        player.Quests.Add(new PlayerQuests.Quest(81, 0, 0, 0, 0, 0, new DateTime(2026, 10, 11, 18, 31, 0)));
+
+        Assert.True(await database.Saves.SaveAsync(player, CancellationToken.None));
+
+        var reloaded = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!;
+
+        Assert.Equal([80, 81], reloaded.Quests.All.Select(quest => quest.QuestId));
+    }
+
+    [SqlServerFact]
     public async Task AnUnknownPlayerLoadsAsNull()
     {
         await using var database = await TestUserDatabase.CreateAsync();

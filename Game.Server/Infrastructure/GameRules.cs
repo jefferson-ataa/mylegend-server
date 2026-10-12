@@ -9,7 +9,8 @@ public sealed record GameRules(
     GameRules.StarterKitRules StarterKit,
     GameRules.StarterKitRules NewAccountKit,
     GameRules.TutorialRules Tutorial,
-    GameRules.TrainingCampaignRules TrainingCampaign)
+    GameRules.TrainingCampaignRules TrainingCampaign,
+    GameRules.QuestRules Quests)
 {
     public const string FileName = "game-rules.json";
 
@@ -99,4 +100,6 @@ public sealed record GameRules(
         Rule<int> SecondMapStartX,
         Rule<int> SecondMapStartY,
         Rule<int> RoomCreatedType);
+
+    public sealed record QuestRules(Rule<bool> EnforceEndDate);
 }

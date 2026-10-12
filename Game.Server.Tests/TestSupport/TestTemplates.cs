@@ -30,6 +30,20 @@ internal static class TestTemplates
         new() { RowNumber = 2, Id = 10002, CampaignId = 1, MapName = "Trilhas de Llane" },
     ];
 
+    internal static readonly QuestTempInfo[] Quests =
+    [
+        Quest(1, 10),
+        Quest(2, 20, pre: "10", endDate: new DateTime(2000, 1, 1)),
+        Quest(3, 30, pre: "10"),
+        Quest(4, 40, pre: "30"),
+        Quest(5, 81, needBuilding: 40202),
+        Quest(6, 82, needBuilding: 90103),
+        Quest(7, 187, minLevel: 15),
+        Quest(8, 300, isRepeat: true),
+        Quest(9, 400, isLeague: true),
+        Quest(10, 500, pre: "999"),
+    ];
+
     internal static readonly CampaignInfo[] Campaigns =
     [
         new() { RowNumber = 1, CampaignId = 1, CampaignName = "Mapa Iniciante", Capacity = 1 },
@@ -60,10 +74,34 @@ internal static class TestTemplates
                 : entity.ClrType == typeof(NewbieNode) ? nodes
                 : entity.ClrType == typeof(MapInfo) ? [.. Maps]
                 : entity.ClrType == typeof(CampaignInfo) ? [.. Campaigns]
+                : entity.ClrType == typeof(QuestTempInfo) ? [.. Quests]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;
     }
+
+    private static QuestTempInfo Quest(
+        int rowNumber,
+        int templateId,
+        string pre = "",
+        int minLevel = 1,
+        int needBuilding = 0,
+        bool isRepeat = false,
+        bool isLeague = false,
+        DateTime? endDate = null) =>
+        new()
+        {
+            RowNumber = rowNumber,
+            TemplateId = templateId,
+            PreQuestId = pre,
+            NeedMinLevel = minLevel,
+            NeedMaxLevel = 100,
+            NeedBuildingTemp = needBuilding,
+            IsRepeat = isRepeat,
+            IsLeague = isLeague,
+            StartDate = new DateTime(2000, 1, 1),
+            EndDate = endDate ?? new DateTime(2050, 1, 1),
+        };
 
     internal static BuildingTempInfo Building(
         int templateId,
