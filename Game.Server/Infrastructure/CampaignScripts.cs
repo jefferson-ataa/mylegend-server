@@ -1,0 +1,79 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Game.Server.Enums;
+
+namespace Game.Server.Infrastructure;
+
+public sealed class CampaignScripts
+{
+    public const string FileName = "campaign-scripts.json";
+    public const string PlayerName = "{player}";
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        RespectRequiredConstructorParameters = true,
+        RespectNullableAnnotations = true,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
+    };
+
+    private readonly Dictionary<(int MapId, int CampDataId), Node> _nodes;
+
+    private CampaignScripts(Content content)
+    {
+        _nodes = content.Nodes.ToDictionary(node => (node.MapId, node.CampDataId));
+        QuestUnlocks = content.QuestUnlocks;
+    }
+
+    public IReadOnlyList<QuestUnlock> QuestUnlocks { get; }
+
+    public static CampaignScripts Load(string path)
+    {
+        try
+        {
+            using var stream = File.OpenRead(path);
+            var content = JsonSerializer.Deserialize<Content>(stream, JsonOptions) ?? throw new InvalidOperationException("The file is empty");
+
+            var duplicate = content.Nodes.GroupBy(node => (node.MapId, node.CampDataId)).FirstOrDefault(group => group.Count() > 1);
+
+            if (duplicate is not null)
+            {
+                throw new InvalidOperationException($"Node {duplicate.Key.CampDataId} of map {duplicate.Key.MapId} is listed more than once");
+            }
+
+            return new CampaignScripts(content);
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or InvalidOperationException or ArgumentException)
+        {
+            throw new InvalidOperationException($"Could not load the campaign scripts from {path}: {ex.Message}", ex);
+        }
+    }
+
+    public static CampaignScripts LoadDefault() => Load(Path.Combine(AppContext.BaseDirectory, "Data", FileName));
+
+    public Node? Find(int mapId, int campDataId) => _nodes.GetValueOrDefault((mapId, campDataId));
+
+    public sealed record Content(string Source, IReadOnlyList<Node> Nodes, IReadOnlyList<QuestUnlock> QuestUnlocks);
+
+    public sealed record Node(int MapId, int CampDataId, IReadOnlyList<Step> Steps, IReadOnlyList<ScriptAction> OnVictory);
+
+    public sealed record Step(CampaignTrigger On, IReadOnlyList<ScriptAction> Actions, int Script = 0);
+
+    public sealed record ScriptAction(
+        CampaignActionType Type,
+        int CapturePacket = 0,
+        int SceneType = 0,
+        IReadOnlyList<PlotLine>? Lines = null,
+        int X = 0,
+        int Y = 0,
+        int Delay = 0,
+        int CampDataId = 0,
+        int State = 0,
+        int Flag = 0,
+        int MapId = 0);
+
+    public sealed record PlotLine(int Index, int Direction, bool Player, int RoleId, string RoleName, string Event, string Param, string Text, int DelayTime);
+
+    public sealed record QuestUnlock(int QuestId, int MapId, int CampDataId, int State);
+}

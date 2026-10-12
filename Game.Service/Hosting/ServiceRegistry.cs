@@ -33,6 +33,7 @@ internal static class ServiceRegistry
             .AddSingleton(FakeModeSettings.FromEnvironment())
             .AddSingleton(GameRules.LoadDefault())
             .AddSingleton(CampaignNodes.LoadDefault())
+            .AddSingleton(CampaignScripts.LoadDefault())
             .AddSingleton(TimeProvider.System)
             .AddSingleton<TemplateCatalog>()
             .AddSingleton<PacketHandlerRegistry>()
@@ -43,6 +44,7 @@ internal static class ServiceRegistry
             .AddSingleton<LoginPackets>()
             .AddSingleton<BuildQueuePackets>()
             .AddSingleton<QuestPackets>()
+            .AddSingleton<CampaignScriptPackets>()
             .AddSingleton<PlayerPackets>()
             .AddSingleton<ArmyPackets>()
             .AddSingleton<GameServer>();

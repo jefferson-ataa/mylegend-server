@@ -1,0 +1,106 @@
+using com.road.yishi.proto.campaign;
+using com.road.yishi.proto.gameplot;
+using com.road.yishi.proto.player;
+using Game.Server.Enums;
+using Game.Server.GameObjects;
+using Game.Server.Infrastructure;
+using Microsoft.Extensions.Logging;
+
+namespace Game.Server.Packets.Sending;
+
+public sealed class CampaignScriptPackets(CampaignNodes campaignNodes, ILogger<CampaignScriptPackets> logger)
+{
+    private const string CampaignScene = "CAMPAIGN_MAP_SCENE";
+    private const string FlickerMovie = "FLICKER";
+
+    public void Send(GamePlayer player, IEnumerable<CampaignScripts.ScriptAction> actions)
+    {
+        foreach (var action in actions)
+        {
+            Send(player, action);
+        }
+    }
+
+    private void Send(GamePlayer player, CampaignScripts.ScriptAction action)
+    {
+        var campaign = player.Campaign;
+
+        switch (action.Type)
+        {
+            case CampaignActionType.Plot:
+                _ = player.SendAsync(Opcode.Plot, Plot(player, action));
+                break;
+
+            case CampaignActionType.Camera:
+                _ = player.SendAsync(Opcode.MoveCamera, new PlayerMoveCameraMsg { Scene = CampaignScene, TargetX = action.X, TargetY = action.Y });
+                break;
+
+            case CampaignActionType.Flicker:
+                _ = player.SendAsync(Opcode.PlayerMovie, new PlayerMovieMsg
+                {
+                    MovieTargetType = 0,
+                    TargetId = NodeId(campaign.MapId, action.CampDataId),
+                    MovieType = FlickerMovie,
+                    Delay = action.Delay,
+                });
+                break;
+
+            case CampaignActionType.Teleport:
+                campaign.MoveTo(action.X, action.Y);
+                _ = player.SendAsync(Opcode.PlayerMove, new PlayerMoveMsg
+                {
+                    UserId = player.PlayerId,
+                    MapId = campaign.MapId,
+                    TarX = action.X,
+                    TarY = action.Y,
+                    IsmoveCamera = action.Flag != 0,
+                });
+                break;
+
+            case CampaignActionType.NodeState:
+                _ = player.SendAsync(Opcode.CampaignNodeUpdate, new CampaignNodeUpdateMsg
+                {
+                    NodeId = NodeId(campaign.MapId, action.CampDataId),
+                    NodeState = action.State,
+                    Param1 = 0,
+                });
+                break;
+
+            case CampaignActionType.Follow:
+                var escortId = NodeId(campaign.MapId, action.CampDataId);
+                _ = player.SendAsync(Opcode.NpcFollow, new NPCFollowMsg { EscortId = escortId, FollowId = player.PlayerId, curposX = campaign.PosX, curposY = campaign.PosY });
+                _ = player.SendAsync(Opcode.NpcMove, new NPCMoveMsg { Id = escortId, CurPosX = campaign.PosX, CurPosY = campaign.PosY });
+                break;
+
+            default:
+                logger.LogInformation(
+                    "Player {PlayerId} reached a {Action} step on campaign map {MapId}, which the server does not run yet",
+                    player.PlayerId,
+                    action.Type,
+                    campaign.MapId);
+                break;
+        }
+    }
+
+    private static PlotMsg Plot(GamePlayer player, CampaignScripts.ScriptAction action)
+    {
+        var profile = player.Profile;
+        var plot = new PlotMsg { Loop = false, SceneType = action.SceneType };
+
+        plot.Infoes.AddRange((action.Lines ?? []).Select(line => new PlotInfoMsg
+        {
+            Index = line.Index,
+            Direction = line.Direction,
+            RoleId = line.Player ? profile.Pic : line.RoleId,
+            RoleName = line.RoleName == CampaignScripts.PlayerName ? profile.NickName : line.RoleName,
+            Event = line.Event,
+            Param = line.Param,
+            Text = line.Text,
+        }));
+
+        return plot;
+    }
+
+    private int NodeId(int mapId, int campDataId) =>
+        campaignNodes.Of(mapId).FirstOrDefault(node => node.CampDataId == campDataId)?.NodeId ?? campDataId;
+}
