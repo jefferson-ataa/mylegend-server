@@ -33,6 +33,7 @@ internal static class TestCampaignNodes
             new ItemPackets(TestRules.Default),
             TestTemplates.Catalog(),
             TestRules.Default,
+            TimeProvider.System,
             NullLogger<Game.Server.Packets.Handlers.CampaignArriveHandler>.Instance);
 
     internal static BattleRunner Runner(TimeProvider? clock = null)

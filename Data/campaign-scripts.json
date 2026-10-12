@@ -1,5 +1,5 @@
 {
-  "source": "Captured from the original server: Game.Sniffer Records/2026-10-11/22-53-47_148.153.47.21_5007.pcap (Docs/22 §10). What the server did on each 5125 (arrive) and 5032 (callback, script = CallBackReqMsg.map_id) of the training maps, in order: each step runs once, the next request on the node runs the next step. Plot lines are the 138 PlotMsg as sent; player lines take the hero template of the player as role_id, and a role_name of {player} is the nick name. nodeState is a 128 CampaignNodeUpdateMsg; camera 142; flicker 143 FLICKER; teleport 4162; follow 4124 + 4122; battle the 140 + 128 (state 4) + 131 + 157 of Docs/23 §10, with the sides of the captured 157 (the player hero is built from the player) and the gp_bonus of its 4103; weapon the class weapon of the node param4 (needs the bag); specialBattles: the battle the 8251 opens in the outer city (tutorial 18640); its hero starts with the playerSp of the capture instead of the sp left by the last battle. changeMap enters mapId (4208 + 125 + 127 + 4124 for the escort campDataId at x, y + 21 + 131); finish is item 2.8. onVictory runs after a won battle. questUnlocks: the 128 sent when the quest is accepted. enter: the actions the original ran when the player entered a normal campaign map (5039), kept on the start node of the map (campaign 1001, #784). Map 1011 (campaign 1001): the five wolves (#825, #878, #930, #973, #1007), whose player soldiers are built from the army like the mine battles (armyLivingIds/armyPositions, hp = Live x count / 100).",
+  "source": "Captured from the original server: Game.Sniffer Records/2026-10-11/22-53-47_148.153.47.21_5007.pcap (Docs/22 §10). What the server did on each 5125 (arrive) and 5032 (callback, script = CallBackReqMsg.map_id) of the training maps, in order: each step runs once, the next request on the node runs the next step. Plot lines are the 138 PlotMsg as sent; player lines take the hero template of the player as role_id, and a role_name of {player} is the nick name. nodeState is a 128 CampaignNodeUpdateMsg; camera 142; flicker 143 FLICKER; teleport 4162; follow 4124 + 4122; battle the 140 + 128 (state 4) + 131 + 157 of Docs/23 §10, with the sides of the captured 157 (the player hero is built from the player) and the gp_bonus of its 4103; weapon the class weapon of the node param4 (needs the bag); specialBattles: the battle the 8251 opens in the outer city (tutorial 18640); its hero starts with the playerSp of the capture instead of the sp left by the last battle. changeMap enters mapId (4208 + 125 + 127 + 4124 for the escort campDataId at x, y + 21 + 131); finish is item 2.8. onVictory runs after a won battle. questUnlocks: the 128 sent when the quest is accepted. enter: the actions the original ran when the player entered a normal campaign map (5039), kept on the start node of the map (campaign 1001, #784). Map 1011 (campaign 1001): the five wolves (#825, #878, #930, #973, #1007), whose player soldiers are built from the army like the mine battles (armyLivingIds/armyPositions, hp = Live x count / 100). gold: the node param1 credited as gold, with 109 + 126 + 128 (state 8, param1) + 83 (Bolsa de Viajante 101108, #859-#864).",
   "nodes": [
     {
       "mapId": 10001,
@@ -1833,6 +1833,21 @@
                   "sp": 0
                 }
               ]
+            }
+          ]
+        }
+      ],
+      "onVictory": []
+    },
+    {
+      "mapId": 1011,
+      "campDataId": 101108,
+      "steps": [
+        {
+          "on": "arrive",
+          "actions": [
+            {
+              "type": "gold"
             }
           ]
         }

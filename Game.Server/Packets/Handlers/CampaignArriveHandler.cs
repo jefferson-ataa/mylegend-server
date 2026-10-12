@@ -24,9 +24,14 @@ public sealed class CampaignArriveHandler(
     ItemPackets itemPackets,
     TemplateCatalog templates,
     GameRules rules,
+    TimeProvider clock,
     ILogger<CampaignArriveHandler> logger) : PlayerPacketHandler<CampaignReqMsg>
 {
     private const int NoticeChannel = 7;
+    private const int SystemChannel = 3;
+    private const int GoldNotifyId = 2;
+    private const int GoldNotifyMapId = 1;
+    private const string CampaignScene = "CAMPAIGN_MAP_SCENE";
     private const char WeaponSeparator = '|';
 
     protected override async ValueTask HandleAsync(GameClient client, GamePlayer player, CampaignReqMsg message)
@@ -55,11 +60,49 @@ public sealed class CampaignArriveHandler(
             {
                 await GiveWeaponAsync(client, player, node);
             }
+            else if (action.Type == CampaignActionType.Gold)
+            {
+                GiveGold(player, node);
+            }
             else
             {
                 scriptPackets.Send(player, node, action);
             }
         }
+    }
+
+    private void GiveGold(GamePlayer player, CampaignScripts.Node node)
+    {
+        var bag = nodes.Of(node.MapId).First(candidate => candidate.CampDataId == node.CampDataId);
+        var castle = player.Castle;
+
+        castle.UpdateGold(templates, rules.Gold, player.Buildings, clock.GetUtcNow().UtcDateTime);
+        castle.Earn(bag.Param1, 0, rules.Campaigns.GoldCappedByMax.Value);
+
+        var items = rules.Items;
+        var obtained = string.Format(
+            CultureInfo.InvariantCulture,
+            items.ObtainedMessage.Value,
+            string.Format(CultureInfo.InvariantCulture, items.ObtainedGoldFormat.Value, bag.Param1.ToString("#,0", CultureInfo.InvariantCulture)));
+
+        _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(player));
+        _ = player.SendAsync(Opcode.CampaignNotify, new CampaignNotifyMsg
+        {
+            Id = GoldNotifyId,
+            Scene = CampaignScene,
+            MapId = GoldNotifyMapId,
+            Body = obtained,
+            Delay = 0,
+        });
+        _ = player.SendAsync(Opcode.CampaignNodeUpdate, new CampaignNodeUpdateMsg
+        {
+            NodeId = bag.NodeId,
+            NodeState = (int)CampaignNodeState.Destroyed,
+            Param1 = bag.Param1,
+        });
+        _ = player.SendAsync(Opcode.ChatChannel, new ChatChannelMsg { Channel = SystemChannel, EncodeMsg = obtained });
+
+        logger.LogInformation("Player {PlayerId} took {Gold} gold from node {CampDataId}", player.PlayerId, bag.Param1, node.CampDataId);
     }
 
     private async Task GiveWeaponAsync(GameClient client, GamePlayer player, CampaignScripts.Node node)

@@ -10,6 +10,7 @@ public enum CampaignActionType
     Follow,
     Battle,
     Weapon,
+    Gold,
     ChangeMap,
     Finish,
 }

@@ -653,6 +653,12 @@
       "status": "observed",
       "description": "created_type of the 125 sent on entering a normal campaign.",
       "source": "Capture Records/2026-10-11/22-53-47 #777 (campaign 1001)."
+    },
+    "goldCappedByMax": {
+      "value": true,
+      "status": "inferred",
+      "description": "When true, the gold of a campaign gold node (Bolsa de Viajante, node param1) stops at the castle gold_max, as quest rewards do.",
+      "source": "Capture Records/2026-10-11/22-53-47 #860: the gold went up under the 10000 max, so the capture does not show the cap; same choice as quests.rewardGoldCappedByMax."
     }
   }
 }

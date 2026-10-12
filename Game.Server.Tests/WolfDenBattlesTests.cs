@@ -82,6 +82,31 @@ public class WolfDenBattlesTests
         Assert.Equal("10DB0F", Serialize(Assert.Single(session.Sent).Message!));
     }
 
+    [Fact]
+    public async Task TheTravellersBagGivesItsGoldOnceLikeTheCapture()
+    {
+        var session = new RecordingSession();
+        var player = TestPlayers.Heroi(session, gold: 1000);
+        player.Campaign.Enter(1011, 57, 82);
+        GameClient client = FakeClientFactory.Create();
+        client.Player = player;
+
+        await TestCampaignNodes.ArriveHandler()
+            .HandleAsync(client, TestPacketHeader.For(Opcode.CampaignArrive), new CampaignReqMsg { ParaInt1 = 101108, ParaBool1 = true });
+        var gold = player.Castle.Gold;
+        await TestCampaignNodes.ArriveHandler()
+            .HandleAsync(client, TestPacketHeader.For(Opcode.CampaignArrive), new CampaignReqMsg { ParaInt1 = 101108, ParaBool1 = true });
+
+        var sent = session.Sent.ToList();
+
+        Assert.Equal([Opcode.CastleUpdate, Opcode.CampaignNotify, Opcode.CampaignNodeUpdate, Opcode.ChatChannel], sent.Select(packet => packet.Opcode));
+        Assert.Equal("0802121243414D504149474E5F4D41505F5343454E45180122104F627469646F3A20353030206F75726F2800", Serialize(sent[1].Message!));
+        Assert.Equal("08B9D801100838F403", Serialize(sent[2].Message!));
+        Assert.Equal("08031A104F627469646F3A20353030206F75726F", Serialize(sent[3].Message!));
+        Assert.InRange(gold, 1500, 1600);
+        Assert.Equal(gold, player.Castle.Gold);
+    }
+
     private static ValueTask LockAsync(GamePlayer player, int campDataId, bool locked)
     {
         GameClient client = FakeClientFactory.Create();
