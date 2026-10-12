@@ -10,9 +10,9 @@ public sealed class PlayerBattle
 
     public int GpToShow { get; set; }
 
-    public Fight Start(int mapId, CampaignScripts.Node node, CampaignScripts.ScriptAction setup)
+    public Fight Start(int mapId, int campDataId, CampaignScripts.ScriptAction setup, IReadOnlyList<CampaignScripts.ScriptAction> onVictory)
     {
-        Current = new Fight(Guid.NewGuid().ToString(), mapId, node.CampDataId, setup, node.OnVictory);
+        Current = new Fight(Guid.NewGuid().ToString(), mapId, campDataId, setup, onVictory);
 
         return Current;
     }
@@ -42,6 +42,8 @@ public sealed class PlayerBattle
         public int MapId { get; } = mapId;
 
         public int CampDataId { get; } = campDataId;
+
+        public bool InCampaign => CampDataId != 0;
 
         public CampaignScripts.ScriptAction Setup { get; } = setup;
 

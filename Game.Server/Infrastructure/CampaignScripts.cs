@@ -24,9 +24,12 @@ public sealed class CampaignScripts
     {
         _nodes = content.Nodes.ToDictionary(node => (node.MapId, node.CampDataId));
         QuestUnlocks = content.QuestUnlocks;
+        SpecialBattles = content.SpecialBattles;
     }
 
     public IReadOnlyList<QuestUnlock> QuestUnlocks { get; }
+
+    public IReadOnlyDictionary<string, ScriptAction> SpecialBattles { get; }
 
     public static CampaignScripts Load(string path)
     {
@@ -54,7 +57,11 @@ public sealed class CampaignScripts
 
     public Node? Find(int mapId, int campDataId) => _nodes.GetValueOrDefault((mapId, campDataId));
 
-    public sealed record Content(string Source, IReadOnlyList<Node> Nodes, IReadOnlyList<QuestUnlock> QuestUnlocks);
+    public sealed record Content(
+        string Source,
+        IReadOnlyList<Node> Nodes,
+        IReadOnlyList<QuestUnlock> QuestUnlocks,
+        IReadOnlyDictionary<string, ScriptAction> SpecialBattles);
 
     public sealed record Node(int MapId, int CampDataId, IReadOnlyList<Step> Steps, IReadOnlyList<ScriptAction> OnVictory);
 
@@ -81,9 +88,33 @@ public sealed class CampaignScripts
         IReadOnlyList<BattleOrder>? Orders = null,
         int OverFrame = 0,
         IReadOnlyList<OverLiving>? OverLivings = null,
-        int GpBonus = 0);
+        int GpBonus = 0,
+        int MapTempId = 0,
+        int BattleScene = 0,
+        int? PlayerSp = null);
 
-    public sealed record BattleOrder(int Frame, int OrderId, bool IsPassive, int LivingId, int Sp, int SpAdded, int FrameNum, IReadOnlyList<BattleDamage> Damages);
+    public sealed record BattleOrder(
+        int Frame,
+        int OrderId,
+        bool IsPassive,
+        int LivingId,
+        int Sp,
+        int SpAdded,
+        int FrameNum,
+        IReadOnlyList<BattleDamage> Damages,
+        IReadOnlyList<BattleBuffer>? Buffers = null);
+
+    public sealed record BattleBuffer(
+        int BufferId,
+        int TemplateId,
+        int SourceId,
+        int TargetId,
+        int CurTurn,
+        int ExecFrame,
+        int SeeType,
+        int ExeWay,
+        int PressedNum,
+        int MaxTurn);
 
     public sealed record BattleDamage(int LivingId, int DamageType, int DamageValue, int LeftValue, int ExtraData, bool Parry, int Order);
 

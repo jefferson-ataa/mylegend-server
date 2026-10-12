@@ -32,7 +32,7 @@ public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templ
         {
             BattleId = fight.BattleId,
             BattleType = setup.BattleType,
-            MapTempId = fight.MapId,
+            MapTempId = setup.MapTempId != 0 ? setup.MapTempId : fight.MapId,
             NeedAnimation = true,
             Side = PlayerSide,
             UseWay = 0,
@@ -57,26 +57,29 @@ public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templ
             SkillIds = [.. soldier.SkillIds],
         }));
 
-        prepare.Heros.Add(Hero(
-            player.PlayerId,
-            setup.PlayerLivingId,
-            player.PlayerId,
-            player.Profile.Pic,
-            player.Profile.Pic,
-            PlayerHeroType,
-            player.Profile.NickName,
-            player.Profile.Grades,
-            PlayerSide,
-            setup.PlayerPos,
-            hero.TotalLive,
-            player.Battle.HeroSp,
-            templates.Get<GameHeroTempInfo>(player.Profile.Pic).Captain,
-            "",
-            setup.PlayerCastTime,
-            skills,
-            settings.ServerName));
+        var heroes = new List<HeroMsg>
+        {
+            Hero(
+                player.PlayerId,
+                setup.PlayerLivingId,
+                player.PlayerId,
+                player.Profile.Pic,
+                player.Profile.Pic,
+                PlayerHeroType,
+                player.Profile.NickName,
+                player.Profile.Grades,
+                PlayerSide,
+                setup.PlayerPos,
+                hero.TotalLive,
+                setup.PlayerSp ?? player.Battle.HeroSp,
+                templates.Get<GameHeroTempInfo>(player.Profile.Pic).Captain,
+                "",
+                setup.PlayerCastTime,
+                skills,
+                settings.ServerName),
+        };
 
-        prepare.Heros.AddRange((setup.Heroes ?? []).Select(npc => Hero(
+        heroes.AddRange((setup.Heroes ?? []).Select(npc => Hero(
             npc.HeroId,
             npc.LivingId,
             0,
@@ -94,6 +97,8 @@ public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templ
             npc.CastTime,
             [.. npc.SkillIds],
             "")));
+
+        prepare.Heros.AddRange(heroes.OrderBy(hero => hero.Side).ThenBy(hero => hero.LivingId));
 
         prepare.CoolDowns.AddRange(skills.Reverse().Select(skill => new CoolDownMsg { TemplatedId = skill, CoolDown = 0, CoolType = 1, AppearCoolDown = 0 }));
 
@@ -139,6 +144,20 @@ public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templ
             ResistType = 0,
         }));
 
+        attack.Buffers.AddRange((order.Buffers ?? []).Select(buffer => new BufferMsg
+        {
+            BufferId = buffer.BufferId,
+            TemplateId = buffer.TemplateId,
+            SourceId = buffer.SourceId,
+            TargetId = buffer.TargetId,
+            CurTurn = buffer.CurTurn,
+            ExecFrame = buffer.ExecFrame,
+            SeeType = buffer.SeeType,
+            ExeWay = buffer.ExeWay,
+            PressedNum = buffer.PressedNum,
+            MaxTurn = buffer.MaxTurn,
+        }));
+
         return attack;
     }
 
@@ -179,7 +198,7 @@ public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templ
         BattleResult = VictoryResult,
         StrategyBonus = 0,
         GpBonus = fight.Setup.GpBonus,
-        BattleScene = CampaignBattleScene,
+        BattleScene = fight.Setup.BattleScene != 0 ? fight.Setup.BattleScene : CampaignBattleScene,
         FailCount = 0,
         GoldBonus = 0,
         PetGpBonus = 0,

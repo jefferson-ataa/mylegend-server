@@ -90,7 +90,7 @@ public sealed record GameRules(
 
     public sealed record StarterBuilding(int TemplateId, int Property1, int Property2);
 
-    public sealed record TutorialRules(Rule<IReadOnlyList<int>> InitialCastleBuildings, Rule<bool> NoviceProcessOnlyForward);
+    public sealed record TutorialRules(Rule<IReadOnlyList<int>> InitialCastleBuildings, Rule<bool> NoviceProcessOnlyForward, Rule<int> SpecialBattleBeforeNovice);
 
     public sealed record TrainingCampaignRules(
         Rule<int> MaxNoviceProcess,

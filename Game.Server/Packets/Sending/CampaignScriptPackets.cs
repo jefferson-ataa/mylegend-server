@@ -95,7 +95,7 @@ public sealed class CampaignScriptPackets(
                 break;
 
             case CampaignActionType.Battle:
-                var fight = player.Battle.Start(campaign.MapId, node, action);
+                var fight = player.Battle.Start(campaign.MapId, node.CampDataId, action, node.OnVictory);
                 _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Fighting));
                 _ = player.SendAsync(Opcode.CampaignNodeUpdate, new CampaignNodeUpdateMsg
                 {

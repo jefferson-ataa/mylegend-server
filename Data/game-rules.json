@@ -303,6 +303,12 @@
       "status": "inferred",
       "description": "When true, a 5017 (U_C_PLAYER_NOVICE) whose value is not greater than the stored novice_process is ignored.",
       "source": "Every tutorial ends saving the first node of the next one, so the values the client saves only grow (Docs/18)."
+    },
+    "specialBattleBeforeNovice": {
+      "value": 19000,
+      "status": "observed",
+      "description": "The 8251 (C_FIGHT_SPECIAL_BOSS) opens the outer city battle only while the tutorial is below this step; the tutorial saves this step right after sending it.",
+      "source": "Capture Records/2026-10-11/22-53-47: the 8251 (#486) is followed by the 5017 with 19000 (#487); Decs/8 node 18640 (a52) sends the 8251 and sets saveId 19000."
     }
   },
   "trainingCampaign": {

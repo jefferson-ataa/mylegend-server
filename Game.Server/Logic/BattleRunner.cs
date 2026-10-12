@@ -102,6 +102,15 @@ public sealed class BattleRunner(
         }
 
         _ = player.SendAsync(Opcode.BattleReport, BattlePackets.Victory(fight));
+
+        if (!fight.InCampaign)
+        {
+            _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Idle));
+            _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Idle));
+            await CreateUnlockedBuildingsAsync(player, levels, cancellationToken);
+            return;
+        }
+
         _ = player.SendAsync(Opcode.ArmySerial, armyPackets.Serial(player));
         _ = player.SendAsync(Opcode.ArmyPawnUpdated, new ArmyPawnUpdatedMsg());
         _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Idle));
@@ -115,16 +124,7 @@ public sealed class BattleRunner(
             scriptPackets.OpenNode(player, node.CampDataId, node.State);
         }
 
-        if (levels > 0)
-        {
-            await using var scope = scopes.CreateAsyncScope();
-            var created = await scope.ServiceProvider.GetRequiredService<BuildingCreator>().CreateUnlockedByLevelAsync(player, cancellationToken);
-
-            if (created.Count > 0)
-            {
-                _ = player.SendAsync(Opcode.BuildingInfoList, BuildingPackets.Changed(player, created));
-            }
-        }
+        await CreateUnlockedBuildingsAsync(player, levels, cancellationToken);
 
         logger.LogInformation(
             "Player {PlayerId} won battle {BattleId} on node {CampDataId} of map {MapId}: {Gp} GP ({Levels} levels up, now level {Grades})",
@@ -135,6 +135,22 @@ public sealed class BattleRunner(
             setup.GpBonus,
             levels,
             player.Profile.Grades);
+    }
+
+    private async Task CreateUnlockedBuildingsAsync(GamePlayer player, int levels, CancellationToken cancellationToken)
+    {
+        if (levels <= 0)
+        {
+            return;
+        }
+
+        await using var scope = scopes.CreateAsyncScope();
+        var created = await scope.ServiceProvider.GetRequiredService<BuildingCreator>().CreateUnlockedByLevelAsync(player, cancellationToken);
+
+        if (created.Count > 0)
+        {
+            _ = player.SendAsync(Opcode.BuildingInfoList, BuildingPackets.Changed(player, created));
+        }
     }
 
     private static TimeSpan FrameTime(double frames) => TimeSpan.FromSeconds(frames / PlayerBattle.Fight.FramesPerSecond);

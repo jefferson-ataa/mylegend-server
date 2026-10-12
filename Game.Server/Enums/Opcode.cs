@@ -56,6 +56,7 @@ public enum Opcode : ushort
     HeroFastKey = 5167,
     CampaignExit = 5120,
     CampaignExited = 22,
+    FightSpecialBoss = 8251,
     RoomCreated = 125,
     RoomEnter = 21,
     CampaignNodeList = 127,
