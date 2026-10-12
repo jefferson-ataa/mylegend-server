@@ -49,11 +49,11 @@ public class NewAccountLoginIntegrationTests
             var stream = client.GetStream();
             await stream.WriteAsync(segment);
 
-            var packets = await TestPackets.ReadAsync(stream, Ekeys, count: 15);
+            var packets = await TestPackets.ReadAsync(stream, Ekeys, count: 16);
             var opcodes = packets.Select(packet => (Opcode)packet.Header.Code).ToList();
 
             Assert.Equal(Opcode.PlayerInfo, opcodes[0]);
-            Assert.Equal([Opcode.PlayerLoginState, Opcode.RoomCreated, Opcode.RoomEnter], opcodes[^3..]);
+            Assert.Equal([Opcode.QuestUpdated, Opcode.PlayerLoginState, Opcode.RoomCreated, Opcode.RoomEnter], opcodes[^4..]);
 
             var playerMsg = Serializer.Deserialize<PlayerMsg>(packets[0].Body);
 

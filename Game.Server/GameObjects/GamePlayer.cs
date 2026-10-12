@@ -28,6 +28,8 @@ public sealed class GamePlayer(int playerId)
 
     public PlayerBuildQueue BuildQueue => Get<PlayerBuildQueue>();
 
+    public PlayerQuests Quests => Get<PlayerQuests>();
+
     public TComponent Get<TComponent>()
         where TComponent : PlayerComponent =>
         Find(typeof(TComponent)) as TComponent

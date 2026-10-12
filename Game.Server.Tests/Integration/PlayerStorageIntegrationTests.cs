@@ -1,3 +1,4 @@
+using Game.Database.Users.Entities;
 using Game.Server.GameObjects;
 using Microsoft.EntityFrameworkCore;
 
@@ -69,6 +70,30 @@ public class PlayerStorageIntegrationTests
         Assert.Equal((100000031, 26, 46), (player.Castle.MapId, player.Castle.PosX, player.Castle.PosY));
         Assert.Empty(player.Buildings.All);
         Assert.Empty(player.BuildQueue.All);
+    }
+
+    [SqlServerFact]
+    public async Task TheAcceptedQuestsComeBackAndSurviveASave()
+    {
+        await using var database = await TestUserDatabase.CreateAsync();
+        var playerId = await database.CreatePlayerAsync("Heroi");
+        var addedAt = new DateTime(2026, 10, 11, 18, 30, 0);
+
+        await database.WithDatabaseAsync(db =>
+        {
+            db.Quests.Add(new Quest { PlayerId = playerId, QuestId = 60, Condition1 = 1, AddedAt = addedAt });
+            db.Quests.Add(new Quest { PlayerId = playerId, QuestId = 10, AddedAt = addedAt });
+
+            return db.SaveChangesAsync();
+        });
+
+        var player = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!;
+
+        Assert.Equal([10, 60], player.Quests.All.Select(quest => quest.QuestId));
+        Assert.Equal((1, addedAt), (player.Quests.Find(60)!.Condition1, player.Quests.Find(60)!.AddedAt));
+
+        Assert.True(await database.Saves.SaveAsync(player, CancellationToken.None));
+        Assert.Equal(2, await database.WithDatabaseAsync(db => db.Quests.CountAsync(quest => quest.PlayerId == playerId)));
     }
 
     [SqlServerFact]

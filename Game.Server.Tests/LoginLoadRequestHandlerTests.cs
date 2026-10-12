@@ -28,8 +28,7 @@ public class LoginLoadRequestHandlerTests
 
         await Handle(client, LoginOverRequest);
 
-        Assert.Equal(Opcode.PlayerLoginState, session.Sent.Last().Opcode);
-        Assert.Equal(12, session.Sent.Count);
+        Assert.Equal([Opcode.QuestUpdated, Opcode.PlayerLoginState], session.Sent.Skip(11).Select(sent => sent.Opcode));
     }
 
     [Fact]
@@ -45,7 +44,7 @@ public class LoginLoadRequestHandlerTests
         await Handle(client, LoginOverRequest);
         await Handle(client, new PlayerDataMsg { User = true });
 
-        Assert.Equal(12, session.Sent.Count);
+        Assert.Equal(13, session.Sent.Count);
     }
 
     [Fact]
@@ -91,6 +90,7 @@ public class LoginLoadRequestHandlerTests
                 rules ?? TestRules.Default,
                 TimeProvider.System,
                 new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), TimeProvider.System),
+                new QuestPackets(TimeProvider.System),
                 NullLogger<LoginLoadRequestHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.LoginLoadReq, clientId: 1), message);
 }

@@ -38,6 +38,7 @@ public enum Opcode : ushort
     FashionInfo = 8625,
 
     PlayerNovice = 5017,
+    QuestUpdated = 112,
     BuildingInit = 8281,
 
     CastleUpdateReq = 5015,

@@ -43,4 +43,6 @@ public sealed class Player
     public LoginSession? LoginSession { get; set; }
 
     public List<BuildOrder> BuildOrders { get; set; } = [];
+
+    public List<Quest> Quests { get; set; } = [];
 }

@@ -54,6 +54,7 @@ internal sealed class TestUserDatabase : IAsyncDisposable
             .AddSingleton(new ServerSettings(IPAddress.Loopback, 0, 4096, 4, null))
             .AddSingleton(new FakeModeSettings(false))
             .AddSingleton<BuildQueuePackets>()
+            .AddSingleton<QuestPackets>()
             .AddSingleton<LoginPackets>()
             .AddSingleton<WorldManager>()
             .AddSingleton<PacketHandlerRegistry>()

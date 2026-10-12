@@ -16,6 +16,7 @@ public sealed class LoginLoadRequestHandler(
     GameRules rules,
     TimeProvider clock,
     LoginPackets packets,
+    QuestPackets questPackets,
     ILogger<LoginLoadRequestHandler> logger) : PlayerPacketHandler<PlayerDataMsg>
 {
     protected override async ValueTask HandleAsync(GameClient client, GamePlayer player, PlayerDataMsg message)
@@ -37,6 +38,7 @@ public sealed class LoginLoadRequestHandler(
         if (player.LoginDataSent && !player.LoginStateSent && message.Quest)
         {
             player.LoginStateSent = true;
+            _ = player.SendAsync(Opcode.QuestUpdated, questPackets.Updated(player, player.Quests.All));
             packets.SendLoginState(player);
             return;
         }

@@ -288,6 +288,37 @@ namespace Game.Database.Users.Migrations
                     b.ToTable("Player", (string)null);
                 });
 
+            modelBuilder.Entity("Game.Database.Users.Entities.Quest", b =>
+                {
+                    b.Property<int>("PlayerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("QuestId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Condition1")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Condition2")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Condition3")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Condition4")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RepeatFinish")
+                        .HasColumnType("int");
+
+                    b.HasKey("PlayerId", "QuestId");
+
+                    b.ToTable("Quest", (string)null);
+                });
+
             modelBuilder.Entity("Game.Database.Users.Entities.BuildOrder", b =>
                 {
                     b.HasOne("Game.Database.Users.Entities.Player", "Player")
@@ -343,6 +374,17 @@ namespace Game.Database.Users.Migrations
                     b.Navigation("Account");
                 });
 
+            modelBuilder.Entity("Game.Database.Users.Entities.Quest", b =>
+                {
+                    b.HasOne("Game.Database.Users.Entities.Player", "Player")
+                        .WithMany("Quests")
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Player");
+                });
+
             modelBuilder.Entity("Game.Database.Users.Entities.Account", b =>
                 {
                     b.Navigation("Players");
@@ -360,6 +402,8 @@ namespace Game.Database.Users.Migrations
                     b.Navigation("Castle");
 
                     b.Navigation("LoginSession");
+
+                    b.Navigation("Quests");
                 });
 #pragma warning restore 612, 618
         }

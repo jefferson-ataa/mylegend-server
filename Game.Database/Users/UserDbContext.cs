@@ -17,6 +17,8 @@ public sealed class UserDbContext(DbContextOptions<UserDbContext> options) : DbC
 
     public DbSet<BuildOrder> BuildOrders => Set<BuildOrder>();
 
+    public DbSet<Quest> Quests => Set<Quest>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(
             typeof(UserDbContext).Assembly,

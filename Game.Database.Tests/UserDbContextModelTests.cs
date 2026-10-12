@@ -33,7 +33,7 @@ public class UserDbContextModelTests
     {
         using var context = CreateContext();
 
-        Assert.Equal(6, context.Model.GetEntityTypes().Count());
+        Assert.Equal(7, context.Model.GetEntityTypes().Count());
     }
 
     [Fact]
