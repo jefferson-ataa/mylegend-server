@@ -2,6 +2,7 @@ using com.road.yishi.proto.building;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
+using Game.Server.Logic;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Sending;
@@ -13,6 +14,7 @@ namespace Game.Server.Packets.Handlers;
 public sealed class BuildOrderQuickHandler(
     GameRules rules,
     LoginPackets loginPackets,
+    DailyGuide dailyGuide,
     TimeProvider clock,
     ILogger<BuildOrderQuickHandler> logger) : PlayerPacketHandler<BuildingReqMsg>
 {
@@ -45,6 +47,11 @@ public sealed class BuildOrderQuickHandler(
 
         _ = player.SendAsync(Opcode.BuildOrderQuickDone, done);
         _ = player.SendAsync(Opcode.PlayerInfo, loginPackets.PlayerInfo(player));
+
+        if (dailyGuide.Count(player, LeedType.SpendDiamonds) is { } raised)
+        {
+            _ = player.SendAsync(Opcode.ChatChannel, raised);
+        }
 
         logger.LogInformation("Player {PlayerId} sped up order {OrderId} for {Cost} diamonds", player.PlayerId, order.OrderId, cost);
 

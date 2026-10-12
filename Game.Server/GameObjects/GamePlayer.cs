@@ -36,6 +36,8 @@ public sealed class GamePlayer(int playerId)
 
     public PlayerQuests Quests => Get<PlayerQuests>();
 
+    public PlayerLeeds Leeds => Get<PlayerLeeds>();
+
     public PlayerPawns Pawns => Get<PlayerPawns>();
 
     public PlayerLands Lands => Get<PlayerLands>();

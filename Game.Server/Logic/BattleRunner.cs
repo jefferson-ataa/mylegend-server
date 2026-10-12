@@ -27,6 +27,7 @@ public sealed class BattleRunner(
     IServiceScopeFactory scopes,
     ItemPackets itemPackets,
     BuildQueuePackets queuePackets,
+    DailyGuide dailyGuide,
     Random random,
     TimeProvider clock,
     ILogger<BattleRunner> logger)
@@ -251,6 +252,11 @@ public sealed class BattleRunner(
         _ = player.SendAsync(Opcode.ArmySerial, armyPackets.Serial(player));
         _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Idle));
 
+        if (dailyGuide.Count(player, LeedType.SingleCampaign) is { } raised)
+        {
+            _ = player.SendAsync(Opcode.ChatChannel, raised);
+        }
+
         await CreateUnlockedBuildingsAsync(player, levels, cancellationToken);
 
         logger.LogInformation(
@@ -276,6 +282,8 @@ public sealed class BattleRunner(
             _ = player.SendAsync(Opcode.QuestUpdated, questPackets.Updated(player, counted));
         }
 
+        var raised = dailyGuide.Count(player, LeedType.NaturalMine);
+
         _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(player));
         _ = player.SendAsync(Opcode.CastleLands, OuterCityPackets.Lands(player, lands, templates, rules.OuterCity));
         _ = player.SendAsync(Opcode.MapUpdated, new MapUpdatedMsg
@@ -283,6 +291,11 @@ public sealed class BattleRunner(
             UpdatedType = (int)MapUpdateType.WildLand,
             WildLand = OuterCityPackets.WildLand(land, OuterCityPackets.CreateDate(clock), player),
         });
+
+        if (raised is not null)
+        {
+            _ = player.SendAsync(Opcode.ChatChannel, raised);
+        }
 
         logger.LogInformation("Player {PlayerId} occupied land {LandId} at ({PosX}, {PosY})", player.PlayerId, landId, land.PosX, land.PosY);
     }

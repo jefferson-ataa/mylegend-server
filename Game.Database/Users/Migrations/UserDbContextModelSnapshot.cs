@@ -252,6 +252,28 @@ namespace Game.Database.Users.Migrations
                     b.ToTable("Land", (string)null);
                 });
 
+            modelBuilder.Entity("Game.Database.Users.Entities.Leed", b =>
+                {
+                    b.Property<int>("PlayerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TemplateId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("BeginDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CurrentCount")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsComplete")
+                        .HasColumnType("bit");
+
+                    b.HasKey("PlayerId", "TemplateId");
+
+                    b.ToTable("Leed", (string)null);
+                });
+
             modelBuilder.Entity("Game.Database.Users.Entities.LoginSession", b =>
                 {
                     b.Property<int>("PlayerId")
@@ -493,6 +515,17 @@ namespace Game.Database.Users.Migrations
                     b.Navigation("Player");
                 });
 
+            modelBuilder.Entity("Game.Database.Users.Entities.Leed", b =>
+                {
+                    b.HasOne("Game.Database.Users.Entities.Player", "Player")
+                        .WithMany("Leeds")
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Player");
+                });
+
             modelBuilder.Entity("Game.Database.Users.Entities.LoginSession", b =>
                 {
                     b.HasOne("Game.Database.Users.Entities.Player", "Player")
@@ -556,6 +589,8 @@ namespace Game.Database.Users.Migrations
                     b.Navigation("Items");
 
                     b.Navigation("Lands");
+
+                    b.Navigation("Leeds");
 
                     b.Navigation("LoginSession");
 

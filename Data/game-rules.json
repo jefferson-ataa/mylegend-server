@@ -880,5 +880,19 @@
       "description": "When true, the alchemy gold stops at the castle gold_max, as taxes and quest rewards do.",
       "source": "No capture of an alchemy; same choice as taxes.goldCappedByMax."
     }
+  },
+  "dailyGuide": {
+    "resetHour": {
+      "value": 5,
+      "status": "inferred",
+      "description": "Server local hour from which the tasks of the daily guide (LeedTempInfo) count again from 0.",
+      "source": "Not in the client nor in the XML; the energy, the taxes, the alchemy and the daily quests all turn at 05:00."
+    },
+    "raisedMessage": {
+      "value": "O seu nível de atividade elevou para {0}",
+      "status": "observed",
+      "description": "System chat line (channel 3) sent when a task of the daily guide completes; {0} is the new total of activity points.",
+      "source": "Capture 22-53-47 #3, #473 and #679 (83 ChatChannelMsg after the 4152); not in the client language file."
+    }
   }
 }

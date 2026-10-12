@@ -32,7 +32,7 @@ public class BuildOrderPurchaseTests
 
         Assert.Equal((giftTokenLeft, pointLeft), (player.Profile.GiftToken, player.Profile.Point));
         Assert.Equal(0, player.BuildQueue.All.Single().RemainingSeconds(Now));
-        Assert.Equal([Opcode.BuildOrderQuickDone, Opcode.PlayerInfo], session.Sent.Select(sent => sent.Opcode));
+        Assert.Equal([Opcode.BuildOrderQuickDone, Opcode.PlayerInfo, Opcode.LeedUpdated, Opcode.ChatChannel], session.Sent.Select(sent => sent.Opcode));
         Assert.Equal((1, 1, 0), (
             Assert.Single(Assert.IsType<OrderQuickRspMsg>(session.Sent.First().Message).OrderInfoes).OrderId,
             ((OrderQuickRspMsg)session.Sent.First().Message!).OrderInfoes[0].OrderType,
@@ -69,7 +69,7 @@ public class BuildOrderPurchaseTests
 
         Assert.Equal(150, player.Profile.Point);
         Assert.Equal([1, 2], player.BuildQueue.All.Where(order => order.OrderType == 1).Select(order => order.OrderId).Order());
-        Assert.Equal([Opcode.BuildOrderAdded, Opcode.PlayerInfo], session.Sent.Select(sent => sent.Opcode));
+        Assert.Equal([Opcode.BuildOrderAdded, Opcode.PlayerInfo, Opcode.LeedUpdated, Opcode.ChatChannel], session.Sent.Select(sent => sent.Opcode));
         Assert.Equal((2, 1, 0), (
             Assert.IsType<OrderInfoMsg>(session.Sent.First().Message).OrderId,
             ((OrderInfoMsg)session.Sent.First().Message!).OrderType,
@@ -82,7 +82,7 @@ public class BuildOrderPurchaseTests
         GameClient client = FakeClientFactory.Create();
         client.Player = player;
 
-        return new BuildOrderQuickHandler(TestRules.Default, LoginPackets(), new ManualClock(Now), NullLogger<BuildOrderQuickHandler>.Instance)
+        return new BuildOrderQuickHandler(TestRules.Default, LoginPackets(), TestDailyGuide.Create(), new ManualClock(Now), NullLogger<BuildOrderQuickHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.BuildOrderQuick), new BuildingReqMsg { OrderId = 1, Index = index });
     }
 
@@ -92,7 +92,7 @@ public class BuildOrderPurchaseTests
         client.Player = player;
         await using var scope = database.Services.CreateAsyncScope();
 
-        await new BuildOrderAddHandler(scope.ServiceProvider.GetRequiredService<UserDbContext>(), TestRules.Default, LoginPackets(), TimeProvider.System, NullLogger<BuildOrderAddHandler>.Instance)
+        await new BuildOrderAddHandler(scope.ServiceProvider.GetRequiredService<UserDbContext>(), TestRules.Default, LoginPackets(), TestDailyGuide.Create(), TimeProvider.System, NullLogger<BuildOrderAddHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.BuildOrderAdd), new PayTypeMsg { PayType = 1 });
     }
 

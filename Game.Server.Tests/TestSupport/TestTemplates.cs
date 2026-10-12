@@ -116,6 +116,31 @@ internal static class TestTemplates
         new() { RowNumber = 13, TemplateId = 1090101, TemplateName = "Asas de Anjo", MasterType = 1, SonType = 109, Sexs = 2, Job = "0", MaxCount = 1 },
     ];
 
+    internal static readonly LeedTempInfo[] Leeds =
+    [
+        new() { RowNumber = 1, TemplateId = 1, Title = "Login Diário", PassCount = 1, Num = 5, Sort = 1 },
+        new() { RowNumber = 2, TemplateId = 4, Title = "Concluir Mapa Singleplayer", PassCount = 1, Num = 5, Sort = 1 },
+        new() { RowNumber = 3, TemplateId = 5, Title = "Concuilr Mapa Multiplayer", PassCount = 1, Num = 5, Sort = 6 },
+        new() { RowNumber = 4, TemplateId = 8, Title = "Contribuir à Guilda", PassCount = 1, Num = 5, Sort = 2 },
+        new() { RowNumber = 5, TemplateId = 9, Title = "Ocupar Mina Natural", PassCount = 1, Num = 5, Sort = 1 },
+        new() { RowNumber = 6, TemplateId = 10, Title = "Saquear Jogador", PassCount = 1, Num = 5, Sort = 1 },
+        new() { RowNumber = 7, TemplateId = 12, Title = "Orar na Guilda", PassCount = 2, Num = 5, Sort = 2 },
+        new() { RowNumber = 8, TemplateId = 13, Title = "Participar da Arena", PassCount = 3, Num = 5, Sort = 9 },
+        new() { RowNumber = 9, TemplateId = 15, Title = "Consumir diamantes/ diamantes não vinculados", PassCount = 1, Num = 10, Sort = 1 },
+        new() { RowNumber = 10, TemplateId = 16, Title = "Falar no Canal Global", PassCount = 1, Num = 5, Sort = 1 },
+        new() { RowNumber = 11, TemplateId = 17, Title = "Adquirir Cosmos", PassCount = 1, Num = 5, Sort = 10 },
+        new() { RowNumber = 12, TemplateId = 18, Title = "Atacar Chefão Global", PassCount = 1, Num = 5, Sort = 6 },
+        new() { RowNumber = 13, TemplateId = 19, Title = "Desafiar Jogador", PassCount = 10, Num = 10, Sort = 4 },
+        new() { RowNumber = 14, TemplateId = 20, Title = "Completar Missões Diárias", PassCount = 3, Num = 5, Sort = 1 },
+        new() { RowNumber = 15, TemplateId = 22, Title = "Entrar no Santuário", PassCount = 1, Num = 5, Sort = 7 },
+        new() { RowNumber = 16, TemplateId = 23, Title = "Entrar no Labirinto", PassCount = 1, Num = 5, Sort = 8 },
+        new() { RowNumber = 17, TemplateId = 24, Title = "Missão Recompensada", PassCount = 5, Num = 5, Sort = 5 },
+        new() { RowNumber = 18, TemplateId = 25, Title = "Colheita da Fazenda", PassCount = 1, Num = 3, Sort = 3 },
+        new() { RowNumber = 19, TemplateId = 27, Title = "Entrar no Campo de Batalha", PassCount = 1, Num = 5, Sort = 11 },
+        new() { RowNumber = 20, TemplateId = 28, Title = "Entrar na Torre do Julgamento", PassCount = 1, Num = 5, Sort = 12 },
+        new() { RowNumber = 21, TemplateId = 33, Title = "Ativar Roleta da Benção", PassCount = 1, Num = 2, Sort = 13 },
+    ];
+
     internal static readonly QuestGoods[] TutorialQuestGoods =
     [
         new() { RowNumber = 1, TemplateId = 50, RewardItemID = 1041002, RewardItemCount = 1, ToJob = 1 },
@@ -199,6 +224,7 @@ internal static class TestTemplates
                 : entity.ClrType == typeof(QuestGoods) ? [.. questGoods ?? []]
                 : entity.ClrType == typeof(GradeDropInfo) ? [.. GradeDrops]
                 : entity.ClrType == typeof(EffectTempInfo) ? [.. Effects]
+                : entity.ClrType == typeof(LeedTempInfo) ? [.. Leeds]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;

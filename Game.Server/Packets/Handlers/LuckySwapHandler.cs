@@ -3,6 +3,7 @@ using Game.Database.Templates.Entities;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
+using Game.Server.Logic;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Sending;
@@ -17,6 +18,7 @@ public sealed class LuckySwapHandler(
     TimeProvider clock,
     AlchemyPackets packets,
     LoginPackets loginPackets,
+    DailyGuide dailyGuide,
     ILogger<LuckySwapHandler> logger) : PlayerPacketHandler<EmptyMessage>
 {
     protected override ValueTask HandleAsync(GameClient client, GamePlayer player, EmptyMessage message)
@@ -46,6 +48,11 @@ public sealed class LuckySwapHandler(
         _ = player.SendAsync(Opcode.LuckyRefreshed, packets.Refreshed(player, gold));
         _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(player));
         _ = player.SendAsync(Opcode.PlayerInfo, loginPackets.PlayerInfo(player));
+
+        if (dailyGuide.Count(player, LeedType.SpendDiamonds) is { } raised)
+        {
+            _ = player.SendAsync(Opcode.ChatChannel, raised);
+        }
 
         logger.LogInformation("Player {PlayerId} did alchemy {Count} for {Cost} diamonds and {Gold} gold", player.PlayerId, done + 1, cost, gold);
 

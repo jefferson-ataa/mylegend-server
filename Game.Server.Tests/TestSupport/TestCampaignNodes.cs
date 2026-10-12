@@ -56,6 +56,7 @@ internal static class TestCampaignNodes
             scopes ?? new ServiceCollection().BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(),
             new ItemPackets(TestRules.Default),
             new BuildQueuePackets(TimeProvider.System),
+            TestDailyGuide.Create(clock),
             new Random(0),
             clock ?? TimeProvider.System,
             NullLogger<BattleRunner>.Instance);

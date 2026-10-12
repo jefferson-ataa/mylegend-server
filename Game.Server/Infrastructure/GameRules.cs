@@ -20,7 +20,8 @@ public sealed record GameRules(
     GameRules.TechnologyRules Technology,
     GameRules.BuildQueueRules BuildQueue,
     GameRules.TaxRules Taxes,
-    GameRules.AlchemyRules Alchemy)
+    GameRules.AlchemyRules Alchemy,
+    GameRules.DailyGuideRules DailyGuide)
 {
     public const string FileName = "game-rules.json";
 
@@ -100,6 +101,8 @@ public sealed record GameRules(
     public sealed record StarterBuilding(int TemplateId, int Property1, int Property2);
 
     public sealed record TutorialRules(Rule<IReadOnlyList<int>> InitialCastleBuildings, Rule<bool> NoviceProcessOnlyForward, Rule<int> SpecialBattleBeforeNovice);
+
+    public sealed record DailyGuideRules(Rule<int> ResetHour, Rule<string> RaisedMessage);
 
     public sealed record AlchemyRules(
         Rule<int> MinPlayerLevel,

@@ -108,6 +108,7 @@ public enum Opcode : ushort
     FashionBook = 4542,
     LuckySwap = 8321,
     LuckyRefreshed = 4224,
+    LeedUpdated = 4152,
 
     PlayerNovice = 5017,
     QuestUpdated = 112,

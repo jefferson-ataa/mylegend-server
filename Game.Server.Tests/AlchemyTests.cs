@@ -42,7 +42,7 @@ public class AlchemyTests
         var sent = session.Sent.ToList();
         var lucky = Assert.IsType<PlayerLuckyMsg>(sent[0].Message);
 
-        Assert.Equal([Opcode.LuckyRefreshed, Opcode.CastleUpdate, Opcode.PlayerInfo], sent.Select(packet => packet.Opcode));
+        Assert.Equal([Opcode.LuckyRefreshed, Opcode.CastleUpdate, Opcode.PlayerInfo, Opcode.LeedUpdated, Opcode.ChatChannel], sent.Select(packet => packet.Opcode));
         Assert.Equal((1, 19, 440 * 10 + 140 * 5), (lucky.luckyCount, lucky.remainCount, lucky.Gold));
         Assert.Equal(1000 + 5100, player.Castle.Gold);
         Assert.Equal(98, player.Profile.Point);
@@ -99,6 +99,7 @@ public class AlchemyTests
         ]));
         player.Add(new PlayerBuildQueue([]));
         player.Add(new PlayerPawns([]));
+        player.Add(new PlayerLeeds([]));
         player.Bind(session);
 
         return (player, session);
@@ -124,6 +125,7 @@ public class AlchemyTests
                 clock,
                 new AlchemyPackets(TestRules.Default, clock),
                 new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(clock), TestTemplates.Catalog(), clock),
+                TestDailyGuide.Create(clock),
                 NullLogger<LuckySwapHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.LuckySwap), new EmptyMessage());
     }

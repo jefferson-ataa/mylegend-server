@@ -61,6 +61,8 @@ internal sealed class TestUserDatabase : IAsyncDisposable
             .AddSingleton<BuildQueuePackets>()
             .AddSingleton<QuestPackets>()
             .AddSingleton<AlchemyPackets>()
+            .AddSingleton<LeedPackets>()
+            .AddSingleton<DailyGuide>()
             .AddSingleton<CampaignScriptPackets>()
             .AddSingleton<CampaignPackets>()
             .AddSingleton<BattlePackets>()
@@ -139,6 +141,7 @@ internal sealed class TestUserDatabase : IAsyncDisposable
                 : table.EntityType == typeof(PawnTempInfo) ? [.. TestTemplates.Pawns]
                 : table.EntityType == typeof(GameHeroTempInfo) ? [.. TestTemplates.Heroes]
                 : table.EntityType == typeof(ItemTempInfo) ? [.. TestTemplates.Items]
+                : table.EntityType == typeof(LeedTempInfo) ? [.. TestTemplates.Leeds]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;
