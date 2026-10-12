@@ -382,5 +382,104 @@
       "description": "When true, experience earned at the last level of the UpGradeTempInfo type 3 table (level 80) is dropped and gp stays at 0.",
       "source": "The client shows a full bar when there is no next level (PlayerExperenceView.as:122-126) and says nothing about what the original server kept (Docs/25)."
     }
+  },
+  "hero": {
+    "growthByJob": {
+      "value": [
+        {
+          "job": 1,
+          "power": 2,
+          "agility": 1,
+          "intellect": 0,
+          "physique": 2,
+          "captain": 10
+        },
+        {
+          "job": 2,
+          "power": 3,
+          "agility": 1,
+          "intellect": 0,
+          "physique": 1,
+          "captain": 10
+        },
+        {
+          "job": 3,
+          "power": 0,
+          "agility": 1,
+          "intellect": 3,
+          "physique": 1,
+          "captain": 10
+        }
+      ],
+      "status": "observed",
+      "description": "Primary attributes the main hero gains per level, by class (GameHeroTemp.Job), on top of the template.",
+      "source": "The client's level-up window adds these per level (Legend LevelUpView.as:213-259); the Archer row matches Capture Records/2026-10-11/22-53-47 (a new Archer account, levels 1-6): every 150 matches (Docs/26)."
+    },
+    "attackPerPower": {
+      "value": 4,
+      "status": "observed",
+      "description": "Physical attack per point of strength.",
+      "source": "language.txt:189-193 (strength: +4 attack, +1 defence); Capture Records/2026-10-11/22-53-47 (a new Archer account, levels 1-6): every 150 matches (Docs/26)."
+    },
+    "defencePerPower": {
+      "value": 1,
+      "status": "observed",
+      "description": "Physical defence per point of strength.",
+      "source": "language.txt:189-193; Capture Records/2026-10-11/22-53-47 (a new Archer account, levels 1-6): every 150 matches (Docs/26)."
+    },
+    "defencePerAgility": {
+      "value": 4,
+      "status": "observed",
+      "description": "Physical defence per point of protection (Agility).",
+      "source": "language.txt:189-193 (protection: +4 defence, +4 resistance); Capture Records/2026-10-11/22-53-47 (a new Archer account, levels 1-6): every 150 matches (Docs/26)."
+    },
+    "magicAttackPerIntellect": {
+      "value": 4,
+      "status": "observed",
+      "description": "Magic attack per point of intelligence.",
+      "source": "language.txt:189-193 (intelligence: +4 magic, +1 resistance); Capture Records/2026-10-11/22-53-47 (a new Archer account, levels 1-6): every 150 matches (Docs/26)."
+    },
+    "magicDefencePerAgility": {
+      "value": 4,
+      "status": "observed",
+      "description": "Magic defence (resistance) per point of protection.",
+      "source": "language.txt:189-193; Capture Records/2026-10-11/22-53-47 (a new Archer account, levels 1-6): every 150 matches (Docs/26)."
+    },
+    "magicDefencePerIntellect": {
+      "value": 1,
+      "status": "observed",
+      "description": "Magic defence (resistance) per point of intelligence.",
+      "source": "language.txt:189-193; Capture Records/2026-10-11/22-53-47 (a new Archer account, levels 1-6): every 150 matches (Docs/26)."
+    },
+    "livePerPhysique": {
+      "value": 20,
+      "status": "observed",
+      "description": "Life per point of physique.",
+      "source": "language.txt:189-193 (physique: +20 life); Capture Records/2026-10-11/22-53-47 (a new Archer account, levels 1-6): every 150 matches (Docs/26)."
+    },
+    "livePerGrade": {
+      "value": 10,
+      "status": "observed",
+      "description": "Life per player level, on top of the template Live and the physique.",
+      "source": "Life is 200, 230, 260, 290, 320, 350 at levels 1-6 = 90 + 20 x physique + 10 x level; Capture Records/2026-10-11/22-53-47 (a new Archer account, levels 1-6): every 150 matches (Docs/26)."
+    },
+    "armyHomeOffsetX": {
+      "value": -2,
+      "status": "observed",
+      "description": "Tile offset from the castle where the player's army stands on the outer city.",
+      "source": "The new account's army is at (24, 44) and its castle at (26, 46); Capture Records/2026-10-11/22-53-47 (a new Archer account, levels 1-6): every 150 matches (Docs/26)."
+    },
+    "armyHomeOffsetY": {
+      "value": -2,
+      "status": "observed",
+      "description": "Same as armyHomeOffsetX, on the Y axis.",
+      "source": "Same capture."
+    },
+    "armyType": {
+      "value": 2,
+      "status": "observed",
+      "description": "ArmyMsg.type of the player's own army.",
+      "source": "The 150 of the captured new account has type 2; Capture Records/2026-10-11/22-53-47 (a new Archer account, levels 1-6): every 150 matches (Docs/26)."
+    }
   }
 }

@@ -32,6 +32,18 @@ public class LoginLoadRequestHandlerTests
     }
 
     [Fact]
+    public async Task TheInitRequestWithTheArmyFlagAlsoSendsTheArmyAndItsEmptyPawnList()
+    {
+        var session = new RecordingSession();
+        var client = FakeClientFactory.Create();
+        client.Player = TestPlayers.Heroi(session);
+
+        await Handle(client, new PlayerDataMsg { Castle = true, Army = true });
+
+        Assert.Equal([Opcode.ArmySerial, Opcode.ArmyPawnUpdated], session.Sent.Skip(11).Select(sent => sent.Opcode));
+    }
+
+    [Fact]
     public async Task RepeatedRequestsSendNothingMore()
     {
         var session = new RecordingSession();
@@ -91,6 +103,7 @@ public class LoginLoadRequestHandlerTests
                 TimeProvider.System,
                 new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), TestTemplates.Catalog(), TimeProvider.System),
                 new QuestPackets(TimeProvider.System),
+                new ArmyPackets(TestTemplates.Catalog(), rules ?? TestRules.Default),
                 NullLogger<LoginLoadRequestHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.LoginLoadReq, clientId: 1), message);
 }

@@ -70,6 +70,13 @@ internal static class TestTemplates
         new() { RowNumber = 11, Id = 10102, Types = 1, Grades = 2, Data = 16 },
     ];
 
+    internal static readonly GameHeroTempInfo[] Heroes =
+    [
+        new() { RowNumber = 1, TemplateId = 1, HeroType = 1, Job = 1, Sexs = 1, Power = 5, Agility = 1, Intellect = 1, Captain = 100, Physique = 5, Live = 90, ForceHit = 10, Parry = 10, SkillScript = "10711,10811" },
+        new() { RowNumber = 2, TemplateId = 2, HeroType = 1, Job = 2, Sexs = 1, Power = 5, Agility = 1, Intellect = 1, Captain = 100, Physique = 5, Live = 90, ForceHit = 100, Parry = 10, SkillScript = "20711,20811" },
+        new() { RowNumber = 3, TemplateId = 3, HeroType = 1, Job = 3, Sexs = 1, Power = 1, Agility = 1, Intellect = 5, Captain = 100, Physique = 5, Live = 90, ForceHit = 10, Parry = 10, SkillScript = "30711,30811" },
+    ];
+
     internal static readonly CampaignInfo[] Campaigns =
     [
         new() { RowNumber = 1, CampaignId = 1, CampaignName = "Mapa Iniciante", Capacity = 1 },
@@ -103,6 +110,7 @@ internal static class TestTemplates
                 : entity.ClrType == typeof(QuestTempInfo) ? [.. Quests]
                 : entity.ClrType == typeof(QuestConditionInfo) ? [.. QuestConditions]
                 : entity.ClrType == typeof(UpGradeTempInfo) ? [.. Upgrades]
+                : entity.ClrType == typeof(GameHeroTempInfo) ? [.. Heroes]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;

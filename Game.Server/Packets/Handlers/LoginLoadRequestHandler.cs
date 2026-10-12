@@ -1,3 +1,4 @@
+using com.road.yishi.proto.army;
 using com.road.yishi.proto.player;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
@@ -17,6 +18,7 @@ public sealed class LoginLoadRequestHandler(
     TimeProvider clock,
     LoginPackets packets,
     QuestPackets questPackets,
+    ArmyPackets armyPackets,
     ILogger<LoginLoadRequestHandler> logger) : PlayerPacketHandler<PlayerDataMsg>
 {
     protected override async ValueTask HandleAsync(GameClient client, GamePlayer player, PlayerDataMsg message)
@@ -32,6 +34,13 @@ public sealed class LoginLoadRequestHandler(
 
             await creator.CreateUnlockedByLevelAsync(player, client.ConnectionAborted);
             packets.SendInitData(player);
+
+            if (message.Army)
+            {
+                _ = player.SendAsync(Opcode.ArmySerial, armyPackets.Serial(player));
+                _ = player.SendAsync(Opcode.ArmyPawnUpdated, new ArmyPawnUpdatedMsg());
+            }
+
             return;
         }
 

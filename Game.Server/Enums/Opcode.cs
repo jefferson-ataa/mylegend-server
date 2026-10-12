@@ -31,6 +31,8 @@ public enum Opcode : ushort
     OuterCityPhysicList = 4129,
     OuterCityArmies = 5181,
     OuterCityArmyGrid = 169,
+    ArmySerial = 150,
+    ArmyPawnUpdated = 100,
     EnterCastle = 8747,
 
     InviteInfoList = 8209,

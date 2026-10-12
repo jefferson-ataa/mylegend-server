@@ -11,7 +11,8 @@ public sealed record GameRules(
     GameRules.TutorialRules Tutorial,
     GameRules.TrainingCampaignRules TrainingCampaign,
     GameRules.QuestRules Quests,
-    GameRules.ExperienceRules Experience)
+    GameRules.ExperienceRules Experience,
+    GameRules.HeroRules Hero)
 {
     public const string FileName = "game-rules.json";
 
@@ -103,6 +104,22 @@ public sealed record GameRules(
         Rule<int> RoomCreatedType);
 
     public sealed record ExperienceRules(Rule<bool> DiscardAtMaxLevel);
+
+    public sealed record HeroRules(
+        Rule<IReadOnlyList<HeroGrowth>> GrowthByJob,
+        Rule<int> AttackPerPower,
+        Rule<int> DefencePerPower,
+        Rule<int> DefencePerAgility,
+        Rule<int> MagicAttackPerIntellect,
+        Rule<int> MagicDefencePerAgility,
+        Rule<int> MagicDefencePerIntellect,
+        Rule<int> LivePerPhysique,
+        Rule<int> LivePerGrade,
+        Rule<int> ArmyHomeOffsetX,
+        Rule<int> ArmyHomeOffsetY,
+        Rule<int> ArmyType);
+
+    public sealed record HeroGrowth(int Job, int Power, int Agility, int Intellect, int Physique, int Captain);
 
     public sealed record QuestRules(Rule<bool> EnforceEndDate, Rule<bool> RewardGoldCappedByMax);
 }

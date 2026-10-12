@@ -43,6 +43,7 @@ internal static class ServiceRegistry
             .AddSingleton<BuildQueuePackets>()
             .AddSingleton<QuestPackets>()
             .AddSingleton<PlayerPackets>()
+            .AddSingleton<ArmyPackets>()
             .AddSingleton<GameServer>();
 
         AddDatabase(services);

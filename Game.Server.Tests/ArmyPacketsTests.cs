@@ -1,0 +1,64 @@
+using Game.Server.GameObjects;
+using Game.Server.Packets.Sending;
+using Game.Server.Tests.TestSupport;
+
+namespace Game.Server.Tests;
+
+public class ArmyPacketsTests
+{
+    [Theory]
+    [InlineData(1, 5, 1, 1, 5, 100, 20, 9, 4, 5, 200)]
+    [InlineData(2, 8, 2, 1, 6, 110, 32, 16, 4, 9, 230)]
+    [InlineData(3, 11, 3, 1, 7, 120, 44, 23, 4, 13, 260)]
+    public void TheArcherMatchesTheCapturedNewAccountLevelByLevel(
+        int grades, int power, int agility, int intellect, int physique, int captain, int phyAttack, int phyDefence, int magicAttack, int magicDefence, int live)
+    {
+        var hero = Packets().Hero(Archer(grades));
+
+        Assert.Equal((power, agility, intellect, physique, captain), (hero.TotalPower, hero.TotalAgility, hero.TotalIntellect, hero.TotalPhysique, hero.TotalCaptain));
+        Assert.Equal((phyAttack, phyDefence, magicAttack, magicDefence), (hero.TotalPhyAttack, hero.TotalPhyDefence, hero.TotalMagicAttack, hero.TotalMagicDefence));
+        Assert.Equal((live, live, captain), (hero.TotalLive, hero.Hp, hero.TotalConatArmy));
+        Assert.Equal((100, 10, 1), (hero.TotalForceHit, hero.TotalParry, hero.FightPos));
+        Assert.Equal((hero.TotalPower, hero.TotalLive), (hero.BasePower, hero.BaseLive));
+    }
+
+    [Fact]
+    public void TheArmyCarriesTheHeroSkillsAndStandsNextToTheCastle()
+    {
+        var army = Packets().Serial(Archer(1));
+
+        Assert.Equal((2, 2, 100000031, 25, 44, 2), (army.ArmyId, army.PlayerId, army.MapId, army.CurPosX, army.CurPosY, army.Type));
+        Assert.Equal(("20711,20811,", "207,208,", 2), (army.SimpleHeroInfo.SkillScript, army.SimpleHeroInfo.FastKey, army.SimpleHeroInfo.TempateId));
+        Assert.Equal(("", "", ""), (army.ConsortiaName, army.Arm, army.Cloth));
+        Assert.Empty(army.ArmyPawns);
+        Assert.Null(army.SimpleHeroInfo.Rune);
+    }
+
+    [Fact]
+    public void TheWarriorAndTheSorcererGrowTheirOwnAttributes()
+    {
+        var warrior = Packets().Hero(Hero(pic: 1, grades: 2));
+        var sorcerer = Packets().Hero(Hero(pic: 3, grades: 2));
+
+        Assert.Equal((7, 2, 1, 7, 110), (warrior.TotalPower, warrior.TotalAgility, warrior.TotalIntellect, warrior.TotalPhysique, warrior.TotalCaptain));
+        Assert.Equal((1, 2, 8, 6, 110), (sorcerer.TotalPower, sorcerer.TotalAgility, sorcerer.TotalIntellect, sorcerer.TotalPhysique, sorcerer.TotalCaptain));
+        Assert.Equal((32, 16), (sorcerer.TotalMagicAttack, sorcerer.TotalMagicDefence));
+    }
+
+    private static ArmyPackets Packets() => new(TestTemplates.Catalog(), TestRules.Default);
+
+    private static GamePlayer Archer(int grades) => Hero(pic: 2, grades);
+
+    private static GamePlayer Hero(int pic, int grades)
+    {
+        var player = new GamePlayer(2);
+
+        player.Add(new PlayerProfile("Novato", 1, pic, 1, pic, grades, 0, 0, 0, 0, 11000, new byte[255], 0));
+        player.Add(new PlayerCastle(765960, "Novato", 100000031, 27, 46, 0, 1, 1, 500, 0, 0, 0, DateTime.UtcNow));
+        player.Add(new PlayerBuildings([]));
+        player.Add(new PlayerBuildQueue([]));
+        player.Add(new PlayerQuests([]));
+
+        return player;
+    }
+}
