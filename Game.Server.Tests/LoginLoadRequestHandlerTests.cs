@@ -24,12 +24,13 @@ public class LoginLoadRequestHandlerTests
 
         await Handle(client, InitRequest);
 
-        Assert.Equal(11, session.Sent.Count);
+        Assert.Equal(12, session.Sent.Count);
+        Assert.Equal(Opcode.CastleLands, session.Sent.Last().Opcode);
         Assert.DoesNotContain(session.Sent, sent => sent.Opcode == Opcode.PlayerLoginState);
 
         await Handle(client, LoginOverRequest);
 
-        Assert.Equal([Opcode.QuestUpdated, Opcode.PlayerLoginState], session.Sent.Skip(11).Select(sent => sent.Opcode));
+        Assert.Equal([Opcode.QuestUpdated, Opcode.PlayerLoginState], session.Sent.Skip(12).Select(sent => sent.Opcode));
     }
 
     [Fact]
@@ -41,7 +42,7 @@ public class LoginLoadRequestHandlerTests
 
         await Handle(client, new PlayerDataMsg { Castle = true, Army = true });
 
-        Assert.Equal([Opcode.ArmySerial, Opcode.ArmyPawnUpdated], session.Sent.Skip(11).Select(sent => sent.Opcode));
+        Assert.Equal([Opcode.ArmySerial, Opcode.ArmyPawnUpdated], session.Sent.Skip(12).Select(sent => sent.Opcode));
         Assert.Equal([10101], Assert.IsType<ArmyPawnUpdatedMsg>(session.Sent.Last().Message).ArmyPawns.Select(pawn => pawn.TempateId));
     }
 
@@ -58,7 +59,7 @@ public class LoginLoadRequestHandlerTests
         await Handle(client, LoginOverRequest);
         await Handle(client, new PlayerDataMsg { User = true });
 
-        Assert.Equal(13, session.Sent.Count);
+        Assert.Equal(14, session.Sent.Count);
     }
 
     [Fact]
@@ -106,6 +107,8 @@ public class LoginLoadRequestHandlerTests
                 new LoginPackets(new ServerSettings(IPAddress.Loopback, 0, 4096, 1, null), new BuildQueuePackets(TimeProvider.System), TestTemplates.Catalog(), TimeProvider.System),
                 new QuestPackets(TimeProvider.System),
                 new ArmyPackets(TestTemplates.Catalog(), rules ?? TestRules.Default),
+                OuterCityLands.LoadDefault(),
+                TestTemplates.Catalog(),
                 NullLogger<LoginLoadRequestHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.LoginLoadReq, clientId: 1), message);
 }

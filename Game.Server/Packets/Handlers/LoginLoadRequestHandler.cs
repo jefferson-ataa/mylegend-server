@@ -1,5 +1,6 @@
 using com.road.yishi.proto.army;
 using com.road.yishi.proto.player;
+using Game.Database.Templates;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
@@ -19,6 +20,8 @@ public sealed class LoginLoadRequestHandler(
     LoginPackets packets,
     QuestPackets questPackets,
     ArmyPackets armyPackets,
+    OuterCityLands lands,
+    TemplateCatalog templates,
     ILogger<LoginLoadRequestHandler> logger) : PlayerPacketHandler<PlayerDataMsg>
 {
     protected override async ValueTask HandleAsync(GameClient client, GamePlayer player, PlayerDataMsg message)
@@ -34,6 +37,7 @@ public sealed class LoginLoadRequestHandler(
 
             await creator.CreateUnlockedByLevelAsync(player, client.ConnectionAborted);
             packets.SendInitData(player);
+            _ = player.SendAsync(Opcode.CastleLands, OuterCityPackets.Lands(player, lands, templates, rules.OuterCity));
 
             if (message.Army)
             {

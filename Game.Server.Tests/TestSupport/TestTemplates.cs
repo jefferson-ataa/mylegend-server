@@ -74,6 +74,13 @@ internal static class TestTemplates
         new() { RowNumber = 11, Id = 10102, Types = 1, Grades = 2, Data = 16 },
     ];
 
+    internal static readonly MapPhysicsTempInfo[] Lands =
+    [
+        new() { RowNumber = 1, TemplateId = 200408, MapPhysicsTempName = "Mina de Ouro", MasterType = 20, SonType = 2006, Grades = 8, RefreshTime = 43200, Property4 = 600 },
+        new() { RowNumber = 2, TemplateId = 200409, MapPhysicsTempName = "Mina de Ouro", MasterType = 20, SonType = 2006, Grades = 9, RefreshTime = 43200, Property4 = 680 },
+        new() { RowNumber = 3, TemplateId = 200410, MapPhysicsTempName = "Mina de Ouro", MasterType = 20, SonType = 2006, Grades = 10, RefreshTime = 43200, Property4 = 760 },
+    ];
+
     internal static readonly PawnTempInfo[] Pawns =
     [
         new() { RowNumber = 1, TemplateId = 10101, MasterType = 1, SonType = 101, Level = 1, PawnName = "Lanceiro", GoldConsume = 2, NeedBuilding = 40201, NeedPopulation = 1, Live = 323, Attack = 64, Defence = 50, MagicAttack = 0, MagicDefence = 40, ForceHit = 64, Parry = 0 },
@@ -123,6 +130,7 @@ internal static class TestTemplates
                 : entity.ClrType == typeof(UpGradeTempInfo) ? [.. Upgrades]
                 : entity.ClrType == typeof(GameHeroTempInfo) ? [.. Heroes]
                 : entity.ClrType == typeof(PawnTempInfo) ? [.. Pawns]
+                : entity.ClrType == typeof(MapPhysicsTempInfo) ? [.. Lands]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;

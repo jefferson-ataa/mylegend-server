@@ -70,7 +70,7 @@ public class OuterCityAttackTests
         await TestCampaignNodes.Runner().FinishAsync(player, fight, CancellationToken.None);
 
         Assert.Equal(
-            [Opcode.BattleOver, Opcode.ArmySerial, Opcode.BattleReport, Opcode.MapUpdated, Opcode.MapUpdated, Opcode.CastleUpdate, Opcode.MapUpdated],
+            [Opcode.BattleOver, Opcode.ArmySerial, Opcode.BattleReport, Opcode.MapUpdated, Opcode.MapUpdated, Opcode.CastleUpdate, Opcode.CastleLands, Opcode.MapUpdated],
             session.Sent.Select(sent => sent.Opcode));
         Assert.Equal(4, Assert.IsType<BattleReportMsg>(session.Sent.ElementAt(2).Message).BattleScene);
 

@@ -513,5 +513,13 @@
       "description": "Notice (111, channel 7) after recruiting; {0} is the count and {1} the troop name.",
       "source": "Capture Records/2026-10-11/22-53-47 #590: \"Recrutamento de 900 Lanceiro concluído\"."
     }
+  },
+  "outerCity": {
+    "landNameFormat": {
+      "value": "{0} nível {1}",
+      "status": "observed",
+      "description": "wild_name of a land in the 152; {0} is the MapPhysicsTempName of the land template and {1} its Grades.",
+      "source": "Capture Records/2026-10-11/22-53-47 #677: \"Mina de Ouro nível 8\" for template 200408 (MapPhysicsTempName \"Mina de Ouro\", Grades 8)."
+    }
   }
 }

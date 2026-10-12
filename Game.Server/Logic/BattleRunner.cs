@@ -1,5 +1,7 @@
+using System.Globalization;
 using com.road.yishi.proto.army;
 using Game.Database.Templates;
+using Game.Database.Templates.Entities;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
@@ -156,7 +158,8 @@ public sealed class BattleRunner(
 
         player.Lands.Occupy(landId, clock.GetUtcNow().UtcDateTime);
 
-        var counted = player.Quests.Count(templates, QuestConditionType.OccupyLand, _ => true, 1);
+        var sonType = templates.Get<MapPhysicsTempInfo>(land.TemplateId).SonType.ToString(CultureInfo.InvariantCulture);
+        var counted = player.Quests.Count(templates, QuestConditionType.OccupyLand, para1 => para1 == sonType, 1);
 
         if (counted.Count > 0)
         {
@@ -164,6 +167,7 @@ public sealed class BattleRunner(
         }
 
         _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(player));
+        _ = player.SendAsync(Opcode.CastleLands, OuterCityPackets.Lands(player, lands, templates, rules.OuterCity));
         _ = player.SendAsync(Opcode.MapUpdated, new MapUpdatedMsg
         {
             UpdatedType = (int)MapUpdateType.WildLand,

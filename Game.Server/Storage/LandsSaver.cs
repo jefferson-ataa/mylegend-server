@@ -16,6 +16,15 @@ public sealed class LandsSaver(UserDbContext database) : IPlayerSaver<PlayerLand
             database.Lands.Add(new Land { PlayerId = playerId, LandId = land.LandId, OccupiedAt = land.OccupiedAt });
         }
 
-        return inserted.Count == 0 ? null : () => lands.MarkStored(inserted.Select(land => land.LandId));
+        var deleted = lands.Removed.ToList();
+
+        foreach (var landId in deleted)
+        {
+            database.Lands.Remove(new Land { PlayerId = playerId, LandId = landId });
+        }
+
+        return inserted.Count == 0 && deleted.Count == 0
+            ? null
+            : () => lands.MarkStored(inserted.Select(land => land.LandId), deleted);
     }
 }
