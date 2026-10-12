@@ -1,4 +1,5 @@
 using System.Net;
+using com.road.yishi.proto.army;
 using com.road.yishi.proto.player;
 using Game.Server.Enums;
 using Game.Server.Infrastructure;
@@ -32,7 +33,7 @@ public class LoginLoadRequestHandlerTests
     }
 
     [Fact]
-    public async Task TheInitRequestWithTheArmyFlagAlsoSendsTheArmyAndItsEmptyPawnList()
+    public async Task TheInitRequestWithTheArmyFlagAlsoSendsTheArmyAndTheCastleTroops()
     {
         var session = new RecordingSession();
         var client = FakeClientFactory.Create();
@@ -41,6 +42,7 @@ public class LoginLoadRequestHandlerTests
         await Handle(client, new PlayerDataMsg { Castle = true, Army = true });
 
         Assert.Equal([Opcode.ArmySerial, Opcode.ArmyPawnUpdated], session.Sent.Skip(11).Select(sent => sent.Opcode));
+        Assert.Equal([10101], Assert.IsType<ArmyPawnUpdatedMsg>(session.Sent.Last().Message).ArmyPawns.Select(pawn => pawn.TempateId));
     }
 
     [Fact]

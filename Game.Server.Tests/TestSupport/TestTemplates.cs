@@ -70,6 +70,13 @@ internal static class TestTemplates
         new() { RowNumber = 11, Id = 10102, Types = 1, Grades = 2, Data = 16 },
     ];
 
+    internal static readonly PawnTempInfo[] Pawns =
+    [
+        new() { RowNumber = 1, TemplateId = 10101, SonType = 101, Level = 1, PawnName = "Lanceiro", GoldConsume = 2, NeedBuilding = 40201, NeedPopulation = 1, Live = 323, Attack = 64, Defence = 50, MagicAttack = 0, MagicDefence = 40, ForceHit = 64, Parry = 0 },
+        new() { RowNumber = 2, TemplateId = 10102, SonType = 101, Level = 2, PawnName = "Lanceiro", GoldConsume = 2, NeedBuilding = 40201, NeedPopulation = 1, Live = 400, Attack = 80, Defence = 60 },
+        new() { RowNumber = 3, TemplateId = 10201, SonType = 102, Level = 1, PawnName = "Arqueiro", GoldConsume = 3, NeedBuilding = 40204, NeedPopulation = 1, Live = 250, Attack = 70, Defence = 30 },
+    ];
+
     internal static readonly GameHeroTempInfo[] Heroes =
     [
         new() { RowNumber = 1, TemplateId = 1, HeroType = 1, Job = 1, Sexs = 1, Power = 5, Agility = 1, Intellect = 1, Captain = 100, Physique = 5, Live = 90, ForceHit = 10, Parry = 10, SkillScript = "10711,10811" },
@@ -111,6 +118,7 @@ internal static class TestTemplates
                 : entity.ClrType == typeof(QuestConditionInfo) ? [.. QuestConditions]
                 : entity.ClrType == typeof(UpGradeTempInfo) ? [.. Upgrades]
                 : entity.ClrType == typeof(GameHeroTempInfo) ? [.. Heroes]
+                : entity.ClrType == typeof(PawnTempInfo) ? [.. Pawns]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;

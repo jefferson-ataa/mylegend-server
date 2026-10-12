@@ -9,6 +9,8 @@ namespace Game.Server.Packets.Sending;
 
 public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
 {
+    private const int CastleFightPos = 3;
+
     public ArmyMsg Serial(GamePlayer player)
     {
         var profile = player.Profile;
@@ -102,6 +104,18 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
         State = state,
     };
 
+    public ArmyPawnUpdatedMsg CastlePawns(GamePlayer player)
+    {
+        var pawns = new ArmyPawnUpdatedMsg();
+
+        pawns.ArmyPawns.AddRange(templates.All<PawnTempInfo>()
+            .Where(pawn => pawn.Level == 1 && player.Buildings.Has(pawn.NeedBuilding / 100, pawn.NeedBuilding % 100))
+            .OrderBy(pawn => pawn.SonType)
+            .Select(pawn => CastlePawn(pawn, 0)));
+
+        return pawns;
+    }
+
     public SimpleHeroInfoMsg Hero(GamePlayer player)
     {
         var profile = player.Profile;
@@ -175,5 +189,39 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
             TotalTenacity = 0,
             BaseTenacity = 0,
         };
+    }
+
+    private static ArmyPawnInfoMsg CastlePawn(PawnTempInfo pawn, int ownPawns)
+    {
+        var info = new ArmyPawnInfoMsg
+        {
+            ArmyId = 0,
+            Sites = 0,
+            SonType = pawn.SonType,
+            TempateId = pawn.TemplateId,
+            OwnPawns = ownPawns,
+            FightPos = CastleFightPos,
+            specialtempIds = "",
+            BlessNum = 0,
+        };
+
+        info.PawnLives.AddRange(new[] { pawn.Attack, pawn.Defence, pawn.MagicAttack, pawn.MagicDefence, pawn.Live, pawn.ForceHit, pawn.Parry }
+            .Select(value => new PropertyMsg
+            {
+                TempData = value,
+                effectPer = 0,
+                effectData = 0,
+                bagPer = 0,
+                bagData = 0,
+                starPer = 0,
+                starData = 0,
+                powcardPer = 0,
+                powcardData = 0,
+                skillPer = 0,
+                skillData = 0,
+                baseJoin = 0,
+            }));
+
+        return info;
     }
 }

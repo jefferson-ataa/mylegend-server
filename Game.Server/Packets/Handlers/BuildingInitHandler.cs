@@ -15,6 +15,7 @@ public sealed class BuildingInitHandler(
     UserDbContext database,
     BuildingCreator creator,
     BuildQueuePackets queuePackets,
+    ArmyPackets armyPackets,
     GameRules rules,
     TimeProvider clock) : PlayerPacketHandler<EmptyMessage>
 {
@@ -24,6 +25,7 @@ public sealed class BuildingInitHandler(
 
         if (created.Count > 0)
         {
+            _ = player.SendAsync(Opcode.ArmyPawnUpdated, armyPackets.CastlePawns(player));
             _ = player.SendAsync(Opcode.BuildingInfoList, BuildingPackets.Changed(player, created));
         }
 

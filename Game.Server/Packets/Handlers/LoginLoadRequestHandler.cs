@@ -38,7 +38,7 @@ public sealed class LoginLoadRequestHandler(
             if (message.Army)
             {
                 _ = player.SendAsync(Opcode.ArmySerial, armyPackets.Serial(player));
-                _ = player.SendAsync(Opcode.ArmyPawnUpdated, new ArmyPawnUpdatedMsg());
+                _ = player.SendAsync(Opcode.ArmyPawnUpdated, armyPackets.CastlePawns(player));
             }
 
             return;

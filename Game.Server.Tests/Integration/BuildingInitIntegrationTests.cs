@@ -1,3 +1,4 @@
+using com.road.yishi.proto.army;
 using com.road.yishi.proto.building;
 using Game.Database.Users;
 using Game.Server.Enums;
@@ -34,6 +35,10 @@ public class BuildingInitIntegrationTests
         var queue = Assert.IsType<BuildOrderList>(session.Sent.Single(sent => sent.Opcode == Opcode.BuildingOrderSend).Message);
 
         Assert.Equal([90101, 120101, 40201], buildings.Buildings.Select(building => building.TemplateId));
+        Assert.Equal(
+            [Opcode.ArmyPawnUpdated, Opcode.BuildingInfoList],
+            session.Sent.Where(sent => sent.Opcode is Opcode.ArmyPawnUpdated or Opcode.BuildingInfoList).Select(sent => sent.Opcode));
+        Assert.Equal([10101], Assert.IsType<ArmyPawnUpdatedMsg>(session.Sent.Single(sent => sent.Opcode == Opcode.ArmyPawnUpdated).Message).ArmyPawns.Select(pawn => pawn.TempateId));
         Assert.Equal((1, (int)BuildOrderType.Building, 0), (queue.BuildOrders.Single().OrderId, queue.BuildOrders.Single().OrderType, queue.BuildOrders.Single().RemainTime));
 
         var reloaded = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!;
@@ -67,6 +72,7 @@ public class BuildingInitIntegrationTests
             context,
             new BuildingCreator(context, templates, TestRules.Default, NullLogger<BuildingCreator>.Instance),
             new BuildQueuePackets(TimeProvider.System),
+            new ArmyPackets(templates, TestRules.Default),
             TestRules.Default,
             TimeProvider.System);
         GameClient client = FakeClientFactory.Create();

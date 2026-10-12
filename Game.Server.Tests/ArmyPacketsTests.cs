@@ -61,4 +61,22 @@ public class ArmyPacketsTests
 
         return player;
     }
+
+    [Fact]
+    public void TheCastleTroopsAreTheFirstLevelOfEachTroopWhoseBuildingThePlayerHas()
+    {
+        var pawns = new ArmyPackets(TestTemplates.Catalog(), TestRules.Default).CastlePawns(TestPlayers.Heroi(new RecordingSession()));
+        var lancer = Assert.Single(pawns.ArmyPawns);
+
+        Assert.Equal((101, 10101, 0, 3, 0, 0), (lancer.SonType, lancer.TempateId, lancer.OwnPawns, lancer.FightPos, lancer.ArmyId, lancer.Sites));
+        Assert.Equal([64, 50, 0, 40, 323, 64, 0], lancer.PawnLives.Select(life => life.TempData));
+        Assert.False(lancer.ShouldSerializeId());
+        Assert.Equal("", lancer.specialtempIds);
+    }
+
+    [Fact]
+    public void ACastleWithoutBarracksHasNoTroops()
+    {
+        Assert.Empty(new ArmyPackets(TestTemplates.Catalog(), TestRules.Default).CastlePawns(TestPlayers.Novato(new RecordingSession())).ArmyPawns);
+    }
 }
