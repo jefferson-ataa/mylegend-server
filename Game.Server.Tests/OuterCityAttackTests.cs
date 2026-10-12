@@ -52,7 +52,7 @@ public class OuterCityAttackTests
         Assert.Equal((853876, 4, player.PlayerId), (land.Id, land.State, land.CurArmyIds.Single()));
         Assert.Equal((1, 100), (prepare.BattleType, prepare.MapTempId));
         Assert.Equal(
-            [(1, 10101, 1, 3, 245), (2, 10101, 1, 9, 242), (4, 6504, 2, 5, 175)],
+            [(1, 10101, 1, 3, 244), (2, 10101, 1, 9, 243), (4, 6504, 2, 5, 175)],
             prepare.Soldiers.Select(soldier => (soldier.LivingId, soldier.TempId, soldier.Side, soldier.Pos, soldier.Hp)));
         Assert.Equal((3, 10101), (prepare.Heros.Single().LivingId, prepare.Heros.Single().PawnTempId));
         Assert.Equal(853876, player.Battle.Current!.LandId);

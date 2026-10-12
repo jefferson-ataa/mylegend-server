@@ -121,11 +121,11 @@ public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templ
         }
 
         var pawn = templates.Get<PawnTempInfo>(troop.TemplateId);
+        var totalHp = (int)((long)pawn.Live * troop.InArmy / 100);
 
         for (var group = 0; group < livingIds.Count; group++)
         {
-            var count = troop.InArmy / livingIds.Count + (group < troop.InArmy % livingIds.Count ? 1 : 0);
-            var hp = pawn.Live * count / 100;
+            var hp = totalHp / livingIds.Count + (group < totalHp % livingIds.Count ? 1 : 0);
 
             yield return new SoldierMsg
             {

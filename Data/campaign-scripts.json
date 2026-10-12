@@ -1,5 +1,5 @@
 {
-  "source": "Captured from the original server: Game.Sniffer Records/2026-10-11/22-53-47_148.153.47.21_5007.pcap (Docs/22 §10). What the server did on each 5125 (arrive) and 5032 (callback, script = CallBackReqMsg.map_id) of the training maps, in order: each step runs once, the next request on the node runs the next step. Plot lines are the 138 PlotMsg as sent; player lines take the hero template of the player as role_id, and a role_name of {player} is the nick name. nodeState is a 128 CampaignNodeUpdateMsg; camera 142; flicker 143 FLICKER; teleport 4162; follow 4124 + 4122; battle the 140 + 128 (state 4) + 131 + 157 of Docs/23 §10, with the sides of the captured 157 (the player hero is built from the player) and the gp_bonus of its 4103; weapon the class weapon of the node param4 (needs the bag); specialBattles: the battle the 8251 opens in the outer city (tutorial 18640); its hero starts with the playerSp of the capture instead of the sp left by the last battle. changeMap enters mapId (4208 + 125 + 127 + 4124 for the escort campDataId at x, y + 21 + 131); finish is item 2.8. onVictory runs after a won battle. questUnlocks: the 128 sent when the quest is accepted. enter: the actions the original ran when the player entered a normal campaign map (5039), kept on the start node of the map (campaign 1001, #784).",
+  "source": "Captured from the original server: Game.Sniffer Records/2026-10-11/22-53-47_148.153.47.21_5007.pcap (Docs/22 §10). What the server did on each 5125 (arrive) and 5032 (callback, script = CallBackReqMsg.map_id) of the training maps, in order: each step runs once, the next request on the node runs the next step. Plot lines are the 138 PlotMsg as sent; player lines take the hero template of the player as role_id, and a role_name of {player} is the nick name. nodeState is a 128 CampaignNodeUpdateMsg; camera 142; flicker 143 FLICKER; teleport 4162; follow 4124 + 4122; battle the 140 + 128 (state 4) + 131 + 157 of Docs/23 §10, with the sides of the captured 157 (the player hero is built from the player) and the gp_bonus of its 4103; weapon the class weapon of the node param4 (needs the bag); specialBattles: the battle the 8251 opens in the outer city (tutorial 18640); its hero starts with the playerSp of the capture instead of the sp left by the last battle. changeMap enters mapId (4208 + 125 + 127 + 4124 for the escort campDataId at x, y + 21 + 131); finish is item 2.8. onVictory runs after a won battle. questUnlocks: the 128 sent when the quest is accepted. enter: the actions the original ran when the player entered a normal campaign map (5039), kept on the start node of the map (campaign 1001, #784). Map 1011 (campaign 1001): the five wolves (#825, #878, #930, #973, #1007), whose player soldiers are built from the army like the mine battles (armyLivingIds/armyPositions, hp = Live x count / 100).",
   "nodes": [
     {
       "mapId": 10001,
@@ -1122,6 +1122,715 @@
                   "param": "",
                   "text": "Para garantir a segurança do povo, precisamos eliminar essa Toca dos Lobos!",
                   "delayTime": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "onVictory": []
+    },
+    {
+      "mapId": 1011,
+      "campDataId": 101102,
+      "steps": [
+        {
+          "on": "arrive",
+          "actions": [
+            {
+              "type": "battle",
+              "capturePacket": 825,
+              "battleType": 6,
+              "mapTempId": 1011,
+              "battleScene": 3,
+              "gpBonus": 35,
+              "playerLivingId": 3,
+              "playerPos": 4,
+              "playerCastTime": 4500,
+              "armyLivingIds": [
+                1,
+                2
+              ],
+              "armyPositions": [
+                3,
+                9
+              ],
+              "armyCastTime": 4000,
+              "armySkillIds": [
+                10,
+                11,
+                10,
+                11,
+                10,
+                11,
+                10,
+                11,
+                10,
+                11
+              ],
+              "soldiers": [
+                {
+                  "livingId": 4,
+                  "tempId": 2011,
+                  "type": 1,
+                  "side": 2,
+                  "pos": 2,
+                  "hp": 4,
+                  "castTime": 4000,
+                  "skillIds": [
+                    40021,
+                    40022,
+                    40021
+                  ]
+                },
+                {
+                  "livingId": 5,
+                  "tempId": 2011,
+                  "type": 1,
+                  "side": 2,
+                  "pos": 8,
+                  "hp": 4,
+                  "castTime": 4000,
+                  "skillIds": [
+                    40021,
+                    40022,
+                    40021
+                  ]
+                }
+              ],
+              "heroes": [],
+              "orders": [
+                {
+                  "frame": 87,
+                  "orderId": 11,
+                  "isPassive": false,
+                  "livingId": 1,
+                  "sp": 0,
+                  "spAdded": 0,
+                  "frameNum": 37,
+                  "damages": [
+                    {
+                      "livingId": 5,
+                      "damageType": 6,
+                      "damageValue": 44,
+                      "leftValue": 0,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                },
+                {
+                  "frame": 99,
+                  "orderId": 10,
+                  "isPassive": false,
+                  "livingId": 2,
+                  "sp": 0,
+                  "spAdded": 0,
+                  "frameNum": 33,
+                  "damages": [
+                    {
+                      "livingId": 4,
+                      "damageType": 6,
+                      "damageValue": 29,
+                      "leftValue": 0,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                }
+              ],
+              "overFrame": 184,
+              "overLivings": [
+                {
+                  "calcType": 3,
+                  "livingId": 3,
+                  "sp": 0
+                },
+                {
+                  "calcType": 3,
+                  "livingId": 1,
+                  "sp": 0
+                },
+                {
+                  "calcType": 3,
+                  "livingId": 2,
+                  "sp": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "onVictory": []
+    },
+    {
+      "mapId": 1011,
+      "campDataId": 101103,
+      "steps": [
+        {
+          "on": "arrive",
+          "actions": [
+            {
+              "type": "battle",
+              "capturePacket": 878,
+              "battleType": 6,
+              "mapTempId": 1011,
+              "battleScene": 3,
+              "gpBonus": 35,
+              "playerLivingId": 3,
+              "playerPos": 4,
+              "playerCastTime": 4500,
+              "armyLivingIds": [
+                1,
+                2
+              ],
+              "armyPositions": [
+                3,
+                9
+              ],
+              "armyCastTime": 4000,
+              "armySkillIds": [
+                10,
+                11,
+                10,
+                11,
+                10,
+                11,
+                10,
+                11,
+                10,
+                11
+              ],
+              "soldiers": [
+                {
+                  "livingId": 4,
+                  "tempId": 2011,
+                  "type": 1,
+                  "side": 2,
+                  "pos": 2,
+                  "hp": 4,
+                  "castTime": 4000,
+                  "skillIds": [
+                    40021,
+                    40022,
+                    40021
+                  ]
+                },
+                {
+                  "livingId": 5,
+                  "tempId": 2011,
+                  "type": 1,
+                  "side": 2,
+                  "pos": 8,
+                  "hp": 4,
+                  "castTime": 4000,
+                  "skillIds": [
+                    40021,
+                    40022,
+                    40021
+                  ]
+                }
+              ],
+              "heroes": [],
+              "orders": [
+                {
+                  "frame": 98,
+                  "orderId": 20711,
+                  "isPassive": false,
+                  "livingId": 3,
+                  "sp": 5,
+                  "spAdded": 5,
+                  "frameNum": 36,
+                  "damages": [
+                    {
+                      "livingId": 5,
+                      "damageType": 6,
+                      "damageValue": 94,
+                      "leftValue": 0,
+                      "extraData": 1,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                },
+                {
+                  "frame": 110,
+                  "orderId": 11,
+                  "isPassive": false,
+                  "livingId": 1,
+                  "sp": 0,
+                  "spAdded": 0,
+                  "frameNum": 36,
+                  "damages": [
+                    {
+                      "livingId": 4,
+                      "damageType": 6,
+                      "damageValue": 50,
+                      "leftValue": 0,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                }
+              ],
+              "overFrame": 196,
+              "overLivings": [
+                {
+                  "calcType": 3,
+                  "livingId": 3,
+                  "sp": 5
+                },
+                {
+                  "calcType": 3,
+                  "livingId": 1,
+                  "sp": 0
+                },
+                {
+                  "calcType": 3,
+                  "livingId": 2,
+                  "sp": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "onVictory": []
+    },
+    {
+      "mapId": 1011,
+      "campDataId": 101105,
+      "steps": [
+        {
+          "on": "arrive",
+          "actions": [
+            {
+              "type": "battle",
+              "capturePacket": 930,
+              "battleType": 6,
+              "mapTempId": 1011,
+              "battleScene": 3,
+              "gpBonus": 35,
+              "playerLivingId": 3,
+              "playerPos": 4,
+              "playerCastTime": 4500,
+              "armyLivingIds": [
+                1,
+                2
+              ],
+              "armyPositions": [
+                3,
+                9
+              ],
+              "armyCastTime": 4000,
+              "armySkillIds": [
+                10,
+                11,
+                10,
+                11,
+                10,
+                11,
+                10,
+                11,
+                10,
+                11
+              ],
+              "soldiers": [
+                {
+                  "livingId": 4,
+                  "tempId": 2011,
+                  "type": 1,
+                  "side": 2,
+                  "pos": 2,
+                  "hp": 4,
+                  "castTime": 4000,
+                  "skillIds": [
+                    40021,
+                    40022,
+                    40021
+                  ]
+                },
+                {
+                  "livingId": 5,
+                  "tempId": 2011,
+                  "type": 1,
+                  "side": 2,
+                  "pos": 8,
+                  "hp": 4,
+                  "castTime": 4000,
+                  "skillIds": [
+                    40021,
+                    40022,
+                    40021
+                  ]
+                }
+              ],
+              "heroes": [],
+              "orders": [
+                {
+                  "frame": 87,
+                  "orderId": 20711,
+                  "isPassive": false,
+                  "livingId": 3,
+                  "sp": 10,
+                  "spAdded": 5,
+                  "frameNum": 36,
+                  "damages": [
+                    {
+                      "livingId": 4,
+                      "damageType": 6,
+                      "damageValue": 58,
+                      "leftValue": 0,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                },
+                {
+                  "frame": 99,
+                  "orderId": 11,
+                  "isPassive": false,
+                  "livingId": 1,
+                  "sp": 0,
+                  "spAdded": 0,
+                  "frameNum": 37,
+                  "damages": [
+                    {
+                      "livingId": 5,
+                      "damageType": 6,
+                      "damageValue": 45,
+                      "leftValue": 0,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                }
+              ],
+              "overFrame": 188,
+              "overLivings": [
+                {
+                  "calcType": 3,
+                  "livingId": 3,
+                  "sp": 10
+                },
+                {
+                  "calcType": 3,
+                  "livingId": 1,
+                  "sp": 0
+                },
+                {
+                  "calcType": 3,
+                  "livingId": 2,
+                  "sp": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "onVictory": []
+    },
+    {
+      "mapId": 1011,
+      "campDataId": 101106,
+      "steps": [
+        {
+          "on": "arrive",
+          "actions": [
+            {
+              "type": "battle",
+              "capturePacket": 973,
+              "battleType": 6,
+              "mapTempId": 1011,
+              "battleScene": 3,
+              "gpBonus": 35,
+              "playerLivingId": 3,
+              "playerPos": 4,
+              "playerCastTime": 4500,
+              "armyLivingIds": [
+                1,
+                2
+              ],
+              "armyPositions": [
+                3,
+                9
+              ],
+              "armyCastTime": 4000,
+              "armySkillIds": [
+                10,
+                11,
+                10,
+                11,
+                10,
+                11,
+                10,
+                11,
+                10,
+                11
+              ],
+              "soldiers": [
+                {
+                  "livingId": 4,
+                  "tempId": 2011,
+                  "type": 1,
+                  "side": 2,
+                  "pos": 2,
+                  "hp": 4,
+                  "castTime": 4000,
+                  "skillIds": [
+                    40021,
+                    40022,
+                    40021
+                  ]
+                },
+                {
+                  "livingId": 5,
+                  "tempId": 2011,
+                  "type": 1,
+                  "side": 2,
+                  "pos": 8,
+                  "hp": 4,
+                  "castTime": 4000,
+                  "skillIds": [
+                    40021,
+                    40022,
+                    40021
+                  ]
+                }
+              ],
+              "heroes": [],
+              "orders": [
+                {
+                  "frame": 86,
+                  "orderId": 11,
+                  "isPassive": false,
+                  "livingId": 1,
+                  "sp": 0,
+                  "spAdded": 0,
+                  "frameNum": 37,
+                  "damages": [
+                    {
+                      "livingId": 5,
+                      "damageType": 6,
+                      "damageValue": 45,
+                      "leftValue": 0,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                },
+                {
+                  "frame": 98,
+                  "orderId": 11,
+                  "isPassive": false,
+                  "livingId": 2,
+                  "sp": 0,
+                  "spAdded": 0,
+                  "frameNum": 37,
+                  "damages": [
+                    {
+                      "livingId": 4,
+                      "damageType": 6,
+                      "damageValue": 48,
+                      "leftValue": 0,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                }
+              ],
+              "overFrame": 187,
+              "overLivings": [
+                {
+                  "calcType": 3,
+                  "livingId": 3,
+                  "sp": 10
+                },
+                {
+                  "calcType": 3,
+                  "livingId": 1,
+                  "sp": 0
+                },
+                {
+                  "calcType": 3,
+                  "livingId": 2,
+                  "sp": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "onVictory": []
+    },
+    {
+      "mapId": 1011,
+      "campDataId": 101109,
+      "steps": [
+        {
+          "on": "arrive",
+          "actions": [
+            {
+              "type": "battle",
+              "capturePacket": 1007,
+              "battleType": 6,
+              "mapTempId": 1011,
+              "battleScene": 3,
+              "gpBonus": 35,
+              "playerLivingId": 3,
+              "playerPos": 4,
+              "playerCastTime": 4500,
+              "armyLivingIds": [
+                1,
+                2
+              ],
+              "armyPositions": [
+                3,
+                9
+              ],
+              "armyCastTime": 4000,
+              "armySkillIds": [
+                10,
+                11,
+                10,
+                11,
+                10,
+                11,
+                10,
+                11,
+                10,
+                11
+              ],
+              "soldiers": [
+                {
+                  "livingId": 4,
+                  "tempId": 2011,
+                  "type": 1,
+                  "side": 2,
+                  "pos": 5,
+                  "hp": 4,
+                  "castTime": 4000,
+                  "skillIds": [
+                    40021,
+                    40022,
+                    40021
+                  ]
+                },
+                {
+                  "livingId": 5,
+                  "tempId": 2011,
+                  "type": 1,
+                  "side": 2,
+                  "pos": 3,
+                  "hp": 4,
+                  "castTime": 4000,
+                  "skillIds": [
+                    40021,
+                    40022,
+                    40021
+                  ]
+                },
+                {
+                  "livingId": 6,
+                  "tempId": 2011,
+                  "type": 1,
+                  "side": 2,
+                  "pos": 9,
+                  "hp": 4,
+                  "castTime": 4000,
+                  "skillIds": [
+                    40021,
+                    40022,
+                    40021
+                  ]
+                }
+              ],
+              "heroes": [],
+              "orders": [
+                {
+                  "frame": 88,
+                  "orderId": 11,
+                  "isPassive": false,
+                  "livingId": 1,
+                  "sp": 0,
+                  "spAdded": 0,
+                  "frameNum": 36,
+                  "damages": [
+                    {
+                      "livingId": 4,
+                      "damageType": 6,
+                      "damageValue": 73,
+                      "leftValue": 0,
+                      "extraData": 1,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                },
+                {
+                  "frame": 100,
+                  "orderId": 10,
+                  "isPassive": false,
+                  "livingId": 2,
+                  "sp": 0,
+                  "spAdded": 0,
+                  "frameNum": 25,
+                  "damages": [
+                    {
+                      "livingId": 5,
+                      "damageType": 6,
+                      "damageValue": 29,
+                      "leftValue": 0,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                },
+                {
+                  "frame": 112,
+                  "orderId": 20000,
+                  "isPassive": false,
+                  "livingId": 3,
+                  "sp": 12,
+                  "spAdded": 2,
+                  "frameNum": 36,
+                  "damages": [
+                    {
+                      "livingId": 6,
+                      "damageType": 6,
+                      "damageValue": 67,
+                      "leftValue": 0,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                }
+              ],
+              "overFrame": 198,
+              "overLivings": [
+                {
+                  "calcType": 3,
+                  "livingId": 3,
+                  "sp": 12
+                },
+                {
+                  "calcType": 3,
+                  "livingId": 1,
+                  "sp": 0
+                },
+                {
+                  "calcType": 3,
+                  "livingId": 2,
+                  "sp": 0
                 }
               ]
             }

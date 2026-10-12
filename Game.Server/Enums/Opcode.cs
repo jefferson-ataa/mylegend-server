@@ -31,6 +31,8 @@ public enum Opcode : ushort
     CampaignSystemArmy = 20,
     CampaignFogData = 5126,
     CampaignFogUpdate = 19,
+    NodeLock = 8196,
+    NpcChase = 4105,
     CampaignMove = 5124,
     CampaignArrive = 5125,
     CampaignCallback = 5032,
