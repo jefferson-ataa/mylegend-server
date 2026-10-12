@@ -42,6 +42,10 @@ public sealed class Player
 
     public DateTime AlchemyAt { get; set; }
 
+    public int LeedProcess { get; set; }
+
+    public DateTime LeedProcessAt { get; set; }
+
     public int NoviceProcess { get; set; }
 
     public byte[] QuestSite { get; set; } = [];

@@ -59,7 +59,7 @@ public sealed class LeedPackets(TemplateCatalog templates, GameRules rules, Time
 
     private LeedUpdatedRspMsg Updated(GamePlayer player) => new()
     {
-        leedProcess = 0,
+        leedProcess = player.Profile.BoxesOpened(DayStart()),
         totalNum = Total(player),
     };
 

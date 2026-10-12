@@ -109,6 +109,8 @@ public enum Opcode : ushort
     LuckySwap = 8321,
     LuckyRefreshed = 4224,
     LeedUpdated = 4152,
+    LeedReward = 8235,
+    LeedRewarded = 4150,
 
     PlayerNovice = 5017,
     QuestUpdated = 112,

@@ -25,7 +25,9 @@ public sealed class PlayerProfile(
     int wearyLimit = 0,
     DateTime taxedAt = default,
     int alchemyCount = 0,
-    DateTime alchemyAt = default) : PlayerComponent
+    DateTime alchemyAt = default,
+    int leedProcess = 0,
+    DateTime leedProcessAt = default) : PlayerComponent
 {
     public string NickName { get; } = nickName;
 
@@ -60,6 +62,10 @@ public sealed class PlayerProfile(
     public int AlchemyCount { get; private set; } = alchemyCount;
 
     public DateTime AlchemyAt { get; private set; } = alchemyAt;
+
+    public int LeedProcess { get; private set; } = leedProcess;
+
+    public DateTime LeedProcessAt { get; private set; } = leedProcessAt;
 
     public int NoviceProcess { get; private set; } = noviceProcess;
 
@@ -132,6 +138,15 @@ public sealed class PlayerProfile(
     {
         AlchemyCount = AlchemiesToday(localNow, hour) + 1;
         AlchemyAt = localNow;
+        Changed();
+    }
+
+    public int BoxesOpened(DateTime dayStart) => LeedProcessAt >= dayStart ? LeedProcess : 0;
+
+    public void OpenBox(int site, DateTime localNow, DateTime dayStart)
+    {
+        LeedProcess = BoxesOpened(dayStart) | 1 << site;
+        LeedProcessAt = localNow;
         Changed();
     }
 

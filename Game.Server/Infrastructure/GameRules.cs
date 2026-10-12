@@ -102,7 +102,12 @@ public sealed record GameRules(
 
     public sealed record TutorialRules(Rule<IReadOnlyList<int>> InitialCastleBuildings, Rule<bool> NoviceProcessOnlyForward, Rule<int> SpecialBattleBeforeNovice);
 
-    public sealed record DailyGuideRules(Rule<int> ResetHour, Rule<string> RaisedMessage);
+    public sealed record DailyGuideRules(
+        Rule<int> ResetHour,
+        Rule<string> RaisedMessage,
+        Rule<IReadOnlyList<int>> BoxPoints,
+        Rule<bool> RewardsBound,
+        Rule<bool> GoldCappedByMax);
 
     public sealed record AlchemyRules(
         Rule<int> MinPlayerLevel,

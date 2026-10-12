@@ -142,6 +142,7 @@ internal sealed class TestUserDatabase : IAsyncDisposable
                 : table.EntityType == typeof(GameHeroTempInfo) ? [.. TestTemplates.Heroes]
                 : table.EntityType == typeof(ItemTempInfo) ? [.. TestTemplates.Items]
                 : table.EntityType == typeof(LeedTempInfo) ? [.. TestTemplates.Leeds]
+                : table.EntityType == typeof(LeedDropInfo) ? [.. TestTemplates.LeedDrops]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;

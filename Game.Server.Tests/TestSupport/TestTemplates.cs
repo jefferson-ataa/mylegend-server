@@ -114,6 +114,8 @@ internal static class TestTemplates
         new() { RowNumber = 8, TemplateId = 1080002, TemplateName = "Emblema Brilhante", MasterType = 1, SonType = 108, Sexs = 2, Job = "1,2", NeedGrades = 8, MaxCount = 1, Attack = 12, RandomSkillCount = 1 },
         new() { RowNumber = 14, TemplateId = 1120101, TemplateName = "Traje de Festa", MasterType = 1, SonType = 112, Sexs = 2, Job = "0", MaxCount = 1 },
         new() { RowNumber = 13, TemplateId = 1090101, TemplateName = "Asas de Anjo", MasterType = 1, SonType = 109, Sexs = 2, Job = "0", MaxCount = 1 },
+        new() { RowNumber = 15, TemplateId = 2031002, TemplateName = "Esfera de Espírito Médio", MasterType = 2, SonType = 203, Job = "0", MaxCount = 999, Property1 = 3 },
+        new() { RowNumber = 16, TemplateId = 2170001, TemplateName = "1 Rosa", MasterType = 2, SonType = 217, Job = "0", MaxCount = 999 },
     ];
 
     internal static readonly LeedTempInfo[] Leeds =
@@ -139,6 +141,14 @@ internal static class TestTemplates
         new() { RowNumber = 19, TemplateId = 27, Title = "Entrar no Campo de Batalha", PassCount = 1, Num = 5, Sort = 11 },
         new() { RowNumber = 20, TemplateId = 28, Title = "Entrar na Torre do Julgamento", PassCount = 1, Num = 5, Sort = 12 },
         new() { RowNumber = 21, TemplateId = 33, Title = "Ativar Roleta da Benção", PassCount = 1, Num = 2, Sort = 13 },
+    ];
+
+    internal static readonly LeedDropInfo[] LeedDrops =
+    [
+        new() { RowNumber = 1, Site = 1, ItemId = 2031002, Count = 5 },
+        new() { RowNumber = 3, Site = 3, ItemId = 2170001, Count = 1 },
+        new() { RowNumber = 4, Site = 3, ItemId = -100, Count = 50000 },
+        new() { RowNumber = 5, Site = 3, ItemId = -300, Count = 50000 },
     ];
 
     internal static readonly QuestGoods[] TutorialQuestGoods =
@@ -225,6 +235,7 @@ internal static class TestTemplates
                 : entity.ClrType == typeof(GradeDropInfo) ? [.. GradeDrops]
                 : entity.ClrType == typeof(EffectTempInfo) ? [.. Effects]
                 : entity.ClrType == typeof(LeedTempInfo) ? [.. Leeds]
+                : entity.ClrType == typeof(LeedDropInfo) ? [.. LeedDrops]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;

@@ -371,6 +371,12 @@ namespace Game.Database.Users.Migrations
                     b.Property<DateTime?>("LastLoginAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("LeedProcess")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("LeedProcessAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("LoginState")
                         .HasColumnType("int");
 

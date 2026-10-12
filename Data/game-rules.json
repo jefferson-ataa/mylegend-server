@@ -893,6 +893,29 @@
       "status": "observed",
       "description": "System chat line (channel 3) sent when a task of the daily guide completes; {0} is the new total of activity points.",
       "source": "Capture 22-53-47 #3, #473 and #679 (83 ChatChannelMsg after the 4152); not in the client language file."
+    },
+    "boxPoints": {
+      "value": [
+        10,
+        40,
+        80,
+        95
+      ],
+      "status": "inferred",
+      "description": "Activity points needed to open the reward boxes 1 to 4 of the daily guide (site of the 8235 and of LeedDropInfo).",
+      "source": "Client check before the box lights up (Decs/2(Legend.swf)/scripts/mvc/module/dayGuide/DayGuideCatecory.as:181-200, canPick)."
+    },
+    "rewardsBound": {
+      "value": true,
+      "status": "choice",
+      "description": "When true, the items of the reward boxes come bound, as the quest rewards.",
+      "source": "No capture of a box opened (the capture ends at 15 points); LeedDropInfo has no bind column."
+    },
+    "goldCappedByMax": {
+      "value": true,
+      "status": "inferred",
+      "description": "When true, the gold of a reward box (itemId -100) stops at the castle gold_max.",
+      "source": "No capture of a box opened; same choice as taxes and quest rewards."
     }
   }
 }
