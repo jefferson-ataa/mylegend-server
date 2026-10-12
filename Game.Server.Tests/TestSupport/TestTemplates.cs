@@ -100,6 +100,8 @@ internal static class TestTemplates
         new() { RowNumber = 5, TemplateId = 1070002, TemplateName = "Anel Verde", MasterType = 1, SonType = 107, Sexs = 2, Job = "0", NeedGrades = 3, MaxCount = 1, Live = 30, RandomSkillCount = 1 },
         new() { RowNumber = 6, TemplateId = 2060201, TemplateName = "Pacote do Nv. 5", MasterType = 2, SonType = 298, Job = "2", NeedGrades = 5, MaxCount = 1, Property1 = 90205 },
         new() { RowNumber = 7, TemplateId = 2060202, TemplateName = "Pacote do Nv. 10", MasterType = 2, SonType = 298, Job = "2", NeedGrades = 10, MaxCount = 1, Property1 = 90210 },
+        new() { RowNumber = 9, TemplateId = 2030501, TemplateName = "Poção de Energia Básico", MasterType = 2, SonType = 203, Job = "0", NeedGrades = 1, MaxCount = 999, Property1 = 5, Property2 = 10 },
+        new() { RowNumber = 10, TemplateId = 2030503, TemplateName = "Poção de Energia Avançado", MasterType = 2, SonType = 203, Job = "0", NeedGrades = 1, MaxCount = 999, Property1 = 5, Property2 = 50 },
         new() { RowNumber = 8, TemplateId = 1080002, TemplateName = "Emblema Brilhante", MasterType = 1, SonType = 108, Sexs = 2, Job = "1,2", NeedGrades = 8, MaxCount = 1, Attack = 12, RandomSkillCount = 1 },
     ];
 

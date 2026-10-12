@@ -713,6 +713,12 @@
       "status": "inferred",
       "description": "Server local hour of the daily energy recharge; the server applies every recharge missed since the last one when the player logs in or enters a campaign.",
       "source": "Client text mainBar.view.ResourceView.componetPower (Web/Assets/ui/zh_cn/language.txt): \"Maximo 200, recupera automaticamente 100 energia as 05:00 todos os dias. Pocao de Energia pode recuperar no maximo 300 energia por dia.\"; the energy bar also divides by 200 (Decs/2(Legend.swf)/scripts/mainBar/view/PowerExperenceView.as:61-62)."
+    },
+    "wearyDailyPotionLimit": {
+      "value": 300,
+      "status": "inferred",
+      "description": "Most energy the energy potions (SonType 203, Property1 5, Property2 = energy) can give between two daily recharges; counted in PlayerMsg.weary_limit.",
+      "source": "Client text cell.mediator.playerbag.PlayerBagCellClickMediator.command06 (Web/Assets/ui/zh_cn/language.txt): \"pode-se recuperar no maximo 300 pontos de energia diariamente\"; the client checks 300 - wearyLimit and 200 - weary before sending the 5006 (Decs/2(Legend.swf)/scripts/cell/mediator/playerbag/PlayerBagCellClickMediator.as:419-430, 748-786)."
     }
   }
 }

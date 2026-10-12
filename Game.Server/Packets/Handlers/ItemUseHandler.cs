@@ -26,6 +26,8 @@ public sealed class ItemUseHandler(
     ILogger<ItemUseHandler> logger) : PlayerPacketHandler<ItemUseMsg>
 {
     private const int GradePackSonType = 298;
+    private const int PotionSonType = 203;
+    private const int EnergyPotion = 5;
     private const int GoldTemplateId = -100;
     private const int GiftTokenTemplateId = -500;
     private const int NoticeChannel = 7;
@@ -36,13 +38,66 @@ public sealed class ItemUseHandler(
         var items = player.Items;
 
         if (message.BagType != (int)BagType.General
-            || items.At(message.BagType, 0, message.Pos) is not { } pack
-            || templates.Find<ItemTempInfo>(pack.TemplateId) is not { SonType: GradePackSonType } template
+            || items.At(message.BagType, 0, message.Pos) is not { } item
+            || templates.Find<ItemTempInfo>(item.TemplateId) is not { } template
             || template.NeedGrades > player.Profile.Grades)
         {
             logger.LogWarning("Player {PlayerId} cannot use the item at bag {BagType} position {Pos}", player.PlayerId, message.BagType, message.Pos);
             return;
         }
+
+        switch (template)
+        {
+            case { SonType: PotionSonType, Property1: EnergyPotion }:
+                DrinkEnergy(player, item, template, Math.Clamp(message.Count, 1, item.Count));
+                return;
+
+            case { SonType: GradePackSonType }:
+                await OpenPackAsync(client, player, item, template);
+                return;
+
+            default:
+                logger.LogInformation("Player {PlayerId} used item {TemplateId}, which the server does not handle yet", player.PlayerId, item.TemplateId);
+                return;
+        }
+    }
+
+    private void DrinkEnergy(GamePlayer player, PlayerItems.Item potion, ItemTempInfo template, int count)
+    {
+        var campaigns = rules.Campaigns;
+        var profile = player.Profile;
+        profile.RechargeWeary(clock.GetLocalNow().DateTime, campaigns.WearyRechargeHour.Value, campaigns.WearyDailyRecharge.Value, campaigns.WearyMax.Value);
+
+        var gained = profile.DrinkWeary(template.Property2 * count, campaigns.WearyMax.Value, campaigns.WearyDailyPotionLimit.Value);
+
+        if (gained == 0)
+        {
+            logger.LogWarning("Player {PlayerId} cannot drink energy: {Weary} energy, {WearyLimit} drunk today", player.PlayerId, profile.Weary, profile.WearyLimit);
+            return;
+        }
+
+        var left = player.Items.Consume(potion.Id, count);
+        var used = new ItemMovedListMsg();
+        used.Moveds.Add(left is null
+            ? ItemPackets.Removed(potion.BagType, potion.ObjectId, potion.Pos)
+            : itemPackets.Moved(player.PlayerId, left, isNew: false));
+
+        _ = player.SendAsync(Opcode.ItemMoved, used);
+        _ = player.SendAsync(Opcode.PlayerInfo, loginPackets.PlayerInfo(player));
+
+        logger.LogInformation(
+            "Player {PlayerId} drank {Count} of potion {TemplateId}: +{Gained} energy, now {Weary} ({WearyLimit} drunk today)",
+            player.PlayerId,
+            count,
+            template.TemplateId,
+            gained,
+            profile.Weary,
+            profile.WearyLimit);
+    }
+
+    private async Task OpenPackAsync(GameClient client, GamePlayer player, PlayerItems.Item pack, ItemTempInfo template)
+    {
+        var items = player.Items;
 
         var job = templates.Get<GameHeroTempInfo>(player.Profile.Pic).Job;
         var drops = templates.All<GradeDropInfo>()

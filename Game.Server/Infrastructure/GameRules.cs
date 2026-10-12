@@ -108,7 +108,8 @@ public sealed record GameRules(
         Rule<int> PatrolIntervalSeconds,
         Rule<int> WearyMax,
         Rule<int> WearyDailyRecharge,
-        Rule<int> WearyRechargeHour);
+        Rule<int> WearyRechargeHour,
+        Rule<int> WearyDailyPotionLimit);
 
     public sealed record TrainingCampaignRules(
         Rule<int> MaxNoviceProcess,

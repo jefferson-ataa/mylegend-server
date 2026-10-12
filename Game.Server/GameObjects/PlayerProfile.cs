@@ -21,7 +21,8 @@ public sealed class PlayerProfile(
     string fastKey = "",
     int gradeProcess = 0,
     int weary = 0,
-    DateTime wearyRechargedAt = default) : PlayerComponent
+    DateTime wearyRechargedAt = default,
+    int wearyLimit = 0) : PlayerComponent
 {
     public string NickName { get; } = nickName;
 
@@ -48,6 +49,8 @@ public sealed class PlayerProfile(
     public int Weary { get; private set; } = weary;
 
     public DateTime WearyRechargedAt { get; private set; } = wearyRechargedAt;
+
+    public int WearyLimit { get; private set; } = wearyLimit;
 
     public int NoviceProcess { get; private set; } = noviceProcess;
 
@@ -77,9 +80,24 @@ public sealed class PlayerProfile(
         var before = Weary;
         Weary = Math.Max(Weary, (int)Math.Min(max, Weary + (long)recharges * amount));
         WearyRechargedAt = localNow;
+        WearyLimit = 0;
         Changed();
 
         return Weary - before;
+    }
+
+    public int DrinkWeary(int amount, int max, int dailyLimit)
+    {
+        var gained = Math.Max(0, Math.Min(amount, Math.Min(max - Weary, dailyLimit - WearyLimit)));
+
+        if (gained > 0)
+        {
+            Weary += gained;
+            WearyLimit += gained;
+            Changed();
+        }
+
+        return gained;
     }
 
     public bool SpendWeary(int amount)

@@ -375,6 +375,9 @@ namespace Game.Database.Users.Migrations
                     b.Property<int>("Weary")
                         .HasColumnType("int");
 
+                    b.Property<int>("WearyLimit")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("WearyRechargedAt")
                         .HasColumnType("datetime2");
 

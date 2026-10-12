@@ -29,6 +29,7 @@ public sealed class LoginPackets(ServerSettings settings, BuildQueuePackets buil
             GiftToken = profile.GiftToken,
             GradeProcess = profile.GradeProcess.ToString(CultureInfo.InvariantCulture),
             Weary = profile.Weary,
+            WearyLimit = profile.WearyLimit,
             QuestSiteLen = profile.QuestSite.Length,
             QuestSite = profile.QuestSite.ToArray(),
             Grades = profile.Grades,

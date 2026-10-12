@@ -34,6 +34,8 @@ public sealed class Player
 
     public DateTime WearyRechargedAt { get; set; }
 
+    public int WearyLimit { get; set; }
+
     public int NoviceProcess { get; set; }
 
     public byte[] QuestSite { get; set; } = [];
