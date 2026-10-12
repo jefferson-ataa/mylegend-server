@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Game.Server\Game.Server.csproj" />
+    <ProjectReference Include="..\Game.TestClient\Game.TestClient.csproj" />
   </ItemGroup>
 
 </Project>

@@ -9,6 +9,7 @@
     <ItemGroup>
       <InternalsVisibleTo Include="Game.Network.Tests" />
       <InternalsVisibleTo Include="Game.Server.Tests" />
+      <InternalsVisibleTo Include="Game.TestClient" />
     </ItemGroup>
 
     <ItemGroup>
