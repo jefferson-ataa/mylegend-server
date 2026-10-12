@@ -121,7 +121,7 @@ public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templ
         }
 
         var pawn = templates.Get<PawnTempInfo>(troop.TemplateId);
-        var totalHp = (int)((long)pawn.Live * troop.InArmy / 100);
+        var totalHp = (int)((long)armyPackets.SoldierLive(player, pawn) * troop.InArmy / 100);
 
         for (var group = 0; group < livingIds.Count; group++)
         {

@@ -22,6 +22,8 @@ internal static class TestTemplates
         Building(130400, 13, next: 130401, property1: 1104),
         Building(130401, 13, next: 130402, pre: "50101", crystals: 50, time: 30, property1: 1104),
         Building(130403, 13, next: 130404, pre: "50103", crystals: 70, time: 90, property1: 1104),
+        Building(142003, 14, next: 142004, pre: "50103", property1: 1120),
+        Building(144502, 14, next: 144503, pre: "50102", property1: 1145),
     ];
 
     internal static readonly int[] NewbieNodeIds = [11000, 24000, 25500, 26000, 27000];
@@ -134,6 +136,7 @@ internal static class TestTemplates
     [
         new() { RowNumber = 4, TemplateId = 1104, PropertyType1 = 104, Property1 = 60 },
         new() { RowNumber = 7, TemplateId = 1120, PropertyType1 = 120, Property1 = 5 },
+        new() { RowNumber = 18, TemplateId = 1145, PropertyType1 = 145, Property1 = 20 },
     ];
 
     internal static readonly SkillPropertyTempInfo[] SkillProperties =

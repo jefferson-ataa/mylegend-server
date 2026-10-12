@@ -47,7 +47,7 @@ public sealed class ArmyEditHandler(
         edited.ArmyPawns.AddRange(armyPackets.ArmyPawns(player));
 
         var castle = new ArmyPawnUpdatedMsg();
-        castle.ArmyPawns.AddRange(changed.Select(pawn => ArmyPackets.CastlePawn(templates.Get<PawnTempInfo>(pawn.TemplateId), pawn.OwnPawns)));
+        castle.ArmyPawns.AddRange(changed.Select(pawn => armyPackets.CastlePawn(player, templates.Get<PawnTempInfo>(pawn.TemplateId), pawn.OwnPawns)));
 
         _ = player.SendAsync(Opcode.ArmySerial, armyPackets.Serial(player));
         _ = player.SendAsync(Opcode.ArmyEdited, edited);

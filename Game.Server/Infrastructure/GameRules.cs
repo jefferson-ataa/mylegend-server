@@ -16,7 +16,8 @@ public sealed record GameRules(
     GameRules.ArmyRules Army,
     GameRules.OuterCityRules OuterCity,
     GameRules.ItemRules Items,
-    GameRules.CampaignRules Campaigns)
+    GameRules.CampaignRules Campaigns,
+    GameRules.TechnologyRules Technology)
 {
     public const string FileName = "game-rules.json";
 
@@ -96,6 +97,8 @@ public sealed record GameRules(
     public sealed record StarterBuilding(int TemplateId, int Property1, int Property2);
 
     public sealed record TutorialRules(Rule<IReadOnlyList<int>> InitialCastleBuildings, Rule<bool> NoviceProcessOnlyForward, Rule<int> SpecialBattleBeforeNovice);
+
+    public sealed record TechnologyRules(Rule<bool> SoldierEffectsArePercent);
 
     public sealed record CampaignRules(
         Rule<int> WearyCost, Rule<string> EnteredMessage, Rule<int> FogCellHeight, Rule<int> RoomCreatedType,

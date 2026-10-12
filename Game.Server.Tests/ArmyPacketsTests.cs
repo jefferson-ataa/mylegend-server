@@ -1,3 +1,4 @@
+using Game.Server.Infrastructure;
 using Game.Server.GameObjects;
 using Game.Server.Packets.Sending;
 using Game.Server.Tests.TestSupport;
@@ -43,6 +44,29 @@ public class ArmyPacketsTests
         Assert.Equal(("/hunter_arms002", "/hunter_body023"), (army.Arm, army.Cloth));
     }
 
+    [Theory]
+    [InlineData(true, 15, 0)]
+    [InlineData(false, 0, 15)]
+    public void TheMilitaryTechnologiesRaiseTheSoldiersAndTheHero(bool percent, int effectPer, int effectData)
+    {
+        var archer = Hero(pic: 2, grades: 3, buildings:
+        [
+            new PlayerBuildings.Building(1, 142003, 0, 0),
+            new PlayerBuildings.Building(2, 144502, 0, 0),
+        ]);
+        archer.Pawns.Recruit(101, 10101, 10, 1);
+        archer.Pawns.PutInArmy(101, 10);
+        var rules = TestRules.Default with { Technology = new GameRules.TechnologyRules(TestRules.Default.Technology.SoldierEffectsArePercent with { Value = percent }) };
+        var packets = new ArmyPackets(TestTemplates.Catalog(), rules);
+
+        var live = Assert.Single(packets.ArmyPawns(archer)).PawnLives[4];
+        var hero = packets.Hero(archer);
+
+        Assert.Equal((323, effectPer, effectData), (live.TempData, live.effectPer, live.effectData));
+        Assert.Equal((260 + 40, 260), (hero.TotalLive, hero.BaseLive));
+        Assert.Equal(percent ? 371 : 338, packets.SoldierLive(archer, TestTemplates.Pawns[0]));
+    }
+
     [Fact]
     public void TheArmyCarriesTheHeroSkillsAndStandsNextToTheCastle()
     {
@@ -70,13 +94,13 @@ public class ArmyPacketsTests
 
     private static GamePlayer Archer(int grades) => Hero(pic: 2, grades);
 
-    private static GamePlayer Hero(int pic, int grades, IEnumerable<PlayerItems.Item>? items = null)
+    private static GamePlayer Hero(int pic, int grades, IEnumerable<PlayerItems.Item>? items = null, IEnumerable<PlayerBuildings.Building>? buildings = null)
     {
         var player = new GamePlayer(2);
 
         player.Add(new PlayerProfile("Novato", 1, pic, 1, pic, grades, 0, 0, 0, 0, 11000, new byte[255], 0));
         player.Add(new PlayerCastle(765960, "Novato", 100000031, 27, 46, 0, 1, 1, 500, 0, 0, 0, DateTime.UtcNow));
-        player.Add(new PlayerBuildings([]));
+        player.Add(new PlayerBuildings(buildings ?? []));
         player.Add(new PlayerBuildQueue([]));
         player.Add(new PlayerQuests([]));
         player.Add(new PlayerPawns([]));

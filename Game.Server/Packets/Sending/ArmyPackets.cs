@@ -12,6 +12,7 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
     private const int CastleFightPos = 3;
     private const int WeaponSlot = 0;
     private const int ClothSlot = 2;
+    private const int LiveIndex = 4;
 
     public ArmyMsg Serial(GamePlayer player)
     {
@@ -120,7 +121,7 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
         pawns.ArmyPawns.AddRange(templates.All<PawnTempInfo>()
             .Where(pawn => pawn.Level == 1 && player.Buildings.Has(pawn.NeedBuilding / 100, pawn.NeedBuilding % 100))
             .OrderBy(pawn => pawn.SonType)
-            .Select(pawn => CastlePawn(pawn, player.Pawns.Find(pawn.SonType)?.OwnPawns ?? 0)));
+            .Select(pawn => CastlePawn(player, pawn, player.Pawns.Find(pawn.SonType)?.OwnPawns ?? 0)));
 
         return pawns;
     }
@@ -134,6 +135,16 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
         var levels = Math.Max(0, profile.Grades - 1);
 
         var bonus = EquipmentBonus(player);
+        var effects = TechnologyEffects(player);
+        bonus.AddDirect(
+            Effect(effects, EffectPropertyType.HeroAttack, EffectPropertyType.AdvancedHeroAttack),
+            Effect(effects, EffectPropertyType.HeroDefence, EffectPropertyType.AdvancedHeroDefence),
+            Effect(effects, EffectPropertyType.HeroMagicAttack, EffectPropertyType.AdvancedHeroMagicAttack),
+            Effect(effects, EffectPropertyType.HeroMagicDefence, EffectPropertyType.AdvancedHeroMagicDefence),
+            0,
+            0,
+            Effect(effects, EffectPropertyType.HeroLive, EffectPropertyType.AdvancedHeroLive),
+            Effect(effects, EffectPropertyType.HeroConat, EffectPropertyType.AdvancedHeroConat));
 
         var power = template.Power + levels * growth.Power;
         var agility = template.Agility + levels * growth.Agility;
@@ -215,9 +226,61 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
         Equipment(player).FirstOrDefault(item => item.Pos == slot) is { } item ? templates.Get<ItemTempInfo>(item.TemplateId).Avata : "";
 
     public IEnumerable<ArmyPawnInfoMsg> ArmyPawns(GamePlayer player) =>
-        player.Pawns.InArmy.Select(pawn => CastlePawn(templates.Get<PawnTempInfo>(pawn.TemplateId), pawn.InArmy, player.PlayerId));
+        player.Pawns.InArmy.Select(pawn => CastlePawn(player, templates.Get<PawnTempInfo>(pawn.TemplateId), pawn.InArmy, player.PlayerId));
 
-    public static ArmyPawnInfoMsg CastlePawn(PawnTempInfo pawn, int ownPawns, int armyId = 0)
+    public IReadOnlyDictionary<int, int> TechnologyEffects(GamePlayer player)
+    {
+        var effects = new Dictionary<int, int>();
+
+        foreach (var building in player.Buildings.All)
+        {
+            if (templates.Find<BuildingTempInfo>(building.TemplateId) is not { BuildingGrade: > 0 } template
+                || (BuildingMasterType)template.MasterType is not (BuildingMasterType.InternalTechnology or BuildingMasterType.MilitaryTechnology)
+                || templates.Find<EffectTempInfo>(template.Property1) is not { } effect)
+            {
+                continue;
+            }
+
+            effects[effect.PropertyType1] = effects.GetValueOrDefault(effect.PropertyType1) + effect.Property1 * template.BuildingGrade;
+        }
+
+        return effects;
+    }
+
+    public (int[] Data, int[] Percent) SoldierBonus(GamePlayer player)
+    {
+        var effects = TechnologyEffects(player);
+        int[] bonus =
+        [
+            Effect(effects, EffectPropertyType.SoldierAttack, EffectPropertyType.AdvancedSoldierAttack),
+            Effect(effects, EffectPropertyType.SoldierDefence, EffectPropertyType.AdvancedSoldierDefence),
+            Effect(effects, EffectPropertyType.SoldierMagicAttack, EffectPropertyType.AdvancedSoldierMagicAttack),
+            Effect(effects, EffectPropertyType.SoldierMagicDefence, EffectPropertyType.AdvancedSoldierMagicDefence),
+            Effect(effects, EffectPropertyType.SoldierLive, EffectPropertyType.AdvancedSoldierLive),
+        ];
+        var none = new int[bonus.Length];
+
+        return rules.Technology.SoldierEffectsArePercent.Value ? (none, bonus) : (bonus, none);
+    }
+
+    public int SoldierLive(GamePlayer player, PawnTempInfo pawn)
+    {
+        var (data, percent) = SoldierBonus(player);
+
+        return (int)((long)(pawn.Live + data[LiveIndex]) * (100 + percent[LiveIndex]) / 100);
+    }
+
+    public ArmyPawnInfoMsg CastlePawn(GamePlayer player, PawnTempInfo pawn, int ownPawns, int armyId = 0)
+    {
+        var (data, percent) = SoldierBonus(player);
+
+        return CastlePawn(pawn, ownPawns, armyId, data, percent);
+    }
+
+    private static int Effect(IReadOnlyDictionary<int, int> effects, EffectPropertyType basic, EffectPropertyType advanced) =>
+        effects.GetValueOrDefault((int)basic) + effects.GetValueOrDefault((int)advanced);
+
+    public static ArmyPawnInfoMsg CastlePawn(PawnTempInfo pawn, int ownPawns, int armyId = 0, int[]? effectData = null, int[]? effectPercent = null)
     {
         var info = new ArmyPawnInfoMsg
         {
@@ -232,11 +295,11 @@ public sealed class ArmyPackets(TemplateCatalog templates, GameRules rules)
         };
 
         info.PawnLives.AddRange(new[] { pawn.Attack, pawn.Defence, pawn.MagicAttack, pawn.MagicDefence, pawn.Live, pawn.ForceHit, pawn.Parry }
-            .Select(value => new PropertyMsg
+            .Select((value, index) => new PropertyMsg
             {
                 TempData = value,
-                effectPer = 0,
-                effectData = 0,
+                effectPer = effectPercent is not null && index < effectPercent.Length ? effectPercent[index] : 0,
+                effectData = effectData is not null && index < effectData.Length ? effectData[index] : 0,
                 bagPer = 0,
                 bagData = 0,
                 starPer = 0,

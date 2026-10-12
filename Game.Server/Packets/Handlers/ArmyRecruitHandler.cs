@@ -19,6 +19,7 @@ public sealed class ArmyRecruitHandler(
     GameRules rules,
     TimeProvider clock,
     QuestPackets questPackets,
+    ArmyPackets armyPackets,
     ILogger<ArmyRecruitHandler> logger) : PlayerPacketHandler<ArmyPawnInfoMsg>
 {
     private const int NoticeChannel = 7;
@@ -69,7 +70,7 @@ public sealed class ArmyRecruitHandler(
 
         var recruited = pawns.Recruit(pawn.SonType, pawn.TemplateId, count, pawn.NeedPopulation);
         var updated = new ArmyPawnUpdatedMsg();
-        updated.ArmyPawns.Add(ArmyPackets.CastlePawn(pawn, recruited.OwnPawns));
+        updated.ArmyPawns.Add(armyPackets.CastlePawn(player, pawn, recruited.OwnPawns));
 
         _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(player));
         _ = player.SendAsync(Opcode.ArmyPawnUpdated, updated);

@@ -108,7 +108,7 @@ public class ArmyRecruitHandlerTests
         GameClient client = FakeClientFactory.Create();
         client.Player = player;
 
-        await new ArmyRecruitHandler(TestTemplates.Catalog(), rules ?? TestRules.Default, TimeProvider.System, new QuestPackets(TimeProvider.System), NullLogger<ArmyRecruitHandler>.Instance)
+        await new ArmyRecruitHandler(TestTemplates.Catalog(), rules ?? TestRules.Default, TimeProvider.System, new QuestPackets(TimeProvider.System), new ArmyPackets(TestTemplates.Catalog(), rules ?? TestRules.Default), NullLogger<ArmyRecruitHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.ArmyRecruit), new ArmyPawnInfoMsg { TempateId = templateId, OwnPawns = count });
     }
 }

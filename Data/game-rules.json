@@ -758,5 +758,13 @@
       "description": "Bind flag of the item a campaign card gives.",
       "source": "Capture Records/2026-10-11/22-53-47 #1046 and #1048: the gem 2040101 comes with bind = true."
     }
+  },
+  "technology": {
+    "soldierEffectsArePercent": {
+      "value": true,
+      "status": "inferred",
+      "description": "When true, the soldier technologies (effects 120-124 and 220-224: life, attack, defence, magic, resistance; Property1 x level) raise the troop attributes in percent (effect_per of the PropertyMsg); when false, as flat points (effect_data). The hero technologies (141-146, 241-246) always add flat points.",
+      "source": "No capture of a player with military technologies (they come with the Seminary at level 18). The client sums effect_data before and effect_per after the base (Decs/2(Legend.swf)/scripts/mvc/module/armyII/PawnProperty.as:27-43); +5 life per level would be little against the 323 life of the first spearman, so percent is the guess."
+    }
   }
 }
