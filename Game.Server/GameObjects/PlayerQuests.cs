@@ -41,6 +41,31 @@ public sealed class PlayerQuests(IEnumerable<PlayerQuests.Quest> quests) : Playe
         Changed();
     }
 
+    public Quest AddToCondition(int questId, int index, int amount)
+    {
+        var position = _quests.FindIndex(quest => quest.QuestId == questId);
+
+        if (position < 0)
+        {
+            throw new InvalidOperationException($"Quest {questId} was not accepted");
+        }
+
+        var quest = _quests[position];
+        quest = index switch
+        {
+            0 => quest with { Condition1 = quest.Condition1 + amount },
+            1 => quest with { Condition2 = quest.Condition2 + amount },
+            2 => quest with { Condition3 = quest.Condition3 + amount },
+            3 => quest with { Condition4 = quest.Condition4 + amount },
+            _ => throw new ArgumentOutOfRangeException(nameof(index), index, "Quests have four conditions"),
+        };
+
+        _quests[position] = quest;
+        Changed();
+
+        return quest;
+    }
+
     public void MarkStored(IEnumerable<int> inserted, IEnumerable<int> deleted)
     {
         _stored.UnionWith(inserted);

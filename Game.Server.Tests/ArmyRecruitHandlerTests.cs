@@ -1,11 +1,13 @@
 using com.road.yishi.proto.army;
 using com.road.yishi.proto.castle;
 using com.road.yishi.proto.chat;
+using com.road.yishi.proto.quest;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
 using Game.Server.Network;
 using Game.Server.Packets.Handlers;
+using Game.Server.Packets.Sending;
 using Game.Server.Tests.TestSupport;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -35,6 +37,27 @@ public class ArmyRecruitHandlerTests
         Assert.Equal((7, "Recrutamento de 900 Lanceiro concluído"), (notice.Channel, notice.EncodeMsg));
         Assert.True(player.Castle.Gold >= gold);
         Assert.True(player.Pawns.IsDirty);
+    }
+
+    [Fact]
+    public async Task RecruitingLancersCountsForQuest52BetweenTheTwoResourceUpdates()
+    {
+        var session = new RecordingSession();
+        var player = TestPlayers.Heroi(session);
+        player.Quests.Add(new PlayerQuests.Quest(52, 0, 0, 0, 0, 0, DateTime.UtcNow));
+
+        await HandleAsync(player, 10101, 900);
+
+        Assert.Equal(
+            [Opcode.CastleUpdate, Opcode.QuestUpdated, Opcode.CastleUpdate, Opcode.ArmyPawnUpdated, Opcode.ChatNotice],
+            session.Sent.Select(sent => sent.Opcode));
+
+        var update = Assert.IsType<QuestUpdatedRspMsg>(session.Sent.ElementAt(1).Message);
+        var quest = Assert.Single(update.Quests);
+
+        Assert.Equal((52, 900), (quest.TemplateId, quest.Condition1));
+        Assert.Equal(900, player.Quests.Find(52)!.Condition1);
+        Assert.Equal(0, player.Quests.Find(80)!.Condition1);
     }
 
     [Fact]
@@ -85,7 +108,7 @@ public class ArmyRecruitHandlerTests
         GameClient client = FakeClientFactory.Create();
         client.Player = player;
 
-        await new ArmyRecruitHandler(TestTemplates.Catalog(), rules ?? TestRules.Default, TimeProvider.System, NullLogger<ArmyRecruitHandler>.Instance)
+        await new ArmyRecruitHandler(TestTemplates.Catalog(), rules ?? TestRules.Default, TimeProvider.System, new QuestPackets(TimeProvider.System), NullLogger<ArmyRecruitHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.ArmyRecruit), new ArmyPawnInfoMsg { TempateId = templateId, OwnPawns = count });
     }
 }

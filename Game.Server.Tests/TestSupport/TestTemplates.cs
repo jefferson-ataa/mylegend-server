@@ -43,6 +43,7 @@ internal static class TestTemplates
         Quest(9, 400, isLeague: true),
         Quest(10, 500, pre: "999"),
         Quest(11, 600, gp: 20000),
+        Quest(12, 52),
         Quest(12, 45, pre: "40", gold: 1000, gp: 6000),
         Quest(13, 50, pre: "45", gold: 1000, gp: 4000),
         Quest(14, 51, pre: "50", gold: 1000, gp: 3000),
@@ -61,6 +62,7 @@ internal static class TestTemplates
         new() { RowNumber = 31, TemplateId = 45, CondictionType = 23, Para1 = "18000", Para2 = 1 },
         new() { RowNumber = 32, TemplateId = 50, CondictionType = 23, Para1 = "19000", Para2 = 1 },
         new() { RowNumber = 33, TemplateId = 51, CondictionType = 2, Para1 = "901", Para2 = 2 },
+        new() { RowNumber = 34, TemplateId = 52, CondictionType = 3, Para1 = "1", Para2 = 200 },
     ];
 
     internal static readonly UpGradeTempInfo[] Upgrades =
@@ -72,9 +74,9 @@ internal static class TestTemplates
 
     internal static readonly PawnTempInfo[] Pawns =
     [
-        new() { RowNumber = 1, TemplateId = 10101, SonType = 101, Level = 1, PawnName = "Lanceiro", GoldConsume = 2, NeedBuilding = 40201, NeedPopulation = 1, Live = 323, Attack = 64, Defence = 50, MagicAttack = 0, MagicDefence = 40, ForceHit = 64, Parry = 0 },
-        new() { RowNumber = 2, TemplateId = 10102, SonType = 101, Level = 2, PawnName = "Lanceiro", GoldConsume = 2, NeedBuilding = 40201, NeedPopulation = 1, Live = 400, Attack = 80, Defence = 60 },
-        new() { RowNumber = 3, TemplateId = 10201, SonType = 102, Level = 1, PawnName = "Arqueiro", GoldConsume = 3, NeedBuilding = 40204, NeedPopulation = 1, Live = 250, Attack = 70, Defence = 30 },
+        new() { RowNumber = 1, TemplateId = 10101, MasterType = 1, SonType = 101, Level = 1, PawnName = "Lanceiro", GoldConsume = 2, NeedBuilding = 40201, NeedPopulation = 1, Live = 323, Attack = 64, Defence = 50, MagicAttack = 0, MagicDefence = 40, ForceHit = 64, Parry = 0 },
+        new() { RowNumber = 2, TemplateId = 10102, MasterType = 1, SonType = 101, Level = 2, PawnName = "Lanceiro", GoldConsume = 2, NeedBuilding = 40201, NeedPopulation = 1, Live = 400, Attack = 80, Defence = 60 },
+        new() { RowNumber = 3, TemplateId = 10201, MasterType = 2, SonType = 102, Level = 1, PawnName = "Arqueiro", GoldConsume = 3, NeedBuilding = 40204, NeedPopulation = 1, Live = 250, Attack = 70, Defence = 30 },
     ];
 
     internal static readonly GameHeroTempInfo[] Heroes =
