@@ -38,6 +38,8 @@ public sealed class GamePlayer(int playerId)
 
     public PlayerPawns Pawns => Get<PlayerPawns>();
 
+    public PlayerLands Lands => Get<PlayerLands>();
+
     public TComponent Get<TComponent>()
         where TComponent : PlayerComponent =>
         Find(typeof(TComponent)) as TComponent

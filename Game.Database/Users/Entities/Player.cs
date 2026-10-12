@@ -49,4 +49,6 @@ public sealed class Player
     public List<Quest> Quests { get; set; } = [];
 
     public List<Pawn> Pawns { get; set; } = [];
+
+    public List<Land> Lands { get; set; } = [];
 }

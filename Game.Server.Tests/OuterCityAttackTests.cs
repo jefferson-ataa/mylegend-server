@@ -1,4 +1,5 @@
 using com.road.yishi.proto.battle;
+using com.road.yishi.proto.quest;
 using com.road.yishi.proto.worldmap;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
@@ -68,8 +69,31 @@ public class OuterCityAttackTests
 
         await TestCampaignNodes.Runner().FinishAsync(player, fight, CancellationToken.None);
 
-        Assert.Equal([Opcode.BattleOver, Opcode.ArmySerial, Opcode.BattleReport, Opcode.MapUpdated, Opcode.MapUpdated], session.Sent.Select(sent => sent.Opcode));
+        Assert.Equal(
+            [Opcode.BattleOver, Opcode.ArmySerial, Opcode.BattleReport, Opcode.MapUpdated, Opcode.MapUpdated, Opcode.CastleUpdate, Opcode.MapUpdated],
+            session.Sent.Select(sent => sent.Opcode));
         Assert.Equal(4, Assert.IsType<BattleReportMsg>(session.Sent.ElementAt(2).Message).BattleScene);
+
+        var land = Assert.IsType<MapUpdatedMsg>(session.Sent.Last().Message).WildLand;
+
+        Assert.Equal((853877, player.PlayerId, "Heroi", 1), (land.Id, land.OccupyPlayerId, land.OccupyPlayerName, land.State));
+        Assert.True(player.Lands.Has(853877));
+    }
+
+    [Fact]
+    public async Task OccupyingAMineCountsForQuest60()
+    {
+        var session = new RecordingSession();
+        var player = WithArmy(session, 150);
+        player.Quests.Add(new PlayerQuests.Quest(60, 0, 0, 0, 0, 0, DateTime.UtcNow));
+        await AttackAsync(player, 16, 34);
+        var fight = player.Battle.Current!;
+        session.Sent.Clear();
+
+        await TestCampaignNodes.Runner().FinishAsync(player, fight, CancellationToken.None);
+
+        var quest = Assert.Single(Assert.IsType<QuestUpdatedRspMsg>(session.Sent.Single(sent => sent.Opcode == Opcode.QuestUpdated).Message).Quests);
+        Assert.Equal((60, 1), (quest.TemplateId, quest.Condition1));
     }
 
     [Theory]

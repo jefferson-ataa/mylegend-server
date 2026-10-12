@@ -14,6 +14,8 @@ public sealed class BattleRunner(
     ArmyPackets armyPackets,
     PlayerPackets playerPackets,
     CampaignScriptPackets scriptPackets,
+    QuestPackets questPackets,
+    OuterCityLands lands,
     TemplateCatalog templates,
     GameRules rules,
     IServiceScopeFactory scopes,
@@ -112,6 +114,12 @@ public sealed class BattleRunner(
         {
             _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Idle));
             _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Idle));
+
+            if (fight.LandId != 0)
+            {
+                Occupy(player, fight.LandId);
+            }
+
             await CreateUnlockedBuildingsAsync(player, levels, cancellationToken);
             return;
         }
@@ -140,6 +148,29 @@ public sealed class BattleRunner(
             setup.GpBonus,
             levels,
             player.Profile.Grades);
+    }
+
+    private void Occupy(GamePlayer player, int landId)
+    {
+        var land = lands.All.Single(land => land.Id == landId);
+
+        player.Lands.Occupy(landId, clock.GetUtcNow().UtcDateTime);
+
+        var counted = player.Quests.Count(templates, QuestConditionType.OccupyLand, _ => true, 1);
+
+        if (counted.Count > 0)
+        {
+            _ = player.SendAsync(Opcode.QuestUpdated, questPackets.Updated(player, counted));
+        }
+
+        _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(player));
+        _ = player.SendAsync(Opcode.MapUpdated, new MapUpdatedMsg
+        {
+            UpdatedType = (int)MapUpdateType.WildLand,
+            WildLand = OuterCityPackets.WildLand(land, OuterCityPackets.CreateDate(clock), player),
+        });
+
+        logger.LogInformation("Player {PlayerId} occupied land {LandId} at ({PosX}, {PosY})", player.PlayerId, landId, land.PosX, land.PosY);
     }
 
     private async Task CreateUnlockedBuildingsAsync(GamePlayer player, int levels, CancellationToken cancellationToken)

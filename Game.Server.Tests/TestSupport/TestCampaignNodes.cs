@@ -33,6 +33,8 @@ internal static class TestCampaignNodes
             armyPackets,
             new PlayerPackets(TestTemplates.Catalog()),
             ScriptPackets(),
+            new QuestPackets(TimeProvider.System),
+            OuterCityLands.LoadDefault(),
             TestTemplates.Catalog(),
             TestRules.Default,
             new ServiceCollection().BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(),

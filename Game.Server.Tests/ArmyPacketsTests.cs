@@ -59,6 +59,7 @@ public class ArmyPacketsTests
         player.Add(new PlayerBuildQueue([]));
         player.Add(new PlayerQuests([]));
         player.Add(new PlayerPawns([]));
+        player.Add(new PlayerLands([]));
 
         return player;
     }

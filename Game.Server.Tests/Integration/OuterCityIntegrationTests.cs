@@ -51,6 +51,11 @@ public class OuterCityIntegrationTests
         Assert.Equal((100, 36, 34, 200410, 20, 10, 1), (mine.MapId, mine.PosX, mine.PosY, mine.TemplateId, mine.Type, mine.Level, mine.State));
         Assert.Equal((43200000, 324, 0), (mine.RefreshTime, mine.FightCapaity, mine.OccupyPlayerId));
         Assert.Equal((6505, 1), (mine.ArmyPawns.Single().TempateId, mine.ArmyPawns.Single().OwnPawns));
+
+        player.Lands.Occupy(853876, DateTime.UtcNow);
+        var occupied = (await RequestAsync(database, player, "0_0")).WildLands.Single(land => land.Id == 853876);
+
+        Assert.Equal((playerId, "Heroi"), (occupied.OccupyPlayerId, occupied.OccupyPlayerName));
     }
 
     private static async Task<PhysicListUpdateMsg> RequestAsync(TestUserDatabase database, Game.Server.GameObjects.GamePlayer player, string screens)

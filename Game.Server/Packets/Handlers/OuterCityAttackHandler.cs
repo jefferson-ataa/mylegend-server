@@ -1,4 +1,3 @@
-using System.Globalization;
 using com.road.yishi.proto.army;
 using com.road.yishi.proto.worldmap;
 using Game.Server.Enums;
@@ -39,7 +38,7 @@ public sealed class OuterCityAttackHandler(
         }
 
         var fight = player.Battle.Start(setup.MapTempId, 0, setup, [], land.Id);
-        var updatedLand = OuterCityPhysicsHandler.WildLand(land, clock.GetLocalNow().DateTime.ToString(OuterCityPhysicsHandler.CreateDateFormat, CultureInfo.InvariantCulture));
+        var updatedLand = OuterCityPackets.WildLand(land, OuterCityPackets.CreateDate(clock));
         updatedLand.State = FightingLand;
         updatedLand.CurArmyIds = [player.PlayerId];
 

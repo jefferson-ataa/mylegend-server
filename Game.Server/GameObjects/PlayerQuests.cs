@@ -1,3 +1,7 @@
+using Game.Database.Templates;
+using Game.Database.Templates.Entities;
+using Game.Server.Enums;
+
 namespace Game.Server.GameObjects;
 
 public sealed class PlayerQuests(IEnumerable<PlayerQuests.Quest> quests) : PlayerComponent
@@ -39,6 +43,36 @@ public sealed class PlayerQuests(IEnumerable<PlayerQuests.Quest> quests) : Playe
         }
 
         Changed();
+    }
+
+    public IReadOnlyList<Quest> Count(TemplateCatalog templates, QuestConditionType type, Func<string, bool> matches, int amount)
+    {
+        var counted = new List<Quest>();
+
+        foreach (var quest in _quests.ToList())
+        {
+            var conditions = templates.All<QuestConditionInfo>()
+                .Where(condition => condition.TemplateId == quest.QuestId)
+                .OrderBy(condition => condition.RowNumber)
+                .Take(4)
+                .ToList();
+            var updated = quest;
+
+            for (var index = 0; index < conditions.Count; index++)
+            {
+                if (conditions[index].CondictionType == (int)type && matches(conditions[index].Para1))
+                {
+                    updated = AddToCondition(quest.QuestId, index, amount);
+                }
+            }
+
+            if (updated != quest)
+            {
+                counted.Add(updated);
+            }
+        }
+
+        return counted;
     }
 
     public Quest AddToCondition(int questId, int index, int amount)

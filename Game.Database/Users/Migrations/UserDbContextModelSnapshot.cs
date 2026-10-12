@@ -189,6 +189,22 @@ namespace Game.Database.Users.Migrations
                     b.ToTable("Castle", (string)null);
                 });
 
+            modelBuilder.Entity("Game.Database.Users.Entities.Land", b =>
+                {
+                    b.Property<int>("PlayerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LandId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("OccupiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("PlayerId", "LandId");
+
+                    b.ToTable("Land", (string)null);
+                });
+
             modelBuilder.Entity("Game.Database.Users.Entities.LoginSession", b =>
                 {
                     b.Property<int>("PlayerId")
@@ -381,6 +397,17 @@ namespace Game.Database.Users.Migrations
                     b.Navigation("Player");
                 });
 
+            modelBuilder.Entity("Game.Database.Users.Entities.Land", b =>
+                {
+                    b.HasOne("Game.Database.Users.Entities.Player", "Player")
+                        .WithMany("Lands")
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Player");
+                });
+
             modelBuilder.Entity("Game.Database.Users.Entities.LoginSession", b =>
                 {
                     b.HasOne("Game.Database.Users.Entities.Player", "Player")
@@ -440,6 +467,8 @@ namespace Game.Database.Users.Migrations
                     b.Navigation("BuildOrders");
 
                     b.Navigation("Castle");
+
+                    b.Navigation("Lands");
 
                     b.Navigation("LoginSession");
 

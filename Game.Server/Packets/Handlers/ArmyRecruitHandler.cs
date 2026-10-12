@@ -59,7 +59,8 @@ public sealed class ArmyRecruitHandler(
 
         _ = player.SendAsync(Opcode.CastleUpdate, CastlePackets.Resources(player));
 
-        var counted = CountRecruits(player, pawn, count);
+        var masterType = pawn.MasterType.ToString(CultureInfo.InvariantCulture);
+        var counted = player.Quests.Count(templates, QuestConditionType.RecruitPawn, para1 => para1 == masterType, count);
 
         if (counted.Count > 0)
         {
@@ -87,37 +88,6 @@ public sealed class ArmyRecruitHandler(
             recruited.OwnPawns);
 
         return ValueTask.CompletedTask;
-    }
-
-    private List<PlayerQuests.Quest> CountRecruits(GamePlayer player, PawnTempInfo pawn, int count)
-    {
-        var counted = new List<PlayerQuests.Quest>();
-        var masterType = pawn.MasterType.ToString(CultureInfo.InvariantCulture);
-
-        foreach (var quest in player.Quests.All.ToList())
-        {
-            var conditions = templates.All<QuestConditionInfo>()
-                .Where(condition => condition.TemplateId == quest.QuestId)
-                .OrderBy(condition => condition.RowNumber)
-                .Take(4)
-                .ToList();
-            var updated = quest;
-
-            for (var index = 0; index < conditions.Count; index++)
-            {
-                if (conditions[index].CondictionType == (int)QuestConditionType.RecruitPawn && conditions[index].Para1 == masterType)
-                {
-                    updated = player.Quests.AddToCondition(quest.QuestId, index, count);
-                }
-            }
-
-            if (updated != quest)
-            {
-                counted.Add(updated);
-            }
-        }
-
-        return counted;
     }
 
     private int Cost(GamePlayer player, PawnTempInfo pawn, int count)

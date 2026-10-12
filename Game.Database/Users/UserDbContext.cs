@@ -21,6 +21,8 @@ public sealed class UserDbContext(DbContextOptions<UserDbContext> options) : DbC
 
     public DbSet<Pawn> Pawns => Set<Pawn>();
 
+    public DbSet<Land> Lands => Set<Land>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(
             typeof(UserDbContext).Assembly,

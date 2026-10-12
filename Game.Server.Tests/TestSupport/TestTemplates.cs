@@ -44,6 +44,7 @@ internal static class TestTemplates
         Quest(10, 500, pre: "999"),
         Quest(11, 600, gp: 20000),
         Quest(12, 52),
+        Quest(13, 60),
         Quest(12, 45, pre: "40", gold: 1000, gp: 6000),
         Quest(13, 50, pre: "45", gold: 1000, gp: 4000),
         Quest(14, 51, pre: "50", gold: 1000, gp: 3000),
@@ -63,6 +64,7 @@ internal static class TestTemplates
         new() { RowNumber = 32, TemplateId = 50, CondictionType = 23, Para1 = "19000", Para2 = 1 },
         new() { RowNumber = 33, TemplateId = 51, CondictionType = 2, Para1 = "901", Para2 = 2 },
         new() { RowNumber = 34, TemplateId = 52, CondictionType = 3, Para1 = "1", Para2 = 200 },
+        new() { RowNumber = 35, TemplateId = 60, CondictionType = 7, Para1 = "2006", Para2 = 2 },
     ];
 
     internal static readonly UpGradeTempInfo[] Upgrades =
