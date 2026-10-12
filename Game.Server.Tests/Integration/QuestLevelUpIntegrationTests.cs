@@ -39,9 +39,10 @@ public class QuestLevelUpIntegrationTests
                     TimeProvider.System,
                     new QuestPackets(TimeProvider.System),
                     new PlayerPackets(catalog),
-                    new BuildingCreator(scope.ServiceProvider.GetRequiredService<UserDbContext>(), catalog, TestRules.Default, NullLogger<BuildingCreator>.Instance),
+                    new BuildingCreator(scope.ServiceProvider.GetRequiredService<UserDbContext>(), catalog, TestRules.Default, TimeProvider.System, NullLogger<BuildingCreator>.Instance),
                     new ItemCreator(scope.ServiceProvider.GetRequiredService<UserDbContext>(), TestRules.Default, new Random(0), NullLogger<ItemCreator>.Instance),
                     new ItemPackets(TestRules.Default),
+                    new BuildQueuePackets(TimeProvider.System),
                     NullLogger<QuestFinishHandler>.Instance)
                 .HandleAsync(client, TestPacketHeader.For(Opcode.QuestFinish), new QuestFinishedReqMsg { TemplateId = 600 });
         }

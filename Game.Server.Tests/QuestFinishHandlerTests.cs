@@ -181,6 +181,7 @@ public class QuestFinishHandlerTests
                 TestServices.OfflineBuildingCreator(),
                 TestServices.OfflineItemCreator(),
                 new ItemPackets(TestRules.Default),
+                new BuildQueuePackets(TimeProvider.System),
                 NullLogger<QuestFinishHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.QuestFinish), new QuestFinishedReqMsg { TemplateId = questId });
     }

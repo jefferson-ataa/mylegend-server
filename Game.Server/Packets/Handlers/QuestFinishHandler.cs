@@ -25,6 +25,7 @@ public sealed class QuestFinishHandler(
     BuildingCreator creator,
     ItemCreator itemCreator,
     ItemPackets itemPackets,
+    BuildQueuePackets queuePackets,
     ILogger<QuestFinishHandler> logger) : PlayerPacketHandler<QuestFinishedReqMsg>
 {
     private const int NoticeChannel = 7;
@@ -124,6 +125,11 @@ public sealed class QuestFinishHandler(
             if (created.Count > 0)
             {
                 _ = player.SendAsync(Opcode.BuildingInfoList, BuildingPackets.Changed(player, created));
+            }
+
+            if (BuildingCreator.OpensTechnologyQueue(created))
+            {
+                _ = player.SendAsync(Opcode.BuildingOrderSend, queuePackets.List(player));
             }
         }
 

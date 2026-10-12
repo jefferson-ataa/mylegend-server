@@ -70,7 +70,7 @@ public class BuildingInitIntegrationTests
         var templates = TestTemplates.Catalog();
         var handler = new BuildingInitHandler(
             context,
-            new BuildingCreator(context, templates, TestRules.Default, NullLogger<BuildingCreator>.Instance),
+            new BuildingCreator(context, templates, TestRules.Default, TimeProvider.System, NullLogger<BuildingCreator>.Instance),
             new BuildQueuePackets(TimeProvider.System),
             new ArmyPackets(templates, TestRules.Default),
             TestRules.Default,

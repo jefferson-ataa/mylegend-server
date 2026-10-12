@@ -30,9 +30,12 @@ public class BuildingCreationIntegrationTests
 
         Assert.Equal([30101, 50101, 130400], created.Select(building => building.TemplateId));
         Assert.Empty(again);
+        Assert.Equal([(1, 1), (2, 2)], player.BuildQueue.All.Select(order => (order.OrderId, order.OrderType)).Order());
         Assert.All(created, building => Assert.True(building.Id > 0));
 
         var reloaded = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!;
+
+        Assert.Single(reloaded.BuildQueue.All, order => order.OrderType == 2);
 
         Assert.Equal(
             created.Select(building => (building.Id, building.TemplateId)).Order(),
@@ -66,5 +69,5 @@ public class BuildingCreationIntegrationTests
     }
 
     private static BuildingCreator Creator(AsyncServiceScope scope) =>
-        new(scope.ServiceProvider.GetRequiredService<UserDbContext>(), TestTemplates.Catalog(), TestRules.Default, NullLogger<BuildingCreator>.Instance);
+        new(scope.ServiceProvider.GetRequiredService<UserDbContext>(), TestTemplates.Catalog(), TestRules.Default, TimeProvider.System, NullLogger<BuildingCreator>.Instance);
 }

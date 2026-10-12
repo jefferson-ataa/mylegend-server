@@ -92,6 +92,23 @@ public class BuildingUpgradeTests
         Assert.Equal(4848 - 130, player.Castle.Gold);
     }
 
+    [Fact]
+    public async Task ATechnologyUsesTheTechnologyQueueAndCrystals()
+    {
+        var player = CapturePlayer(new RecordingSession(), grades: 18, gold: 4848, townHall: 90103);
+        player.Buildings.Add(new PlayerBuildings.Building(5272, 50101, 0, 0));
+        player.Buildings.Add(new PlayerBuildings.Building(5273, 130400, 0, 0));
+        player.BuildQueue.Add(new PlayerBuildQueue.Order(2, 2, (int)BuildOrderType.Technology, CaptureTime.AddMinutes(-7), 0));
+
+        await UpgradeAsync(new ManualClock(CaptureTime), player, 5273);
+
+        Assert.Equal(130401, player.Buildings.Find(5273)!.TemplateId);
+        Assert.Equal((4848, 950), (player.Castle.Gold, player.Castle.Crystals));
+        Assert.Equal(
+            [(1, 0), (2, 30)],
+            player.BuildQueue.All.Select(order => (order.OrderId, order.RemainingSeconds(CaptureTime))).Order());
+    }
+
     private static GamePlayer CapturePlayer(RecordingSession session, int grades, int gold, int townHall)
     {
         var player = new GamePlayer(287);

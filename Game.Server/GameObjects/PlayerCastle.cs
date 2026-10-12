@@ -131,6 +131,17 @@ public sealed class PlayerCastle(
                 continue;
             }
 
+            if ((BuildingMasterType)template.MasterType is BuildingMasterType.InternalTechnology or BuildingMasterType.MilitaryTechnology)
+            {
+                if (template.BuildingGrade > 0
+                    && templates.Find<EffectTempInfo>(template.Property1) is { PropertyType1: (int)EffectPropertyType.GoldProduction or (int)EffectPropertyType.AdvancedGoldProduction } effect)
+                {
+                    GoldYield += effect.Property1 * template.BuildingGrade;
+                }
+
+                continue;
+            }
+
             switch ((BuildingType)building.SonType)
             {
                 case BuildingType.TownHall or BuildingType.Refinery:

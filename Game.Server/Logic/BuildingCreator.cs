@@ -13,6 +13,7 @@ public sealed class BuildingCreator(
     UserDbContext database,
     TemplateCatalog templates,
     GameRules rules,
+    TimeProvider clock,
     ILogger<BuildingCreator> logger)
 {
     public async Task<IReadOnlyList<PlayerBuildings.Building>> CreateUnlockedByLevelAsync(GamePlayer player, CancellationToken cancellationToken)
@@ -84,6 +85,33 @@ public sealed class BuildingCreator(
         }
     }
 
+    public static bool OpensTechnologyQueue(IEnumerable<PlayerBuildings.Building> created) =>
+        created.Any(building => building.SonType == (int)BuildingType.Seminary);
+
+    private async Task AddTechnologyQueueAsync(GamePlayer player, CancellationToken cancellationToken)
+    {
+        if (player.BuildQueue.All.Any(order => order.OrderType == (int)BuildOrderType.Technology))
+        {
+            return;
+        }
+
+        var row = new BuildOrder
+        {
+            PlayerId = player.PlayerId,
+            OrderId = player.BuildQueue.All.Select(order => order.OrderId).DefaultIfEmpty(0).Max() + 1,
+            OrderType = (int)BuildOrderType.Technology,
+            BeginTime = clock.GetUtcNow().UtcDateTime,
+            NeedTime = 0,
+        };
+
+        database.BuildOrders.Add(row);
+        await database.SaveChangesAsync(cancellationToken);
+
+        player.BuildQueue.Add(new PlayerBuildQueue.Order(row.Id, row.OrderId, row.OrderType, row.BeginTime, row.NeedTime));
+
+        logger.LogInformation("Player {PlayerId} received the technology queue {OrderId}", player.PlayerId, row.OrderId);
+    }
+
     private async Task CreateAsync(
         GamePlayer player,
         BuildingTempInfo template,
@@ -104,6 +132,11 @@ public sealed class BuildingCreator(
         var building = new PlayerBuildings.Building(row.Id, row.TemplateId, row.Property1, row.Property2);
         player.Buildings.Add(building);
         created.Add(building);
+
+        if (building.SonType == (int)BuildingType.Seminary)
+        {
+            await AddTechnologyQueueAsync(player, cancellationToken);
+        }
 
         logger.LogInformation("Player {PlayerId} received building {BuildingId} with template {TemplateId}", player.PlayerId, row.Id, row.TemplateId);
 

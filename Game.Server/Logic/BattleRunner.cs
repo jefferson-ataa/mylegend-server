@@ -26,6 +26,7 @@ public sealed class BattleRunner(
     GameRules rules,
     IServiceScopeFactory scopes,
     ItemPackets itemPackets,
+    BuildQueuePackets queuePackets,
     Random random,
     TimeProvider clock,
     ILogger<BattleRunner> logger)
@@ -348,6 +349,11 @@ public sealed class BattleRunner(
         if (created.Count > 0)
         {
             _ = player.SendAsync(Opcode.BuildingInfoList, BuildingPackets.Changed(player, created));
+        }
+
+        if (BuildingCreator.OpensTechnologyQueue(created))
+        {
+            _ = player.SendAsync(Opcode.BuildingOrderSend, queuePackets.List(player));
         }
     }
 

@@ -19,7 +19,9 @@ internal static class TestTemplates
         Building(30101, 3, next: 30102, pre: "90101", property2: 450000),
         Building(50101, 5, next: 50102, pre: "90101", unlocks: 130400),
         Building(10101, 1, next: 10102, pre: "90101", property1: 140),
-        Building(130400, 13, next: 130401),
+        Building(130400, 13, next: 130401, property1: 1104),
+        Building(130401, 13, next: 130402, pre: "50101", crystals: 50, time: 30, property1: 1104),
+        Building(130403, 13, next: 130404, pre: "50103", crystals: 70, time: 90, property1: 1104),
     ];
 
     internal static readonly int[] NewbieNodeIds = [11000, 24000, 25500, 26000, 27000];
@@ -128,6 +130,12 @@ internal static class TestTemplates
         new() { RowNumber = 40, DropId = 90205, Grade = 5, TemplateId = 1070002, Data = 1, Job = 2 },
     ];
 
+    internal static readonly EffectTempInfo[] Effects =
+    [
+        new() { RowNumber = 4, TemplateId = 1104, PropertyType1 = 104, Property1 = 60 },
+        new() { RowNumber = 7, TemplateId = 1120, PropertyType1 = 120, Property1 = 5 },
+    ];
+
     internal static readonly SkillPropertyTempInfo[] SkillProperties =
     [
         new() { RowNumber = 311, TemplateId = 70202, AddType = true, Agility = 2 },
@@ -184,6 +192,7 @@ internal static class TestTemplates
                 : entity.ClrType == typeof(SkillPropertyTempInfo) ? [.. SkillProperties]
                 : entity.ClrType == typeof(QuestGoods) ? [.. questGoods ?? []]
                 : entity.ClrType == typeof(GradeDropInfo) ? [.. GradeDrops]
+                : entity.ClrType == typeof(EffectTempInfo) ? [.. Effects]
                 : (IReadOnlyList<object>)[]));
 
         return catalog;

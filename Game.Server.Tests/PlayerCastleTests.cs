@@ -34,6 +34,21 @@ public class PlayerCastleTests
         Assert.Equal(440 + 140, castle.GoldYield);
     }
 
+    [Fact]
+    public void TheGoldProductionTechnologyAddsSixtyPerLevelAndTheOthersNothing()
+    {
+        var castle = Castle(gold: 4848);
+        var withTechnologies = new PlayerBuildings([
+            .. CaptureBuildings.All,
+            new PlayerBuildings.Building(5302, 130403, 0, 0),
+            new PlayerBuildings.Building(5303, 130400, 0, 0),
+        ]);
+
+        castle.UpdateGold(TestTemplates.Catalog(), TestRules.Default.Gold, withTechnologies, Start);
+
+        Assert.Equal(440 + 60 * 3, castle.GoldYield);
+    }
+
     [Theory]
     [InlineData(true, 450000)]
     [InlineData(false, 10000)]

@@ -33,6 +33,7 @@ internal static class TestServices
             new UserDbContext(new DbContextOptionsBuilder<UserDbContext>().UseSqlServer("Server=never-opened;Database=never-opened;").Options),
             TestTemplates.Catalog(),
             TestRules.Default,
+            TimeProvider.System,
             NullLogger<BuildingCreator>.Instance);
 
     internal static ItemCreator OfflineItemCreator() =>

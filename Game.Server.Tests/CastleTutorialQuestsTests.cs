@@ -81,6 +81,7 @@ public class CastleTutorialQuestsTests
                 TestServices.OfflineBuildingCreator(),
                 TestServices.OfflineItemCreator(),
                 new ItemPackets(TestRules.Default),
+                new BuildQueuePackets(TimeProvider.System),
                 NullLogger<QuestFinishHandler>.Instance)
             .HandleAsync(Client(player), TestPacketHeader.For(Opcode.QuestFinish), new QuestFinishedReqMsg { TemplateId = questId })
             .AsTask();
