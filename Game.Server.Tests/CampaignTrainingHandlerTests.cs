@@ -25,17 +25,49 @@ public class CampaignTrainingHandlerTests
 
         var created = RoundTrip(Assert.IsType<RoomCreatedMsg>(sent[0].Message));
 
-        Assert.Equal(1, created.CreatedType);
-        Assert.Equal((2, 10001, 2, "Trilhas de Llane", 1), (created.Room.RoomId, created.Room.campaignId, created.Room.MasterId, created.Room.Name, created.Room.Capacity));
+        Assert.Equal((1, 10001), (created.CreatedType, created.Room.campaignId));
 
         var enter = RoundTrip(Assert.IsType<RoomEnterMsg>(sent[1].Message));
         var self = Assert.Single(enter.Players);
 
         Assert.Equal(1, enter.Result);
-        Assert.Equal((2, "Novato", 1, 2, 10001), (self.PlayerId, self.NickName, self.Grades, self.TemplateId, self.CampaignId));
-        Assert.Equal((29, 65, true), (self.CurPosX, self.CurPosY, self.OnlineState));
+        Assert.Equal((2, 2, "Novato", 1, 2, 2, 10001), (self.HeroId, self.PlayerId, self.NickName, self.Grades, self.TemplateId, self.ArmyId, self.CampaignId));
+        Assert.Equal((24, 66, true, 0), (self.CurPosX, self.CurPosY, self.OnlineState, self.HeadId));
         Assert.Equal(("", "", ""), (self.Arm, self.Cloth, self.FateSkills));
-        Assert.False(self.ShouldSerializeServerName());
+    }
+
+    [Fact]
+    public async Task SendsOnlyTheFieldsTheOriginalServerSends()
+    {
+        var session = new RecordingSession();
+
+        await HandleAsync(TestPlayers.Novato(session), (int)NoviceRequestType.TrainingCampaign);
+
+        var sent = session.Sent.ToArray();
+
+        Assert.Equal([1, 2], FieldNumbers(TestPackets.Serialize(Assert.IsType<RoomCreatedMsg>(sent[0].Message))));
+        Assert.Equal([2], FieldNumbers(TestPackets.Serialize(Assert.IsType<RoomCreatedMsg>(sent[0].Message).Room)));
+
+        var self = Assert.Single(Assert.IsType<RoomEnterMsg>(sent[1].Message).Players);
+        int[] absent = [1, 2, 4, 9, 32, 38, 44, 45];
+
+        Assert.Equal(Enumerable.Range(3, 41).Except(absent), FieldNumbers(TestPackets.Serialize(self)));
+    }
+
+    [Fact]
+    public async Task TheSecondMapRoomSkipsTheLoadingScreenAndStartsWhereTheOriginalDoes()
+    {
+        var session = new RecordingSession();
+        var player = TestPlayers.Novato(session);
+        player.Profile.SetNoviceProcess(15500);
+
+        await HandleAsync(player, (int)NoviceRequestType.TrainingCampaign);
+
+        var created = Assert.IsType<RoomCreatedMsg>(session.Sent.First().Message);
+        var self = Assert.Single(Assert.IsType<RoomEnterMsg>(session.Sent.Last().Message).Players);
+
+        Assert.Equal((3, 10002), (created.CreatedType, created.Room.campaignId));
+        Assert.Equal((70, 68), (self.CurPosX, self.CurPosY));
     }
 
     [Theory]
@@ -73,8 +105,30 @@ public class CampaignTrainingHandlerTests
         GameClient client = FakeClientFactory.Create();
         client.Player = player;
 
-        await new CampaignTrainingHandler(TestTemplates.Catalog(), TestRules.Default, NullLogger<CampaignTrainingHandler>.Instance)
+        await new CampaignTrainingHandler(TestRules.Default, NullLogger<CampaignTrainingHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.CampaignTraining), new NoviceReqMsgMsg { Type = type });
+    }
+
+    private static int[] FieldNumbers(byte[] body)
+    {
+        var fields = new List<int>();
+        var reader = ProtoReader.State.Create(new ReadOnlyMemory<byte>(body), null);
+
+        try
+        {
+            int field;
+            while ((field = reader.ReadFieldHeader()) > 0)
+            {
+                fields.Add(field);
+                reader.SkipField();
+            }
+        }
+        finally
+        {
+            reader.Dispose();
+        }
+
+        return [.. fields];
     }
 
     private static TMessage RoundTrip<TMessage>(TMessage message) =>

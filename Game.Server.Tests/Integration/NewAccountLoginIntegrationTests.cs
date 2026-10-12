@@ -72,7 +72,7 @@ public class NewAccountLoginIntegrationTests
             var room = Serializer.Deserialize<RoomCreatedMsg>(packets[^2].Body).Room;
             var self = Assert.Single(Serializer.Deserialize<RoomEnterMsg>(packets[^1].Body).Players);
 
-            Assert.Equal((10001, playerId), (room.campaignId, room.MasterId));
+            Assert.Equal(10001, room.campaignId);
             Assert.Equal((playerId, 6, 10001), (self.PlayerId, self.TemplateId, self.CampaignId));
         }
         finally

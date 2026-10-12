@@ -331,34 +331,40 @@
       "source": "15500 is the first step saved after the 5032 call back at node 15320 (newbie.xml:95-99); every earlier save (11300-15300) happens on 10001."
     },
     "firstMapStartX": {
-      "value": 29,
-      "status": "inferred",
+      "value": 24,
+      "status": "observed",
       "description": "Tile X where the player's army appears on the first map.",
-      "source": "Tutorial node 11010 (a45) walks the army from pixel (7, 1591) to (582, 1308); tiles are 20 pixels (CampaignMapModel.as:1188)."
+      "source": "Capture Records/2026-10-11/22-53-47 (new account through level 7): the 21 (RoomEnterMsg) of map 10001 puts the army at (24, 66)."
     },
     "firstMapStartY": {
-      "value": 65,
-      "status": "inferred",
+      "value": 66,
+      "status": "observed",
       "description": "Tile Y where the player's army appears on the first map.",
-      "source": "Same as firstMapStartX: 1308 / 20."
+      "source": "Capture Records/2026-10-11/22-53-47 (new account through level 7): the 21 (RoomEnterMsg) of map 10001 puts the army at (24, 66)."
     },
     "secondMapStartX": {
-      "value": 29,
-      "status": "choice",
+      "value": 70,
+      "status": "observed",
       "description": "Tile X where the player's army appears on the second map.",
-      "source": "Nothing in the client says where the army lands on 10002; node 16020 (a9) walks it to tile (63, 65)."
+      "source": "Capture Records/2026-10-11/22-53-47 (new account through level 7): the 21 (RoomEnterMsg) of map 10002 puts the army at (70, 68)."
     },
     "secondMapStartY": {
-      "value": 65,
-      "status": "choice",
+      "value": 68,
+      "status": "observed",
       "description": "Tile Y where the player's army appears on the second map.",
-      "source": "Same as secondMapStartX."
+      "source": "Capture Records/2026-10-11/22-53-47 (new account through level 7): the 21 (RoomEnterMsg) of map 10002 puts the army at (70, 68)."
     },
-    "roomCreatedType": {
+    "firstMapRoomCreatedType": {
       "value": 1,
-      "status": "choice",
-      "description": "RoomCreatedMsg.created_type of the training campaign room.",
-      "source": "The client only distinguishes 3 (no loading screen, BaseManager.as:1406); any other value shows the loading screen while the map loads."
+      "status": "observed",
+      "description": "RoomCreatedMsg.created_type of the room of the first training map.",
+      "source": "Capture Records/2026-10-11/22-53-47: the 125 of map 10001 has created_type 1 (the client shows the loading screen for anything but 3, BaseManager.as:1406)."
+    },
+    "secondMapRoomCreatedType": {
+      "value": 3,
+      "status": "observed",
+      "description": "RoomCreatedMsg.created_type of the room of the second training map.",
+      "source": "Capture Records/2026-10-11/22-53-47: the 125 of map 10002 has created_type 3 (no loading screen, BaseManager.as:1406)."
     }
   },
   "quests": {

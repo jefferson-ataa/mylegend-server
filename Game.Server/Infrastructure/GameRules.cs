@@ -101,7 +101,8 @@ public sealed record GameRules(
         Rule<int> FirstMapStartY,
         Rule<int> SecondMapStartX,
         Rule<int> SecondMapStartY,
-        Rule<int> RoomCreatedType);
+        Rule<int> FirstMapRoomCreatedType,
+        Rule<int> SecondMapRoomCreatedType);
 
     public sealed record ExperienceRules(Rule<bool> DiscardAtMaxLevel);
 
