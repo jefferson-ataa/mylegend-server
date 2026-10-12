@@ -1,6 +1,8 @@
 using System.Net;
 using Game.Server.Infrastructure;
+using Game.Server.Logic;
 using Game.Server.Packets.Sending;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Game.Server.Tests.TestSupport;
@@ -17,10 +19,25 @@ internal static class TestCampaignNodes
     {
         var armyPackets = new ArmyPackets(TestTemplates.Catalog(), TestRules.Default);
 
-        return new CampaignScriptPackets(
-            Default,
-            armyPackets,
-            new BattlePackets(armyPackets, TestTemplates.Catalog(), Settings),
-            NullLogger<CampaignScriptPackets>.Instance);
+        return new CampaignScriptPackets(Default, armyPackets, BattlePackets(armyPackets), NullLogger<CampaignScriptPackets>.Instance);
     }
+
+    internal static BattleRunner Runner(TimeProvider? clock = null)
+    {
+        var armyPackets = new ArmyPackets(TestTemplates.Catalog(), TestRules.Default);
+
+        return new BattleRunner(
+            BattlePackets(armyPackets),
+            armyPackets,
+            new PlayerPackets(TestTemplates.Catalog()),
+            ScriptPackets(),
+            TestTemplates.Catalog(),
+            TestRules.Default,
+            new ServiceCollection().BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(),
+            clock ?? TimeProvider.System,
+            NullLogger<BattleRunner>.Instance);
+    }
+
+    private static BattlePackets BattlePackets(ArmyPackets armyPackets) =>
+        new(armyPackets, TestTemplates.Catalog(), TestRules.Default, Settings);
 }

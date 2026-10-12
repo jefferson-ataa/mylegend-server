@@ -17,11 +17,11 @@ public sealed class CampaignScriptPackets(
     private const string CampaignScene = "CAMPAIGN_MAP_SCENE";
     private const string FlickerMovie = "FLICKER";
 
-    public void Send(GamePlayer player, int campDataId, IEnumerable<CampaignScripts.ScriptAction> actions)
+    public void Send(GamePlayer player, CampaignScripts.Node node, IEnumerable<CampaignScripts.ScriptAction> actions)
     {
         foreach (var action in actions)
         {
-            Send(player, campDataId, action);
+            Send(player, node, action);
         }
     }
 
@@ -40,7 +40,7 @@ public sealed class CampaignScriptPackets(
         });
     }
 
-    private void Send(GamePlayer player, int campDataId, CampaignScripts.ScriptAction action)
+    private void Send(GamePlayer player, CampaignScripts.Node node, CampaignScripts.ScriptAction action)
     {
         var campaign = player.Campaign;
 
@@ -92,11 +92,11 @@ public sealed class CampaignScriptPackets(
                 break;
 
             case CampaignActionType.Battle:
-                var fight = player.Battle.Start(campaign.MapId, campDataId, action);
+                var fight = player.Battle.Start(campaign.MapId, node, action);
                 _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Fighting));
                 _ = player.SendAsync(Opcode.CampaignNodeUpdate, new CampaignNodeUpdateMsg
                 {
-                    NodeId = NodeId(campaign.MapId, campDataId),
+                    NodeId = NodeId(campaign.MapId, node.CampDataId),
                     NodeState = (int)CampaignNodeState.Fighting,
                     UserId = player.PlayerId,
                     Param1 = 0,

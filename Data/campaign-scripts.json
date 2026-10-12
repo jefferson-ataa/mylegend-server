@@ -32,6 +32,36 @@
                 }
               ],
               "heroes": [],
+              "orders": [
+                {
+                  "frame": 100,
+                  "orderId": 20000,
+                  "isPassive": false,
+                  "livingId": 1,
+                  "sp": 2,
+                  "spAdded": 2,
+                  "frameNum": 36,
+                  "damages": [
+                    {
+                      "livingId": 2,
+                      "damageType": 6,
+                      "damageValue": 10,
+                      "leftValue": 0,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                }
+              ],
+              "overFrame": 188,
+              "overLivings": [
+                {
+                  "calcType": 3,
+                  "livingId": 1,
+                  "sp": 2
+                }
+              ],
               "gpBonus": 5
             }
           ]
@@ -84,6 +114,76 @@
                 }
               ],
               "heroes": [],
+              "orders": [
+                {
+                  "frame": 88,
+                  "orderId": 20711,
+                  "isPassive": false,
+                  "livingId": 1,
+                  "sp": 7,
+                  "spAdded": 5,
+                  "frameNum": 36,
+                  "damages": [
+                    {
+                      "livingId": 2,
+                      "damageType": 6,
+                      "damageValue": 31,
+                      "leftValue": 0,
+                      "extraData": 1,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                },
+                {
+                  "frame": 125,
+                  "orderId": 40081,
+                  "isPassive": false,
+                  "livingId": 3,
+                  "sp": 0,
+                  "spAdded": 0,
+                  "frameNum": 58,
+                  "damages": [
+                    {
+                      "livingId": 1,
+                      "damageType": 6,
+                      "damageValue": 9,
+                      "leftValue": 191,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                },
+                {
+                  "frame": 186,
+                  "orderId": 20000,
+                  "isPassive": false,
+                  "livingId": 1,
+                  "sp": 9,
+                  "spAdded": 2,
+                  "frameNum": 36,
+                  "damages": [
+                    {
+                      "livingId": 3,
+                      "damageType": 6,
+                      "damageValue": 6,
+                      "leftValue": 0,
+                      "extraData": 0,
+                      "parry": true,
+                      "order": 0
+                    }
+                  ]
+                }
+              ],
+              "overFrame": 274,
+              "overLivings": [
+                {
+                  "calcType": 3,
+                  "livingId": 1,
+                  "sp": 9
+                }
+              ],
               "gpBonus": 5
             }
           ]
@@ -317,6 +417,116 @@
                 }
               ],
               "heroes": [],
+              "orders": [
+                {
+                  "frame": 87,
+                  "orderId": 20711,
+                  "isPassive": false,
+                  "livingId": 1,
+                  "sp": 14,
+                  "spAdded": 5,
+                  "frameNum": 36,
+                  "damages": [
+                    {
+                      "livingId": 4,
+                      "damageType": 6,
+                      "damageValue": 22,
+                      "leftValue": 0,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                },
+                {
+                  "frame": 123,
+                  "orderId": 40081,
+                  "isPassive": false,
+                  "livingId": 2,
+                  "sp": 0,
+                  "spAdded": 0,
+                  "frameNum": 58,
+                  "damages": [
+                    {
+                      "livingId": 1,
+                      "damageType": 6,
+                      "damageValue": 6,
+                      "leftValue": 224,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                },
+                {
+                  "frame": 136,
+                  "orderId": 40081,
+                  "isPassive": false,
+                  "livingId": 3,
+                  "sp": 0,
+                  "spAdded": 0,
+                  "frameNum": 58,
+                  "damages": [
+                    {
+                      "livingId": 1,
+                      "damageType": 6,
+                      "damageValue": 5,
+                      "leftValue": 219,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                },
+                {
+                  "frame": 197,
+                  "orderId": 20000,
+                  "isPassive": false,
+                  "livingId": 1,
+                  "sp": 16,
+                  "spAdded": 2,
+                  "frameNum": 36,
+                  "damages": [
+                    {
+                      "livingId": 3,
+                      "damageType": 6,
+                      "damageValue": 16,
+                      "leftValue": 0,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                },
+                {
+                  "frame": 306,
+                  "orderId": 20711,
+                  "isPassive": false,
+                  "livingId": 1,
+                  "sp": 21,
+                  "spAdded": 5,
+                  "frameNum": 36,
+                  "damages": [
+                    {
+                      "livingId": 2,
+                      "damageType": 6,
+                      "damageValue": 36,
+                      "leftValue": 0,
+                      "extraData": 1,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                }
+              ],
+              "overFrame": 395,
+              "overLivings": [
+                {
+                  "calcType": 3,
+                  "livingId": 1,
+                  "sp": 21
+                }
+              ],
               "gpBonus": 10
             }
           ]
@@ -437,6 +647,110 @@
                     40180,
                     40181
                   ]
+                }
+              ],
+              "orders": [
+                {
+                  "frame": 99,
+                  "orderId": 20811,
+                  "isPassive": false,
+                  "livingId": 1,
+                  "sp": 11,
+                  "spAdded": -10,
+                  "frameNum": 36,
+                  "damages": [
+                    {
+                      "livingId": 3,
+                      "damageType": 6,
+                      "damageValue": 58,
+                      "leftValue": 0,
+                      "extraData": 1,
+                      "parry": false,
+                      "order": 0
+                    },
+                    {
+                      "livingId": 3,
+                      "damageType": 6,
+                      "damageValue": 57,
+                      "leftValue": 0,
+                      "extraData": 1,
+                      "parry": false,
+                      "order": 1
+                    }
+                  ]
+                },
+                {
+                  "frame": 136,
+                  "orderId": 40180,
+                  "isPassive": false,
+                  "livingId": 2,
+                  "sp": 0,
+                  "spAdded": 0,
+                  "frameNum": 31,
+                  "damages": [
+                    {
+                      "livingId": 1,
+                      "damageType": 6,
+                      "damageValue": 11,
+                      "leftValue": 249,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                },
+                {
+                  "frame": 148,
+                  "orderId": 40031,
+                  "isPassive": false,
+                  "livingId": 4,
+                  "sp": 0,
+                  "spAdded": 0,
+                  "frameNum": 62,
+                  "damages": [
+                    {
+                      "livingId": 1,
+                      "damageType": 6,
+                      "damageValue": 6,
+                      "leftValue": 243,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                },
+                {
+                  "frame": 221,
+                  "orderId": 20000,
+                  "isPassive": false,
+                  "livingId": 1,
+                  "sp": 13,
+                  "spAdded": 2,
+                  "frameNum": 36,
+                  "damages": [
+                    {
+                      "livingId": 4,
+                      "damageType": 6,
+                      "damageValue": 33,
+                      "leftValue": 0,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                }
+              ],
+              "overFrame": 307,
+              "overLivings": [
+                {
+                  "calcType": 3,
+                  "livingId": 1,
+                  "sp": 13
+                },
+                {
+                  "calcType": 3,
+                  "livingId": 2,
+                  "sp": 0
                 }
               ],
               "gpBonus": 21
@@ -601,6 +915,110 @@
                     40180,
                     40181
                   ]
+                }
+              ],
+              "orders": [
+                {
+                  "frame": 101,
+                  "orderId": 20811,
+                  "isPassive": false,
+                  "livingId": 1,
+                  "sp": 3,
+                  "spAdded": -10,
+                  "frameNum": 36,
+                  "damages": [
+                    {
+                      "livingId": 3,
+                      "damageType": 6,
+                      "damageValue": 61,
+                      "leftValue": 0,
+                      "extraData": 1,
+                      "parry": false,
+                      "order": 0
+                    },
+                    {
+                      "livingId": 3,
+                      "damageType": 6,
+                      "damageValue": 67,
+                      "leftValue": 0,
+                      "extraData": 1,
+                      "parry": false,
+                      "order": 1
+                    }
+                  ]
+                },
+                {
+                  "frame": 137,
+                  "orderId": 40180,
+                  "isPassive": false,
+                  "livingId": 2,
+                  "sp": 0,
+                  "spAdded": 0,
+                  "frameNum": 31,
+                  "damages": [
+                    {
+                      "livingId": 1,
+                      "damageType": 6,
+                      "damageValue": 8,
+                      "leftValue": 282,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                },
+                {
+                  "frame": 149,
+                  "orderId": 40095,
+                  "isPassive": false,
+                  "livingId": 4,
+                  "sp": 0,
+                  "spAdded": 0,
+                  "frameNum": 49,
+                  "damages": [
+                    {
+                      "livingId": 1,
+                      "damageType": 6,
+                      "damageValue": 4,
+                      "leftValue": 278,
+                      "extraData": 0,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                },
+                {
+                  "frame": 198,
+                  "orderId": 20000,
+                  "isPassive": false,
+                  "livingId": 1,
+                  "sp": 5,
+                  "spAdded": 2,
+                  "frameNum": 36,
+                  "damages": [
+                    {
+                      "livingId": 4,
+                      "damageType": 6,
+                      "damageValue": 58,
+                      "leftValue": 0,
+                      "extraData": 1,
+                      "parry": false,
+                      "order": 0
+                    }
+                  ]
+                }
+              ],
+              "overFrame": 284,
+              "overLivings": [
+                {
+                  "calcType": 3,
+                  "livingId": 1,
+                  "sp": 5
+                },
+                {
+                  "calcType": 3,
+                  "livingId": 2,
+                  "sp": 0
                 }
               ],
               "gpBonus": 120

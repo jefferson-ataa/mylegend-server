@@ -1,0 +1,120 @@
+using com.road.yishi.proto.army;
+using Game.Database.Templates;
+using Game.Server.Enums;
+using Game.Server.GameObjects;
+using Game.Server.Infrastructure;
+using Game.Server.Packets.Sending;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace Game.Server.Logic;
+
+public sealed class BattleRunner(
+    BattlePackets battlePackets,
+    ArmyPackets armyPackets,
+    PlayerPackets playerPackets,
+    CampaignScriptPackets scriptPackets,
+    TemplateCatalog templates,
+    GameRules rules,
+    IServiceScopeFactory scopes,
+    TimeProvider clock,
+    ILogger<BattleRunner> logger)
+{
+    private const double FramesPerSecond = 25;
+
+    public void Start(GamePlayer player, PlayerBattle.Fight fight)
+    {
+        fight.Loaded = true;
+        _ = player.SendAsync(Opcode.BattleStart, BattlePackets.Start(fight));
+
+        var startedAt = clock.GetLocalNow().DateTime;
+
+        foreach (var order in fight.Setup.Orders ?? [])
+        {
+            _ = player.SendAsync(Opcode.BattleAttack, BattlePackets.Order(fight, order, startedAt + FrameTime(order.Frame)));
+        }
+
+        _ = FinishLaterAsync(player, fight, FrameTime(fight.Setup.OverFrame));
+    }
+
+    internal async Task FinishAsync(GamePlayer player, PlayerBattle.Fight fight, CancellationToken cancellationToken)
+    {
+        var setup = fight.Setup;
+        var battle = player.Battle;
+
+        battle.End();
+        battle.HeroSp = setup.OverLivings?.FirstOrDefault(living => living.LivingId == setup.PlayerLivingId)?.Sp ?? battle.HeroSp;
+
+        var levels = player.Profile.GainExperience(templates, setup.GpBonus, rules.Experience.DiscardAtMaxLevel.Value);
+
+        _ = player.SendAsync(Opcode.BattleOver, BattlePackets.Over(fight));
+
+        if (setup.GpBonus > 0)
+        {
+            _ = player.SendAsync(Opcode.PlayerInfo, playerPackets.Experience(player));
+            _ = player.SendAsync(Opcode.ChatChannel, battlePackets.ExperienceGained(setup.GpBonus));
+        }
+
+        _ = player.SendAsync(Opcode.BattleReport, BattlePackets.Victory(fight));
+        _ = player.SendAsync(Opcode.ArmySerial, armyPackets.Serial(player));
+        _ = player.SendAsync(Opcode.ArmyPawnUpdated, new ArmyPawnUpdatedMsg());
+        _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Idle));
+        scriptPackets.OpenNode(player, fight.CampDataId, (int)CampaignNodeState.Destroyed);
+        _ = player.SendAsync(Opcode.CampaignArmy, ArmyPackets.CampaignPosition(player, (int)ArmyState.Idle));
+
+        var opened = fight.OnVictory.Where(action => action.Type == CampaignActionType.NodeState && player.Campaign.IsOn(fight.MapId));
+
+        foreach (var node in opened)
+        {
+            scriptPackets.OpenNode(player, node.CampDataId, node.State);
+        }
+
+        if (levels > 0)
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            var created = await scope.ServiceProvider.GetRequiredService<BuildingCreator>().CreateUnlockedByLevelAsync(player, cancellationToken);
+
+            if (created.Count > 0)
+            {
+                _ = player.SendAsync(Opcode.BuildingInfoList, BuildingPackets.Changed(player, created));
+            }
+        }
+
+        logger.LogInformation(
+            "Player {PlayerId} won battle {BattleId} on node {CampDataId} of map {MapId}: {Gp} GP ({Levels} levels up, now level {Grades})",
+            player.PlayerId,
+            fight.BattleId,
+            fight.CampDataId,
+            fight.MapId,
+            setup.GpBonus,
+            levels,
+            player.Profile.Grades);
+    }
+
+    private static TimeSpan FrameTime(int frame) => TimeSpan.FromSeconds(frame / FramesPerSecond);
+
+    private async Task FinishLaterAsync(GamePlayer player, PlayerBattle.Fight fight, TimeSpan delay)
+    {
+        try
+        {
+            await Task.Delay(delay, clock);
+            await player.Lock.WaitAsync();
+
+            try
+            {
+                if (player.Battle.Current == fight && player.Session is not null)
+                {
+                    await FinishAsync(player, fight, CancellationToken.None);
+                }
+            }
+            finally
+            {
+                player.Lock.Release();
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Could not finish battle {BattleId} of player {PlayerId}", fight.BattleId, player.PlayerId);
+        }
+    }
+}

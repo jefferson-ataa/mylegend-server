@@ -387,6 +387,12 @@
       "status": "inferred",
       "description": "When true, experience earned at the last level of the UpGradeTempInfo type 3 table (level 80) is dropped and gp stays at 0.",
       "source": "The client shows a full bar when there is no next level (PlayerExperenceView.as:122-126) and says nothing about what the original server kept (Docs/25)."
+    },
+    "gainedMessage": {
+      "value": "Experiência obtida {0}",
+      "status": "observed",
+      "description": "System chat line (83, channel 3) sent with the experience of a won battle; {0} is the amount, with a comma every three digits.",
+      "source": "Capture Records/2026-10-11/22-53-47: \"Experiência obtida 5\" after each training battle (#130) and \"Experiência obtida 3,000\" after a quest (#189). The text comes from the original server, not from the client."
     }
   },
   "hero": {

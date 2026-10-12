@@ -104,7 +104,7 @@ public sealed record GameRules(
         Rule<int> FirstMapRoomCreatedType,
         Rule<int> SecondMapRoomCreatedType);
 
-    public sealed record ExperienceRules(Rule<bool> DiscardAtMaxLevel);
+    public sealed record ExperienceRules(Rule<bool> DiscardAtMaxLevel, Rule<string> GainedMessage);
 
     public sealed record HeroRules(
         Rule<IReadOnlyList<HeroGrowth>> GrowthByJob,

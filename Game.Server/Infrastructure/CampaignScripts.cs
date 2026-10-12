@@ -78,7 +78,16 @@ public sealed class CampaignScripts
         int PlayerCastTime = 0,
         IReadOnlyList<BattleSoldier>? Soldiers = null,
         IReadOnlyList<BattleHero>? Heroes = null,
+        IReadOnlyList<BattleOrder>? Orders = null,
+        int OverFrame = 0,
+        IReadOnlyList<OverLiving>? OverLivings = null,
         int GpBonus = 0);
+
+    public sealed record BattleOrder(int Frame, int OrderId, bool IsPassive, int LivingId, int Sp, int SpAdded, int FrameNum, IReadOnlyList<BattleDamage> Damages);
+
+    public sealed record BattleDamage(int LivingId, int DamageType, int DamageValue, int LeftValue, int ExtraData, bool Parry, int Order);
+
+    public sealed record OverLiving(int CalcType, int LivingId, int Sp);
 
     public sealed record BattleSoldier(int LivingId, int TempId, int Type, int Side, int Pos, int Hp, int CastTime, IReadOnlyList<int> SkillIds);
 

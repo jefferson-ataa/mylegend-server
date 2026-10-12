@@ -32,7 +32,7 @@ public sealed class CampaignArriveHandler(
 
         if (campaign.TakeStep(node, CampaignTrigger.Arrive) is { } step)
         {
-            scriptPackets.Send(player, node.CampDataId, step.Actions);
+            scriptPackets.Send(player, node, step.Actions);
         }
 
         return ValueTask.CompletedTask;

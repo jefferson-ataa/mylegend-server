@@ -72,10 +72,10 @@ public class BattleStartTests
         await LoadOverAsync(player, battleId);
         await LoadOverAsync(player, battleId);
 
-        var (opcode, message) = Assert.Single(session.Sent);
-        var start = Assert.IsType<BattleStartMsg>(message);
+        Assert.Equal([Opcode.BattleStart, Opcode.BattleAttack], session.Sent.Select(sent => sent.Opcode));
 
-        Assert.Equal(Opcode.BattleStart, opcode);
+        var start = Assert.IsType<BattleStartMsg>(session.Sent.First().Message);
+
         Assert.Equal((0, 6, 60000), (start.Frame, start.mainType, start.CountDown));
     }
 
@@ -112,7 +112,7 @@ public class BattleStartTests
         GameClient client = FakeClientFactory.Create();
         client.Player = player;
 
-        await new BattleLoadOverHandler(NullLogger<BattleLoadOverHandler>.Instance)
+        await new BattleLoadOverHandler(TestCampaignNodes.Runner(new NeverTimeProvider()), NullLogger<BattleLoadOverHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.BattleLoadOver), new LoadOverMsg { ArmyId = player.PlayerId, BattleId = battleId });
     }
 }

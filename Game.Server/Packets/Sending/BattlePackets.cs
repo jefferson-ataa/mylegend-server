@@ -1,4 +1,6 @@
+using System.Globalization;
 using com.road.yishi.proto.battle;
+using com.road.yishi.proto.chat;
 using Game.Database.Templates;
 using Game.Database.Templates.Entities;
 using Game.Server.GameObjects;
@@ -6,12 +8,16 @@ using Game.Server.Infrastructure;
 
 namespace Game.Server.Packets.Sending;
 
-public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templates, ServerSettings settings)
+public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templates, GameRules rules, ServerSettings settings)
 {
     private const int PlayerSide = 1;
     private const int PlayerHeroType = 1;
     private const int AttackModel = 2;
     private const int StartCountDown = 60000;
+    private const int VictoryResult = 1;
+    private const int CampaignBattleScene = 3;
+    private const int SystemChatChannel = 3;
+    private const string AttackMillisFormat = "yyyy-MM-dd HH:mm:ss";
 
     public BattlePrepareMsg Prepare(GamePlayer player, PlayerBattle.Fight fight)
     {
@@ -96,6 +102,68 @@ public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templ
         Frame = 0,
         mainType = fight.Setup.BattleType,
         CountDown = StartCountDown,
+    };
+
+    public static AttackOrderMsg Order(PlayerBattle.Fight fight, CampaignScripts.BattleOrder order, DateTime executesAt)
+    {
+        var attack = new AttackOrderMsg
+        {
+            BattleId = fight.BattleId,
+            Frame = order.Frame,
+            OrderId = order.OrderId,
+            IsPassive = order.IsPassive,
+            LivingId = order.LivingId,
+            Sp = order.Sp,
+            SpAdded = order.SpAdded,
+            ExecFrame = order.Frame,
+            FrameNum = order.FrameNum,
+            AttackMillis = executesAt.ToString(AttackMillisFormat, CultureInfo.InvariantCulture),
+            Awake = 0,
+        };
+
+        attack.Damages.AddRange(order.Damages.Select(damage => new DamageMsg
+        {
+            LivingId = damage.LivingId,
+            DamageType = damage.DamageType,
+            HasIcon = false,
+            DamageValue = damage.DamageValue,
+            LeftValue = damage.LeftValue,
+            ExtraData = damage.ExtraData,
+            Parry = damage.Parry,
+            Order = damage.Order,
+            HpLimit = 0,
+            ResistValue = 0,
+            ResistType = 0,
+        }));
+
+        return attack;
+    }
+
+    public static PrepareOverMsg Over(PlayerBattle.Fight fight)
+    {
+        var over = new PrepareOverMsg { Frame = fight.Setup.OverFrame };
+
+        over.PrepareOverLivings.AddRange((fight.Setup.OverLivings ?? [])
+            .Select(living => new PrepareOverLivingMsg { CalcType = living.CalcType, LivingId = living.LivingId, Sp = living.Sp }));
+
+        return over;
+    }
+
+    public static BattleReportMsg Victory(PlayerBattle.Fight fight) => new()
+    {
+        BattleResult = VictoryResult,
+        StrategyBonus = 0,
+        GpBonus = fight.Setup.GpBonus,
+        BattleScene = CampaignBattleScene,
+        FailCount = 0,
+        GoldBonus = 0,
+        PetGpBonus = 0,
+    };
+
+    public ChatChannelMsg ExperienceGained(int experience) => new()
+    {
+        Channel = SystemChatChannel,
+        EncodeMsg = string.Format(CultureInfo.InvariantCulture, rules.Experience.GainedMessage.Value, experience.ToString("#,0", CultureInfo.InvariantCulture)),
     };
 
     private static HeroMsg Hero(

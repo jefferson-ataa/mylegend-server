@@ -8,16 +8,21 @@ public sealed class PlayerBattle
 
     public int HeroSp { get; set; }
 
-    public Fight Start(int mapId, int campDataId, CampaignScripts.ScriptAction setup)
+    public Fight Start(int mapId, CampaignScripts.Node node, CampaignScripts.ScriptAction setup)
     {
-        Current = new Fight(Guid.NewGuid().ToString(), mapId, campDataId, setup);
+        Current = new Fight(Guid.NewGuid().ToString(), mapId, node.CampDataId, setup, node.OnVictory);
 
         return Current;
     }
 
     public void End() => Current = null;
 
-    public sealed record Fight(string BattleId, int MapId, int CampDataId, CampaignScripts.ScriptAction Setup)
+    public sealed record Fight(
+        string BattleId,
+        int MapId,
+        int CampDataId,
+        CampaignScripts.ScriptAction Setup,
+        IReadOnlyList<CampaignScripts.ScriptAction> OnVictory)
     {
         public bool Loaded { get; set; }
     }

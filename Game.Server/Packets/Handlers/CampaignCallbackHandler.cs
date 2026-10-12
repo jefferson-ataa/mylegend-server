@@ -33,7 +33,7 @@ public sealed class CampaignCallbackHandler(
             return ValueTask.CompletedTask;
         }
 
-        scriptPackets.Send(player, node.CampDataId, step.Actions);
+        scriptPackets.Send(player, node, step.Actions);
 
         return ValueTask.CompletedTask;
     }
