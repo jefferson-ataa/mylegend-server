@@ -23,6 +23,17 @@ public class PlayerCastleTests
         Assert.Equal((440, 10000, 900), (castle.GoldYield, castle.GoldMax, castle.MaxPopulation));
     }
 
+    [Fact]
+    public void TheRefineryAddsItsProductionToTheTownHalls()
+    {
+        var castle = Castle(gold: 4848);
+        var withRefinery = new PlayerBuildings([.. CaptureBuildings.All, new PlayerBuildings.Building(5301, 10101, 0, 0)]);
+
+        castle.UpdateGold(TestTemplates.Catalog(), TestRules.Default.Gold, withRefinery, Start);
+
+        Assert.Equal(440 + 140, castle.GoldYield);
+    }
+
     [Theory]
     [InlineData(true, 450000)]
     [InlineData(false, 10000)]
