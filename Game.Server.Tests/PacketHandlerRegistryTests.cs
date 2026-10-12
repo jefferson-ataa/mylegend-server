@@ -9,8 +9,8 @@ namespace Game.Server.Tests;
 public class PacketHandlerRegistryTests
 {
     [Theory]
-    [InlineData(false, new[] { Opcode.LoginGateway, Opcode.LoginLoadReq, Opcode.PlayerClientState, Opcode.CastleUpdateReq, Opcode.BuildingUpgrade, Opcode.LoadBuildOrderReq, Opcode.PlayerNovice, Opcode.BuildingInit, Opcode.CampaignTraining, Opcode.CampaignMove, Opcode.CampaignArrive, Opcode.CampaignCallback, Opcode.BattleLoadOver, Opcode.QuestAdd, Opcode.QuestFinish, Opcode.OuterCityPhysics, Opcode.OuterCityArmies })]
-    [InlineData(true, new[] { Opcode.LoginGateway, Opcode.LoginLoadReq, Opcode.PlayerClientState, Opcode.CastleUpdateReq, Opcode.BuildingUpgrade, Opcode.LoadBuildOrderReq, Opcode.PlayerNovice, Opcode.BuildingInit, Opcode.CampaignTraining, Opcode.CampaignMove, Opcode.CampaignArrive, Opcode.CampaignCallback, Opcode.BattleLoadOver, Opcode.QuestAdd, Opcode.QuestFinish, Opcode.OuterCityPhysics, Opcode.OuterCityArmies })]
+    [InlineData(false, new[] { Opcode.LoginGateway, Opcode.LoginLoadReq, Opcode.PlayerClientState, Opcode.CastleUpdateReq, Opcode.BuildingUpgrade, Opcode.LoadBuildOrderReq, Opcode.PlayerNovice, Opcode.BuildingInit, Opcode.CampaignTraining, Opcode.CampaignMove, Opcode.CampaignArrive, Opcode.CampaignCallback, Opcode.BattleLoadOver, Opcode.BattlePause, Opcode.BattleResume, Opcode.BattleUseSkill, Opcode.QuestAdd, Opcode.QuestFinish, Opcode.OuterCityPhysics, Opcode.OuterCityArmies })]
+    [InlineData(true, new[] { Opcode.LoginGateway, Opcode.LoginLoadReq, Opcode.PlayerClientState, Opcode.CastleUpdateReq, Opcode.BuildingUpgrade, Opcode.LoadBuildOrderReq, Opcode.PlayerNovice, Opcode.BuildingInit, Opcode.CampaignTraining, Opcode.CampaignMove, Opcode.CampaignArrive, Opcode.CampaignCallback, Opcode.BattleLoadOver, Opcode.BattlePause, Opcode.BattleResume, Opcode.BattleUseSkill, Opcode.QuestAdd, Opcode.QuestFinish, Opcode.OuterCityPhysics, Opcode.OuterCityArmies })]
     public void RegistersTheHandlersOfTheServerAssembly(bool fakeModeEnabled, Opcode[] expected)
     {
         var registry = TestServices.CreateRegistry(fakeModeEnabled: fakeModeEnabled);

@@ -17,6 +17,9 @@ public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templ
     private const int VictoryResult = 1;
     private const int CampaignBattleScene = 3;
     private const int SystemChatChannel = 3;
+    private const int StoppedByUser = 1;
+    private const int SkillAccepted = 0;
+    private const int SkillRefused = 1;
     private const string AttackMillisFormat = "yyyy-MM-dd HH:mm:ss";
 
     public BattlePrepareMsg Prepare(GamePlayer player, PlayerBattle.Fight fight)
@@ -137,6 +140,28 @@ public sealed class BattlePackets(ArmyPackets armyPackets, TemplateCatalog templ
         }));
 
         return attack;
+    }
+
+    public static UserStopMsg Stopped() => new() { Type = StoppedByUser, Order = 0 };
+
+    public static HeroOrderMsg SkillOrdered(PlayerBattle.Fight fight, int livingId, int skillId, CampaignScripts.BattleOrder? order)
+    {
+        var ordered = new HeroOrderMsg
+        {
+            BattleId = fight.BattleId,
+            HeroIndexId = livingId,
+            SkillId = skillId,
+            Result = order is null ? SkillRefused : SkillAccepted,
+            CastTime = 0,
+            QteTime = 0,
+        };
+
+        if (order is not null)
+        {
+            ordered.TargetIndexs = [.. order.Damages.Select(damage => damage.LivingId)];
+        }
+
+        return ordered;
     }
 
     public static PrepareOverMsg Over(PlayerBattle.Fight fight)

@@ -20,11 +20,55 @@ public sealed class BattleRunner(
     TimeProvider clock,
     ILogger<BattleRunner> logger)
 {
-    private const double FramesPerSecond = 25;
-
     public void Start(GamePlayer player, PlayerBattle.Fight fight)
     {
         fight.Loaded = true;
+
+        if (!fight.Paused)
+        {
+            Run(player, fight);
+        }
+    }
+
+    public void Pause(GamePlayer player, PlayerBattle.Fight fight)
+    {
+        fight.Paused = true;
+        fight.StopClock(clock.GetUtcNow());
+        _ = player.SendAsync(Opcode.BattleStop, BattlePackets.Stopped());
+    }
+
+    public void Resume(GamePlayer player, PlayerBattle.Fight fight)
+    {
+        if (!fight.Paused)
+        {
+            return;
+        }
+
+        fight.Paused = false;
+
+        if (!fight.Loaded)
+        {
+            return;
+        }
+
+        if (!fight.Started)
+        {
+            Run(player, fight);
+            return;
+        }
+
+        _ = FinishLaterAsync(player, fight, FrameTime(fight.FramesLeft), fight.StartClock(clock.GetUtcNow()));
+    }
+
+    public void UseSkill(GamePlayer player, PlayerBattle.Fight fight, int livingId, int skillId)
+    {
+        var order = fight.TakeSkillOrder(livingId, skillId);
+
+        _ = player.SendAsync(Opcode.BattleSkill, BattlePackets.SkillOrdered(fight, livingId, skillId, order));
+    }
+
+    private void Run(GamePlayer player, PlayerBattle.Fight fight)
+    {
         _ = player.SendAsync(Opcode.BattleStart, BattlePackets.Start(fight));
 
         var startedAt = clock.GetLocalNow().DateTime;
@@ -34,7 +78,7 @@ public sealed class BattleRunner(
             _ = player.SendAsync(Opcode.BattleAttack, BattlePackets.Order(fight, order, startedAt + FrameTime(order.Frame)));
         }
 
-        _ = FinishLaterAsync(player, fight, FrameTime(fight.Setup.OverFrame));
+        _ = FinishLaterAsync(player, fight, FrameTime(fight.FramesLeft), fight.StartClock(clock.GetUtcNow()));
     }
 
     internal async Task FinishAsync(GamePlayer player, PlayerBattle.Fight fight, CancellationToken cancellationToken)
@@ -91,18 +135,18 @@ public sealed class BattleRunner(
             player.Profile.Grades);
     }
 
-    private static TimeSpan FrameTime(int frame) => TimeSpan.FromSeconds(frame / FramesPerSecond);
+    private static TimeSpan FrameTime(double frames) => TimeSpan.FromSeconds(frames / PlayerBattle.Fight.FramesPerSecond);
 
-    private async Task FinishLaterAsync(GamePlayer player, PlayerBattle.Fight fight, TimeSpan delay)
+    private async Task FinishLaterAsync(GamePlayer player, PlayerBattle.Fight fight, TimeSpan delay, CancellationToken stopped)
     {
         try
         {
-            await Task.Delay(delay, clock);
-            await player.Lock.WaitAsync();
+            await Task.Delay(delay, clock, stopped);
+            await player.Lock.WaitAsync(stopped);
 
             try
             {
-                if (player.Battle.Current == fight && player.Session is not null)
+                if (player.Battle.Current == fight && !fight.Paused && player.Session is not null)
                 {
                     await FinishAsync(player, fight, CancellationToken.None);
                 }
@@ -111,6 +155,9 @@ public sealed class BattleRunner(
             {
                 player.Lock.Release();
             }
+        }
+        catch (OperationCanceledException) when (stopped.IsCancellationRequested)
+        {
         }
         catch (Exception ex)
         {
