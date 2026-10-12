@@ -310,6 +310,12 @@ namespace Game.Database.Users.Migrations
                     b.Property<int>("AccountId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime>("AlchemyAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("AlchemyCount")
+                        .HasColumnType("int");
+
                     b.Property<int>("Camp")
                         .HasColumnType("int");
 

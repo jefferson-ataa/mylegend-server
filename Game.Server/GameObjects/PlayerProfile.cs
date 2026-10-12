@@ -23,7 +23,9 @@ public sealed class PlayerProfile(
     int weary = 0,
     DateTime wearyRechargedAt = default,
     int wearyLimit = 0,
-    DateTime taxedAt = default) : PlayerComponent
+    DateTime taxedAt = default,
+    int alchemyCount = 0,
+    DateTime alchemyAt = default) : PlayerComponent
 {
     public string NickName { get; } = nickName;
 
@@ -54,6 +56,10 @@ public sealed class PlayerProfile(
     public int WearyLimit { get; private set; } = wearyLimit;
 
     public DateTime TaxedAt { get; private set; } = taxedAt;
+
+    public int AlchemyCount { get; private set; } = alchemyCount;
+
+    public DateTime AlchemyAt { get; private set; } = alchemyAt;
 
     public int NoviceProcess { get; private set; } = noviceProcess;
 
@@ -118,6 +124,16 @@ public sealed class PlayerProfile(
 
     public bool TaxesResetSince(DateTime localNow, int hour) =>
         TaxedAt == default || LastRecharge(localNow, hour) > LastRecharge(TaxedAt, hour);
+
+    public int AlchemiesToday(DateTime localNow, int hour) =>
+        AlchemyAt == default || LastRecharge(localNow, hour) > LastRecharge(AlchemyAt, hour) ? 0 : AlchemyCount;
+
+    public void Transmute(DateTime localNow, int hour)
+    {
+        AlchemyCount = AlchemiesToday(localNow, hour) + 1;
+        AlchemyAt = localNow;
+        Changed();
+    }
 
     public void Tax(DateTime localNow)
     {

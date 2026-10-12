@@ -60,6 +60,7 @@ internal sealed class TestUserDatabase : IAsyncDisposable
             .AddSingleton(new FakeModeSettings(false))
             .AddSingleton<BuildQueuePackets>()
             .AddSingleton<QuestPackets>()
+            .AddSingleton<AlchemyPackets>()
             .AddSingleton<CampaignScriptPackets>()
             .AddSingleton<CampaignPackets>()
             .AddSingleton<BattlePackets>()

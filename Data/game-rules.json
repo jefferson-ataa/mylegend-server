@@ -830,5 +830,55 @@
       "description": "When true, the tax gold stops at the castle gold_max, as quest rewards do.",
       "source": "No capture of a tax collection; same choice as quests.rewardGoldCappedByMax."
     }
+  },
+  "alchemy": {
+    "minPlayerLevel": {
+      "value": 14,
+      "status": "inferred",
+      "description": "Player level from which the server answers the alchemy (8320/8321 -> 4224).",
+      "source": "The client asks for the alchemy on reaching level 14 and shows its button only from level 14 (Decs/2(Legend.swf)/scripts/ui/maintoolbar/MainToolBar.as:755-758; ui/toptoolbar/TopToolsBar.as:772, 2200); in the capture 22-53-47 the original server did not answer the 8320 at level 1."
+    },
+    "dailyCount": {
+      "value": 20,
+      "status": "inferred",
+      "description": "Alchemies a player without VIP can do per game day (remainCount of the 4224).",
+      "source": "Not in the client nor in the XML. The sister refining of the soul has RefiningSoul_Count = 20 in ConfigInfo, and the VIP prerogative type 8 (more alchemies) only adds 20/40/70/100 from VIP 6 (VipPrerogativeTempInfo), so the base is guessed at 20."
+    },
+    "diamondsPerUse": {
+      "value": 2,
+      "status": "inferred",
+      "description": "An alchemy costs (luckyCount + 1) x diamondsPerUse diamonds (not bound), up to maxDiamonds.",
+      "source": "Client price shown and checked against point before the 8321 (Decs/11/scripts/alchemy/AlchemyFrame.as:118-125, 147-160)."
+    },
+    "maxDiamonds": {
+      "value": 50,
+      "status": "inferred",
+      "description": "Most diamonds one alchemy can cost.",
+      "source": "Client cap of the price (Decs/11/scripts/alchemy/AlchemyFrame.as:118-125, 147-160)."
+    },
+    "townHallMultiplier": {
+      "value": 10,
+      "status": "inferred",
+      "description": "Gold of an alchemy per point of the Prefeitura (901) template Property1.",
+      "source": "Gold the client promises in the frame (Decs/11/scripts/alchemy/AlchemyFrame.as:106-117; alchemy.AlchemyFrame.describe: the more the Prefeitura and the Refinaria produce, the more gold)."
+    },
+    "refineryMultiplier": {
+      "value": 5,
+      "status": "inferred",
+      "description": "Gold of an alchemy per point of the Refinaria (101) template Property1.",
+      "source": "Gold the client promises in the frame (Decs/11/scripts/alchemy/AlchemyFrame.as:106-117)."
+    },
+    "resetHour": {
+      "value": 5,
+      "status": "inferred",
+      "description": "Server local hour from which the alchemies of the day go back to 0.",
+      "source": "Not in the client; the energy, the taxes and the daily quests all turn at 05:00 (taxes.resetHour, quests.repeatResetHour)."
+    },
+    "goldCappedByMax": {
+      "value": true,
+      "status": "inferred",
+      "description": "When true, the alchemy gold stops at the castle gold_max, as taxes and quest rewards do.",
+      "source": "No capture of an alchemy; same choice as taxes.goldCappedByMax."
+    }
   }
 }

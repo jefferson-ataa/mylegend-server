@@ -38,6 +38,10 @@ public sealed class Player
 
     public DateTime TaxedAt { get; set; }
 
+    public int AlchemyCount { get; set; }
+
+    public DateTime AlchemyAt { get; set; }
+
     public int NoviceProcess { get; set; }
 
     public byte[] QuestSite { get; set; } = [];

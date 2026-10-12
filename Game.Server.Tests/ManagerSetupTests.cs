@@ -8,6 +8,7 @@ using Game.Server.GameObjects;
 using Game.Server.Network;
 using Game.Server.Packets.Dispatch;
 using Game.Server.Packets.Handlers;
+using Game.Server.Packets.Sending;
 using Game.Server.Tests.TestSupport;
 using Microsoft.Extensions.Logging.Abstractions;
 using ProtoBuf;
@@ -47,11 +48,11 @@ public class ManagerSetupTests
     }
 
     [Fact]
-    public async Task TheAlchemyTheSoulRefiningAndTheDayGuideGetNoAnswer()
+    public async Task BelowLevelFourteenTheAlchemyTheSoulRefiningAndTheDayGuideGetNoAnswer()
     {
         var (player, session) = NewPlayer();
 
-        await new LuckyRefreshHandler(NullLogger<LuckyRefreshHandler>.Instance).HandleAsync(Client(player), TestPacketHeader.For(Opcode.LuckyRefresh), new EmptyMessage());
+        await new LuckyRefreshHandler(TestRules.Default, new AlchemyPackets(TestRules.Default, TimeProvider.System), NullLogger<LuckyRefreshHandler>.Instance).HandleAsync(Client(player), TestPacketHeader.For(Opcode.LuckyRefresh), new EmptyMessage());
         await new RefiningSoulRefreshHandler(NullLogger<RefiningSoulRefreshHandler>.Instance).HandleAsync(Client(player), TestPacketHeader.For(Opcode.RefiningSoulRefresh), new EmptyMessage());
         await new LeedClientHandler(NullLogger<LeedClientHandler>.Instance).HandleAsync(Client(player), TestPacketHeader.For(Opcode.LeedClient), new ClientReqMsg { TemplateId = 1 });
 

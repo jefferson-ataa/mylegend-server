@@ -106,6 +106,8 @@ public enum Opcode : ushort
     ShopHasBought = 4145,
     MountAvatarListed = 4427,
     FashionBook = 4542,
+    LuckySwap = 8321,
+    LuckyRefreshed = 4224,
 
     PlayerNovice = 5017,
     QuestUpdated = 112,
