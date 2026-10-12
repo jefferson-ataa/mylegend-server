@@ -4,6 +4,7 @@ using Game.Server.Enums;
 using Game.Server.Network;
 using Game.Server.Packets.Handlers;
 using Game.Server.Tests.TestSupport;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -12,14 +13,27 @@ namespace Game.Server.Tests.Integration;
 public class OuterCityIntegrationTests
 {
     [SqlServerFact]
-    public async Task TheRequestedScreensCarryTheOwnCastleAndTheNeighbours()
+    public async Task EachPlayerSeesOnlyTheCastlesOfTheirOwnMap()
     {
         await using var database = await TestUserDatabase.CreateAsync();
         var playerId = await database.CreatePlayerAsync("Heroi");
         var neighbourId = await database.CreatePlayerAsync("Vizinho");
         var player = (await database.Loads.LoadAsync(playerId, CancellationToken.None))!;
-        var session = new RecordingSession();
-        player.Bind(session);
+        player.Bind(new RecordingSession());
+
+        var alone = await RequestAsync(database, player, "0_0,0_1");
+
+        Assert.Equal(100000000 + playerId, player.Castle.MapId);
+        Assert.Equal([playerId], alone.BaseCastles.Select(castle => castle.OccupyPlayerId));
+
+        await database.WithDatabaseAsync(async db =>
+        {
+            var castle = await db.Castles.SingleAsync(castle => castle.PlayerId == neighbourId);
+            castle.MapId = player.Castle.MapId;
+            castle.PosX = 30;
+            await db.SaveChangesAsync();
+            return 0;
+        });
 
         var near = await RequestAsync(database, player, "0_0,0_1");
         var far = await RequestAsync(database, player, "3_3");

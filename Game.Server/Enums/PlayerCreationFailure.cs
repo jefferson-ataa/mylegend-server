@@ -5,5 +5,4 @@ public enum PlayerCreationFailure
     InvalidUserName,
     InvalidNickName,
     NickNameTaken,
-    NoFreeCastlePosition,
 }

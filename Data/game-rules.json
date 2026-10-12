@@ -106,22 +106,22 @@
       "description": "First bytes of the quest bit mask of a new player, in hex; the rest of the 255 bytes are zero.",
       "source": "Copied from the capture of 2026-10-11, an account that already finished some quests."
     },
-    "castleMapId": {
-      "value": 100000031,
-      "status": "observed",
-      "description": "World map of a new castle.",
-      "source": "Capture of 2026-10-11."
+    "castleMapBase": {
+      "value": 100000000,
+      "status": "inferred",
+      "description": "Each player has an outer city map of their own: castleMapBase + player id, with the castle always at (castleOriginX, castleOriginY). Maps above 100000 are drawn with template 100.",
+      "source": "Captures: the new account of Records/2026-10-11/22-53-47 is on map 100000037 and the account of Docs/14 on 100000031, both with the castle at (26, 46), which the tutorial expects fixed (node 18610, a51). The original numbers instances 100000000 + n; the server uses the player id as n."
     },
     "castleOriginX": {
       "value": 26,
       "status": "observed",
-      "description": "X of the first position tried for a new castle; the allocator searches outwards from it.",
+      "description": "X of every castle on its own outer city map (castleMapBase + player id).",
       "source": "Captures of 2026-09-20 and 2026-10-11: castle at (26, 46)."
     },
     "castleOriginY": {
       "value": 46,
       "status": "observed",
-      "description": "Y of the first position tried for a new castle.",
+      "description": "Y of every castle on its own outer city map (castleMapBase + player id).",
       "source": "Captures of 2026-09-20 and 2026-10-11: castle at (26, 46)."
     },
     "castleType": {
@@ -232,22 +232,22 @@
       "description": "First bytes of the quest bit mask of a fresh account, in hex; the rest of the 255 bytes are zero.",
       "source": "No quest is finished before the training campaign."
     },
-    "castleMapId": {
-      "value": 100000031,
-      "status": "observed",
-      "description": "World map of a new castle.",
-      "source": "Capture of 2026-10-11."
+    "castleMapBase": {
+      "value": 100000000,
+      "status": "inferred",
+      "description": "Each player has an outer city map of their own: castleMapBase + player id, with the castle always at (castleOriginX, castleOriginY). Maps above 100000 are drawn with template 100.",
+      "source": "Captures: the new account of Records/2026-10-11/22-53-47 is on map 100000037 and the account of Docs/14 on 100000031, both with the castle at (26, 46), which the tutorial expects fixed (node 18610, a51). The original numbers instances 100000000 + n; the server uses the player id as n."
     },
     "castleOriginX": {
       "value": 26,
       "status": "observed",
-      "description": "X of the first position tried for a new castle; the allocator searches outwards from it.",
+      "description": "X of every castle on its own outer city map (castleMapBase + player id).",
       "source": "Captures of 2026-09-20 and 2026-10-11: castle at (26, 46)."
     },
     "castleOriginY": {
       "value": 46,
       "status": "observed",
-      "description": "Y of the first position tried for a new castle.",
+      "description": "Y of every castle on its own outer city map (castleMapBase + player id).",
       "source": "Captures of 2026-09-20 and 2026-10-11: castle at (26, 46)."
     },
     "castleType": {

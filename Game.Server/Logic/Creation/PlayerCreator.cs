@@ -44,18 +44,20 @@ public sealed class PlayerCreator(
             return PlayerCreationResult.Failed(PlayerCreationFailure.NickNameTaken);
         }
 
-        if (await FindFreeCastlePositionAsync(kit, cancellationToken) is not { } position)
-        {
-            return PlayerCreationResult.Failed(PlayerCreationFailure.NoFreeCastlePosition);
-        }
-
         var account = await database.Accounts.FirstOrDefaultAsync(existing => existing.UserName == userName, cancellationToken)
             ?? database.Accounts.Add(new Account { UserName = userName }).Entity;
 
-        var player = Build(kit, account, nickName, position, clock.GetUtcNow().UtcDateTime);
+        var now = clock.GetUtcNow().UtcDateTime;
+        var player = Build(kit, account, nickName, now);
+
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
 
         database.Players.Add(player);
         await database.SaveChangesAsync(cancellationToken);
+
+        player.Castle = NewCastle(kit, nickName, player.Id, now);
+        await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         logger.LogInformation(
             "Created player {PlayerId} '{NickName}' for account '{UserName}' at novice {NoviceProcess} with castle at {MapId} ({PosX}, {PosY})",
@@ -63,11 +65,11 @@ public sealed class PlayerCreator(
             nickName,
             userName,
             kit.NoviceProcess.Value,
-            kit.CastleMapId.Value,
-            position.PosX,
-            position.PosY);
+            player.Castle.MapId,
+            player.Castle.PosX,
+            player.Castle.PosY);
 
-        return new PlayerCreationResult(null, player.Id, position.PosX, position.PosY);
+        return new PlayerCreationResult(null, player.Id, player.Castle.PosX, player.Castle.PosY);
     }
 
     public async Task CompleteAsync(int playerId, GameRules.StarterKitRules kit, CancellationToken cancellationToken)
@@ -88,31 +90,25 @@ public sealed class PlayerCreator(
 
         if (player.Castle is null)
         {
-            if (await FindFreeCastlePositionAsync(kit, cancellationToken) is not { } position)
-            {
-                logger.LogWarning("No free castle position on map {MapId} for player {PlayerId}", kit.CastleMapId.Value, playerId);
-                return;
-            }
-
             ValidateBuildings(kit);
 
             var now = clock.GetUtcNow().UtcDateTime;
-            player.Castle = NewCastle(kit, player.NickName, position, now);
+            player.Castle = NewCastle(kit, player.NickName, playerId, now);
             player.BuildOrders.AddRange(NewBuildOrders(kit, now));
 
             logger.LogInformation(
                 "Gave player {PlayerId} '{NickName}' a castle at {MapId} ({PosX}, {PosY}) on the first login",
                 playerId,
                 player.NickName,
-                kit.CastleMapId.Value,
-                position.PosX,
-                position.PosY);
+                player.Castle.MapId,
+                player.Castle.PosX,
+                player.Castle.PosY);
         }
 
         await database.SaveChangesAsync(cancellationToken);
     }
 
-    internal Player Build(GameRules.StarterKitRules kit, Account account, string nickName, (int PosX, int PosY) position, DateTime now)
+    internal Player Build(GameRules.StarterKitRules kit, Account account, string nickName, DateTime now)
     {
         ValidateBuildings(kit);
 
@@ -129,21 +125,8 @@ public sealed class PlayerCreator(
             GiftToken = kit.GiftToken.Value,
             NoviceProcess = kit.NoviceProcess.Value,
             QuestSite = QuestSite(kit.QuestSiteHex.Value),
-            Castle = NewCastle(kit, nickName, position, now),
             BuildOrders = NewBuildOrders(kit, now),
         };
-    }
-
-    private async Task<(int PosX, int PosY)?> FindFreeCastlePositionAsync(GameRules.StarterKitRules kit, CancellationToken cancellationToken)
-    {
-        var occupied = (await database.Castles
-                .Where(castle => castle.MapId == kit.CastleMapId.Value)
-                .Select(castle => new { castle.PosX, castle.PosY })
-                .ToListAsync(cancellationToken))
-            .Select(position => (position.PosX, position.PosY))
-            .ToHashSet();
-
-        return CastlePositionAllocator.FindFree((kit.CastleOriginX.Value, kit.CastleOriginY.Value), occupied);
     }
 
     private void ValidateBuildings(GameRules.StarterKitRules kit)
@@ -154,12 +137,12 @@ public sealed class PlayerCreator(
         }
     }
 
-    private static CastleEntity NewCastle(GameRules.StarterKitRules kit, string nickName, (int PosX, int PosY) position, DateTime now) => new()
+    internal static CastleEntity NewCastle(GameRules.StarterKitRules kit, string nickName, int playerId, DateTime now) => new()
     {
         Name = nickName,
-        MapId = kit.CastleMapId.Value,
-        PosX = position.PosX,
-        PosY = position.PosY,
+        MapId = kit.CastleMapBase.Value + playerId,
+        PosX = kit.CastleOriginX.Value,
+        PosY = kit.CastleOriginY.Value,
         Type = kit.CastleType.Value,
         State = kit.CastleState.Value,
         LeftEnergy = kit.CastleLeftEnergy.Value,

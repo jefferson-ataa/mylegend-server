@@ -68,7 +68,7 @@ public class NewAccountLoginIntegrationTests
 
             Assert.Empty(buildings.Buildings);
             Assert.Empty(orders.BuildOrders);
-            Assert.Equal((100000031, 26, 46), (castle.MapId, castle.PosX, castle.PosY));
+            Assert.Equal((100000000 + playerId, 26, 46), (castle.MapId, castle.PosX, castle.PosY));
 
             var room = Serializer.Deserialize<RoomCreatedMsg>(packets[^3].Body).Room;
             var self = Assert.Single(Serializer.Deserialize<RoomEnterMsg>(packets[^2].Body).Players);

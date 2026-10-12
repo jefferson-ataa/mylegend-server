@@ -18,7 +18,7 @@ public class PlayerStorageIntegrationTests
         Assert.Equal("Heroi", player.Profile.NickName);
         Assert.Equal(25500, player.Profile.NoviceProcess);
         Assert.Equal(255, player.Profile.QuestSite.Length);
-        Assert.Equal((100000031, 26, 46, 500), (player.Castle.MapId, player.Castle.PosX, player.Castle.PosY, player.Castle.LeftEnergy));
+        Assert.Equal((100000000 + playerId, 26, 46, 500), (player.Castle.MapId, player.Castle.PosX, player.Castle.PosY, player.Castle.LeftEnergy));
         Assert.Equal([90103, 120101, 40201], player.Buildings.All.Select(building => building.TemplateId));
         Assert.Equal([901, 1201, 402], player.Buildings.All.Select(building => building.SonType));
         Assert.Equal(1, Assert.Single(player.BuildQueue.All).OrderId);
@@ -69,7 +69,7 @@ public class PlayerStorageIntegrationTests
         Assert.NotNull(player);
         Assert.Equal((0, 1), (player.Profile.NoviceProcess, player.Profile.Grades));
         Assert.Equal(255, player.Profile.QuestSite.Length);
-        Assert.Equal((100000031, 26, 46), (player.Castle.MapId, player.Castle.PosX, player.Castle.PosY));
+        Assert.Equal((100000000 + playerId, 26, 46), (player.Castle.MapId, player.Castle.PosX, player.Castle.PosY));
         Assert.Empty(player.Buildings.All);
         Assert.Empty(player.BuildQueue.All);
     }

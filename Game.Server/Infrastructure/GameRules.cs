@@ -78,7 +78,7 @@ public sealed record GameRules(
         Rule<int> GiftToken,
         Rule<int> NoviceProcess,
         Rule<string> QuestSiteHex,
-        Rule<int> CastleMapId,
+        Rule<int> CastleMapBase,
         Rule<int> CastleOriginX,
         Rule<int> CastleOriginY,
         Rule<int> CastleType,

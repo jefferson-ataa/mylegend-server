@@ -19,7 +19,7 @@ public class PlayerCreatorTests
     {
         using var creator = CreatorWith(TestRules.Default.StarterKit.Buildings.Value.Select(building => building.TemplateId));
 
-        var player = creator.Value.Build(TestRules.Default.StarterKit, new Account { UserName = "dev" }, "Heroi", (26, 46), Now);
+        var player = creator.Value.Build(TestRules.Default.StarterKit, new Account { UserName = "dev" }, "Heroi", Now);
 
         Assert.Equal("Heroi", player.NickName);
         Assert.Equal(7, player.Grades);
@@ -27,10 +27,11 @@ public class PlayerCreatorTests
         Assert.Equal(255, player.QuestSite.Length);
         Assert.Equal("0002002080100E0820", Convert.ToHexString(player.QuestSite[..9]));
 
-        var castle = player.Castle!;
+        var castle = PlayerCreator.NewCastle(TestRules.Default.StarterKit, "Heroi", 7, Now);
 
+        Assert.Null(player.Castle);
         Assert.Equal("Heroi", castle.Name);
-        Assert.Equal((100000031, 26, 46), (castle.MapId, castle.PosX, castle.PosY));
+        Assert.Equal((100000007, 26, 46), (castle.MapId, castle.PosX, castle.PosY));
         Assert.Equal(500, castle.LeftEnergy);
         Assert.Equal(
             [(40201, 0, 0), (120101, 900, 0), (90103, 0, 5)],
@@ -46,15 +47,15 @@ public class PlayerCreatorTests
     {
         using var creator = CreatorWith([]);
 
-        var player = creator.Value.Build(TestRules.Default.NewAccountKit, new Account { UserName = "dev" }, "Novato", (26, 46), Now);
+        var player = creator.Value.Build(TestRules.Default.NewAccountKit, new Account { UserName = "dev" }, "Novato", Now);
 
         Assert.Equal((0, 1, 0, 0), (player.NoviceProcess, player.Grades, player.Gp, player.GiftToken));
         Assert.Equal((1, 2, 1, 2), (player.Sex, player.Pic, player.Camp, player.Job));
         Assert.Equal(new byte[255], player.QuestSite);
 
-        var castle = player.Castle!;
+        var castle = PlayerCreator.NewCastle(TestRules.Default.NewAccountKit, "Novato", 37, Now);
 
-        Assert.Equal((100000031, 26, 46), (castle.MapId, castle.PosX, castle.PosY));
+        Assert.Equal((100000037, 26, 46), (castle.MapId, castle.PosX, castle.PosY));
         Assert.Equal((0, 0), (castle.Gold, castle.Crystals));
         Assert.Empty(castle.Buildings);
         Assert.Empty(player.BuildOrders);
@@ -65,7 +66,7 @@ public class PlayerCreatorTests
     {
         using var creator = CreatorWith([40201]);
 
-        Assert.Throws<KeyNotFoundException>(() => creator.Value.Build(TestRules.Default.StarterKit, new Account(), "Heroi", (26, 46), Now));
+        Assert.Throws<KeyNotFoundException>(() => creator.Value.Build(TestRules.Default.StarterKit, new Account(), "Heroi", Now));
     }
 
     [Theory]
