@@ -102,6 +102,10 @@ public enum Opcode : ushort
     RefiningSoulRefresh = 8466,
     MountAvatarList = 8530,
     FashionInfo = 8625,
+    InviteInfoListed = 4135,
+    ShopHasBought = 4145,
+    MountAvatarListed = 4427,
+    FashionBook = 4542,
 
     PlayerNovice = 5017,
     QuestUpdated = 112,

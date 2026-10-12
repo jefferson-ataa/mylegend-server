@@ -112,6 +112,8 @@ internal static class TestTemplates
         new() { RowNumber = 9, TemplateId = 2030501, TemplateName = "Poção de Energia Básico", MasterType = 2, SonType = 203, Job = "0", NeedGrades = 1, MaxCount = 999, Property1 = 5, Property2 = 10 },
         new() { RowNumber = 10, TemplateId = 2030503, TemplateName = "Poção de Energia Avançado", MasterType = 2, SonType = 203, Job = "0", NeedGrades = 1, MaxCount = 999, Property1 = 5, Property2 = 50 },
         new() { RowNumber = 8, TemplateId = 1080002, TemplateName = "Emblema Brilhante", MasterType = 1, SonType = 108, Sexs = 2, Job = "1,2", NeedGrades = 8, MaxCount = 1, Attack = 12, RandomSkillCount = 1 },
+        new() { RowNumber = 14, TemplateId = 1120101, TemplateName = "Traje de Festa", MasterType = 1, SonType = 112, Sexs = 2, Job = "0", MaxCount = 1 },
+        new() { RowNumber = 13, TemplateId = 1090101, TemplateName = "Asas de Anjo", MasterType = 1, SonType = 109, Sexs = 2, Job = "0", MaxCount = 1 },
     ];
 
     internal static readonly QuestGoods[] TutorialQuestGoods =

@@ -25,8 +25,6 @@ public sealed class ItemUseHandler(
     LoginPackets loginPackets,
     ILogger<ItemUseHandler> logger) : PlayerPacketHandler<ItemUseMsg>
 {
-    private const int GradePackSonType = 298;
-    private const int PotionSonType = 203;
     private const int EnergyPotion = 5;
     private const int GoldTemplateId = -100;
     private const int GiftTokenTemplateId = -500;
@@ -48,11 +46,11 @@ public sealed class ItemUseHandler(
 
         switch (template)
         {
-            case { SonType: PotionSonType, Property1: EnergyPotion }:
+            case { SonType: (int)ItemSonType.Potion, Property1: EnergyPotion }:
                 DrinkEnergy(player, item, template, Math.Clamp(message.Count, 1, item.Count));
                 return;
 
-            case { SonType: GradePackSonType }:
+            case { SonType: (int)ItemSonType.GradePack }:
                 await OpenPackAsync(client, player, item, template);
                 return;
 
