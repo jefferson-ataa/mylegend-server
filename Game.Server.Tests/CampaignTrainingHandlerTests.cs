@@ -97,7 +97,7 @@ public class CampaignTrainingHandlerTests
     [Fact]
     public void TheFirstHunterOfTheTrainingIsTheOneOfTheCapture()
     {
-        var hunter = CampaignTrainingHandler.NodeList(TestCampaignNodes.Default.Of(10001)).Nodes.Single(node => node.CampDataId == 1000103);
+        var hunter = TestCampaignNodes.Packets().NodeList(10001).Nodes.Single(node => node.CampDataId == 1000103);
 
         Assert.Equal((27656, "Caçador", 42, 2101, "1000106"), (hunter.NodeId, hunter.NodeName, hunter.MasterType, hunter.SonType, hunter.NextNodeIds));
         Assert.Equal((1, 45, 58, -1, 121), (hunter.State, hunter.PosX, hunter.PosY, hunter.herotempId, hunter.FightCapaity));
@@ -138,7 +138,7 @@ public class CampaignTrainingHandlerTests
         GameClient client = FakeClientFactory.Create();
         client.Player = player;
 
-        await new CampaignTrainingHandler(TestRules.Default, TestCampaignNodes.Default, NullLogger<CampaignTrainingHandler>.Instance)
+        await new CampaignTrainingHandler(TestRules.Default, TestCampaignNodes.Packets(), NullLogger<CampaignTrainingHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.CampaignTraining), new NoviceReqMsgMsg { Type = type });
     }
 

@@ -1,6 +1,7 @@
 using com.road.yishi.proto.campaign;
 using com.road.yishi.proto.gameplot;
 using com.road.yishi.proto.player;
+using com.road.yishi.proto.room;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Network;
@@ -99,6 +100,32 @@ public class CampaignScriptHandlersTests
 
         var follow = Assert.IsType<NPCFollowMsg>(session.Sent.ElementAt(1).Message);
         Assert.Equal((27659, player.PlayerId, 69, 19), (follow.EscortId, follow.FollowId, follow.curposX, follow.curposY));
+    }
+
+    [Fact]
+    public async Task ThePortalTakesTheArmyAndItsEscortToTheSecondMap()
+    {
+        var (player, session) = OnFirstTrainingMap();
+
+        await ArriveAsync(player, 1000108);
+
+        Assert.Equal(
+            [Opcode.PlayerNodeState, Opcode.RoomCreated, Opcode.CampaignNodeList, Opcode.NpcFollow, Opcode.RoomEnter, Opcode.CampaignArmy],
+            session.Sent.Select(sent => sent.Opcode));
+
+        var left = Assert.IsType<PlayerNodeStateMsg>(session.Sent.ElementAt(0).Message);
+        var room = Assert.IsType<RoomCreatedMsg>(session.Sent.ElementAt(1).Message);
+        var follow = Assert.IsType<NPCFollowMsg>(session.Sent.ElementAt(3).Message);
+
+        Assert.Equal((10001, 1000108, true, player.PlayerId), (left.MapId, left.NodeId, left.IsStand, left.ArmyId));
+        Assert.Equal((3, 10002), (room.CreatedType, room.Room.campaignId));
+        Assert.Equal((27659, 71, 69), (follow.EscortId, follow.curposX, follow.curposY));
+        Assert.Equal((10002, 70, 68), (player.Campaign.MapId, player.Campaign.PosX, player.Campaign.PosY));
+
+        Drain(session);
+        await ArriveAsync(player, 1000205);
+
+        Assert.Equal([Opcode.Plot], Drain(session));
     }
 
     [Theory]

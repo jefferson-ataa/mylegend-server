@@ -10,6 +10,8 @@ namespace Game.Server.Packets.Sending;
 
 public sealed class CampaignScriptPackets(
     CampaignNodes campaignNodes,
+    CampaignPackets campaignPackets,
+    GameRules rules,
     ArmyPackets armyPackets,
     BattlePackets battlePackets,
     ILogger<CampaignScriptPackets> logger)
@@ -105,6 +107,10 @@ public sealed class CampaignScriptPackets(
                 _ = player.SendAsync(Opcode.BattlePrepare, battlePackets.Prepare(player, fight));
                 break;
 
+            case CampaignActionType.ChangeMap:
+                ChangeMap(player, node, action);
+                break;
+
             default:
                 logger.LogInformation(
                     "Player {PlayerId} reached a {Action} step on campaign map {MapId}, which the server does not run yet",
@@ -113,6 +119,42 @@ public sealed class CampaignScriptPackets(
                     campaign.MapId);
                 break;
         }
+    }
+
+    private void ChangeMap(GamePlayer player, CampaignScripts.Node node, CampaignScripts.ScriptAction action)
+    {
+        var training = rules.TrainingCampaign;
+        var campaign = player.Campaign;
+        var (createdType, posX, posY) = action.MapId == training.SecondMapId.Value
+            ? (training.SecondMapRoomCreatedType.Value, training.SecondMapStartX.Value, training.SecondMapStartY.Value)
+            : (training.FirstMapRoomCreatedType.Value, training.FirstMapStartX.Value, training.FirstMapStartY.Value);
+
+        _ = player.SendAsync(Opcode.PlayerNodeState, new PlayerNodeStateMsg
+        {
+            MapId = campaign.MapId,
+            NodeId = node.CampDataId,
+            IsStand = true,
+            ArmyId = player.PlayerId,
+        });
+
+        campaign.Enter(action.MapId, posX, posY);
+
+        _ = player.SendAsync(Opcode.RoomCreated, CampaignPackets.RoomCreated(createdType, action.MapId));
+        _ = player.SendAsync(Opcode.CampaignNodeList, campaignPackets.NodeList(action.MapId));
+
+        if (action.CampDataId != 0)
+        {
+            _ = player.SendAsync(Opcode.NpcFollow, new NPCFollowMsg
+            {
+                EscortId = NodeId(action.MapId, action.CampDataId),
+                FollowId = player.PlayerId,
+                curposX = action.X,
+                curposY = action.Y,
+            });
+        }
+
+        _ = player.SendAsync(Opcode.RoomEnter, CampaignPackets.RoomEnter(player, action.MapId, posX, posY));
+        _ = player.SendAsync(Opcode.CampaignArmy, ArmyPackets.CampaignPosition(player, (int)ArmyState.Idle));
     }
 
     private static PlotMsg Plot(GamePlayer player, CampaignScripts.ScriptAction action)
