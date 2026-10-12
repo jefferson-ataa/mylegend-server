@@ -47,6 +47,7 @@ internal sealed class TestUserDatabase : IAsyncDisposable
             .AddSingleton(TimeProvider.System)
             .AddSingleton(StarterTemplates())
             .AddSingleton(TestRules.Default)
+            .AddSingleton(TestCampaignNodes.Default)
             .AddSingleton<PlayerLoadPipeline>()
             .AddSingleton<PlayerSavePipeline>()
             .AddScoped<PlayerCreator>()

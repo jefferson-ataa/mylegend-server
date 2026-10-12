@@ -1,3 +1,4 @@
+using com.road.yishi.proto.campaign;
 using com.road.yishi.proto.novice;
 using com.road.yishi.proto.room;
 using Game.Server.Enums;
@@ -21,7 +22,7 @@ public class CampaignTrainingHandlerTests
 
         var sent = session.Sent.ToArray();
 
-        Assert.Equal([Opcode.RoomCreated, Opcode.RoomEnter], sent.Select(packet => packet.Opcode));
+        Assert.Equal([Opcode.RoomCreated, Opcode.RoomEnter, Opcode.CampaignNodeList], sent.Select(packet => packet.Opcode));
 
         var created = RoundTrip(Assert.IsType<RoomCreatedMsg>(sent[0].Message));
 
@@ -64,10 +65,41 @@ public class CampaignTrainingHandlerTests
         await HandleAsync(player, (int)NoviceRequestType.TrainingCampaign);
 
         var created = Assert.IsType<RoomCreatedMsg>(session.Sent.First().Message);
-        var self = Assert.Single(Assert.IsType<RoomEnterMsg>(session.Sent.Last().Message).Players);
+        var self = Assert.Single(Assert.IsType<RoomEnterMsg>(session.Sent.ElementAt(1).Message).Players);
 
         Assert.Equal((3, 10002), (created.CreatedType, created.Room.campaignId));
         Assert.Equal((70, 68), (self.CurPosX, self.CurPosY));
+    }
+
+    [Theory]
+    [InlineData(0, 8, 1000101)]
+    [InlineData(15500, 9, 1000201)]
+    public async Task SendsTheNodesOfTheMapAsTheOriginalServerDoes(int noviceProcess, int count, int campDataId)
+    {
+        var session = new RecordingSession();
+        var player = TestPlayers.Novato(session);
+        player.Profile.SetNoviceProcess(noviceProcess);
+
+        await HandleAsync(player, (int)NoviceRequestType.TrainingCampaign);
+
+        var nodes = RoundTrip(Assert.IsType<CampaignNodeListMsg>(session.Sent.Last().Message)).Nodes;
+
+        Assert.Equal(count, nodes.Count);
+        Assert.Contains(nodes, node => node.CampDataId == campDataId);
+
+        var serialized = TestPackets.Serialize(Assert.IsType<CampaignNodeListMsg>(session.Sent.Last().Message).Nodes[0]);
+        int[] absent = [23, 24];
+
+        Assert.Equal(Enumerable.Range(1, 34).Except(absent), FieldNumbers(serialized));
+    }
+
+    [Fact]
+    public void TheFirstHunterOfTheTrainingIsTheOneOfTheCapture()
+    {
+        var hunter = CampaignTrainingHandler.NodeList(TestCampaignNodes.Default.Of(10001)).Nodes.Single(node => node.CampDataId == 1000103);
+
+        Assert.Equal((27656, "Caçador", 42, 2101, "1000106"), (hunter.NodeId, hunter.NodeName, hunter.MasterType, hunter.SonType, hunter.NextNodeIds));
+        Assert.Equal((1, 45, 58, -1, 121), (hunter.State, hunter.PosX, hunter.PosY, hunter.herotempId, hunter.FightCapaity));
     }
 
     [Theory]
@@ -105,7 +137,7 @@ public class CampaignTrainingHandlerTests
         GameClient client = FakeClientFactory.Create();
         client.Player = player;
 
-        await new CampaignTrainingHandler(TestRules.Default, NullLogger<CampaignTrainingHandler>.Instance)
+        await new CampaignTrainingHandler(TestRules.Default, TestCampaignNodes.Default, NullLogger<CampaignTrainingHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.CampaignTraining), new NoviceReqMsgMsg { Type = type });
     }
 

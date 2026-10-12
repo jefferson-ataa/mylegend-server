@@ -1,3 +1,4 @@
+using com.road.yishi.proto.campaign;
 using com.road.yishi.proto.novice;
 using com.road.yishi.proto.room;
 using Game.Server.Enums;
@@ -12,6 +13,7 @@ namespace Game.Server.Packets.Handlers;
 [Packet(Opcode.CampaignTraining)]
 public sealed class CampaignTrainingHandler(
     GameRules rules,
+    CampaignNodes campaignNodes,
     ILogger<CampaignTrainingHandler> logger) : PlayerPacketHandler<NoviceReqMsgMsg>
 {
     protected override ValueTask HandleAsync(GameClient client, GamePlayer player, NoviceReqMsgMsg message)
@@ -86,6 +88,7 @@ public sealed class CampaignTrainingHandler(
         enter.Players.Add(self);
 
         _ = player.SendAsync(Opcode.RoomEnter, enter);
+        _ = player.SendAsync(Opcode.CampaignNodeList, NodeList(campaignNodes.Of(mapId)));
 
         logger.LogInformation(
             "Player {PlayerId} entered the training campaign on map {MapId} at ({PosX}, {PosY})",
@@ -95,5 +98,48 @@ public sealed class CampaignTrainingHandler(
             posY);
 
         return ValueTask.CompletedTask;
+    }
+
+    internal static CampaignNodeListMsg NodeList(IEnumerable<CampaignNodes.Node> nodes)
+    {
+        var list = new CampaignNodeListMsg();
+
+        list.Nodes.AddRange(nodes.Select(node => new CampaignNodeMsg
+        {
+            NodeId = node.NodeId,
+            CampDataId = node.CampDataId,
+            NodeName = node.NodeName,
+            MasterType = node.MasterType,
+            SonType = node.SonType,
+            PreNodeIds = node.PreNodeIds,
+            NextNodeIds = node.NextNodeIds,
+            State = node.State,
+            RefreshSpeed = node.RefreshSpeed,
+            PosX = node.PosX,
+            PosY = node.PosY,
+            CurX = node.CurX,
+            CurY = node.CurY,
+            Level = node.Level,
+            StyleType = node.StyleType,
+            AttackTypes = node.AttackTypes,
+            NameColor = node.NameColor,
+            SizeType = node.SizeType,
+            Toward = node.Toward,
+            Resource = node.Resource,
+            ResetX = node.ResetX,
+            ResetY = node.ResetY,
+            FixX = node.FixX,
+            FixY = node.FixY,
+            herotempId = node.HeroTemplateId,
+            HandlerRange = node.HandlerRange,
+            FightCapaity = node.FightCapacity,
+            Param1 = node.Param1,
+            Param2 = node.Param2,
+            Param3 = node.Param3,
+            Param4 = node.Param4,
+            Param5 = node.Param5,
+        }));
+
+        return list;
     }
 }
