@@ -56,6 +56,7 @@ public class NewAccountLoginIntegrationTests
 
             Assert.Equal((playerId, "Novato", 0, 1), (playerMsg.PlayerId, playerMsg.NickName, playerMsg.NoviceProcess, playerMsg.Grades));
             Assert.Equal(255, playerMsg.QuestSite.Length);
+            Assert.Equal((0, 6, 1, 3), (playerMsg.Sex, playerMsg.Pic, playerMsg.Camp, playerMsg.Job));
 
             var buildings = Serializer.Deserialize<BuildingInfoListMsg>(packets[opcodes.IndexOf(Opcode.LoadBuild)].Body);
             var orders = Serializer.Deserialize<BuildOrderList>(packets[opcodes.IndexOf(Opcode.LoadBuildOrder)].Body);
@@ -111,7 +112,7 @@ public class NewAccountLoginIntegrationTests
     private static Task<int> AddRegisteredWithoutCastleAsync(TestUserDatabase database) =>
         database.WithDatabaseAsync(async db =>
         {
-            var player = new Player { Account = new Account { UserName = "novato" }, NickName = "Novato", Sex = 1, Pic = 2, Camp = 1, Job = 2 };
+            var player = new Player { Account = new Account { UserName = "novato" }, NickName = "Novato", Sex = 0, Pic = 6, Camp = 1, Job = 3 };
             db.Players.Add(player);
             await db.SaveChangesAsync();
 
