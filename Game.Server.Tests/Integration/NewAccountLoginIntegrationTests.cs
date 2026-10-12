@@ -50,11 +50,13 @@ public class NewAccountLoginIntegrationTests
             var stream = client.GetStream();
             await stream.WriteAsync(segment);
 
-            var packets = await TestPackets.ReadAsync(stream, Ekeys, count: 18);
+            var packets = await TestPackets.ReadAsync(stream, Ekeys, count: 21);
             var opcodes = packets.Select(packet => (Opcode)packet.Header.Code).ToList();
 
             Assert.Equal(Opcode.PlayerInfo, opcodes[0]);
-            Assert.Equal([Opcode.QuestUpdated, Opcode.PlayerLoginState, Opcode.RoomCreated, Opcode.RoomEnter, Opcode.CampaignNodeList], opcodes[^5..]);
+            Assert.Equal(
+                [Opcode.QuestUpdated, Opcode.PlayerLoginState, Opcode.RoomCreated, Opcode.MapUpdated, Opcode.RoomEnter, Opcode.CampaignNodeList, Opcode.CampaignFog, Opcode.PlayerMovie],
+                opcodes[^8..]);
 
             var playerMsg = Serializer.Deserialize<PlayerMsg>(packets[0].Body);
 
@@ -70,9 +72,9 @@ public class NewAccountLoginIntegrationTests
             Assert.Empty(orders.BuildOrders);
             Assert.Equal((100000000 + playerId, 26, 46), (castle.MapId, castle.PosX, castle.PosY));
 
-            var room = Serializer.Deserialize<RoomCreatedMsg>(packets[^3].Body).Room;
-            var self = Assert.Single(Serializer.Deserialize<RoomEnterMsg>(packets[^2].Body).Players);
-            var nodes = Serializer.Deserialize<CampaignNodeListMsg>(packets[^1].Body).Nodes;
+            var room = Serializer.Deserialize<RoomCreatedMsg>(packets[^6].Body).Room;
+            var self = Assert.Single(Serializer.Deserialize<RoomEnterMsg>(packets[^4].Body).Players);
+            var nodes = Serializer.Deserialize<CampaignNodeListMsg>(packets[^3].Body).Nodes;
 
             Assert.Equal(10001, room.campaignId);
             Assert.Equal(8, nodes.Count);

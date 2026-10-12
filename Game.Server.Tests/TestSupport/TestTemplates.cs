@@ -26,8 +26,8 @@ internal static class TestTemplates
 
     internal static readonly MapInfo[] Maps =
     [
-        new() { RowNumber = 1, Id = 10001, CampaignId = 1, MapName = "Trilhas de Llane" },
-        new() { RowNumber = 2, Id = 10002, CampaignId = 1, MapName = "Trilhas de Llane" },
+        new() { RowNumber = 1, Id = 10001, CampaignId = 1, MapName = "Trilhas de Llane", Width = 2000, Height = 1500 },
+        new() { RowNumber = 2, Id = 10002, CampaignId = 1, MapName = "Trilhas de Llane", Width = 2000, Height = 1500 },
         new() { RowNumber = 3, Id = 1011, CampaignId = 1001, MapName = "Toca dos Lobos", MinLevel = 5, MaxLevel = 7, Width = 2000, Height = 2000 },
     ];
 
@@ -134,6 +134,7 @@ internal static class TestTemplates
         new() { RowNumber = 1, TemplateId = 1, HeroType = 1, Job = 1, Sexs = 1, Power = 5, Agility = 1, Intellect = 1, Captain = 100, Physique = 5, Live = 90, ForceHit = 10, Parry = 10, SkillScript = "10711,10811" },
         new() { RowNumber = 2, TemplateId = 2, HeroType = 1, Job = 2, Sexs = 1, Power = 5, Agility = 1, Intellect = 1, Captain = 100, Physique = 5, Live = 90, ForceHit = 100, Parry = 10, SkillScript = "20711,20811" },
         new() { RowNumber = 3, TemplateId = 3, HeroType = 1, Job = 3, Sexs = 1, Power = 1, Agility = 1, Intellect = 5, Captain = 100, Physique = 5, Live = 90, ForceHit = 10, Parry = 10, SkillScript = "30711,30811" },
+        new() { RowNumber = 6, TemplateId = 6, HeroType = 1, Job = 3, Sexs = 0, Power = 1, Agility = 1, Intellect = 5, Captain = 100, Physique = 5, Live = 90, ForceHit = 10, Parry = 10, SkillScript = "30711,30811" },
     ];
 
     internal static readonly CampaignInfo[] Campaigns =

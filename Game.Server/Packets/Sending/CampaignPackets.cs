@@ -1,3 +1,5 @@
+using com.road.yishi.proto.player;
+using Game.Database.Templates.Entities;
 using com.road.yishi.proto.campaign;
 using com.road.yishi.proto.room;
 using Game.Server.GameObjects;
@@ -7,6 +9,15 @@ namespace Game.Server.Packets.Sending;
 
 public sealed class CampaignPackets(CampaignNodes campaignNodes)
 {
+    private const int FogCellWidth = 110;
+    private const int MapNameMovieTarget = 3;
+    private const string MapNameMovie = "MOVIE_MAP_NAME";
+
+    public static PlayerMovieMsg MapNameMovieMsg() => new() { MovieTargetType = MapNameMovieTarget, TargetId = 0, MovieType = MapNameMovie, Delay = 0 };
+
+    public static CampaignFogMsg Fog(MapInfo map, int fogCellHeight) =>
+        Fog(map.Id, (int)Math.Ceiling(map.Height / (double)fogCellHeight), (int)Math.Ceiling(map.Width / (double)FogCellWidth));
+
     public static CampaignFogMsg Fog(int mapId, int rows, int columns)
     {
         var fog = new CampaignFogMsg { Row = rows, Col = columns, maptempId = mapId };

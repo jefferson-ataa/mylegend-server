@@ -30,9 +30,6 @@ public sealed class CampaignEnterHandler(
     ILogger<CampaignEnterHandler> logger) : PlayerPacketHandler<CampaignReqMsg>
 {
     private const int StartNodeMasterType = 40;
-    private const int FogCellWidth = 110;
-    private const int MapNameMovieTarget = 3;
-    private const string MapNameMovie = "MOVIE_MAP_NAME";
     private const int SystemChannel = 3;
 
     protected override ValueTask HandleAsync(GameClient client, GamePlayer player, CampaignReqMsg message)
@@ -69,11 +66,8 @@ public sealed class CampaignEnterHandler(
         _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Idle));
         _ = player.SendAsync(Opcode.RoomEnter, CampaignPackets.RoomEnter(player, map.Id, start.PosX, start.PosY, armyPackets.Arm(player), armyPackets.Cloth(player)));
         _ = player.SendAsync(Opcode.CampaignNodeList, campaignPackets.NodeList(map.Id));
-        _ = player.SendAsync(Opcode.CampaignFog, CampaignPackets.Fog(
-            map.Id,
-            (int)Math.Ceiling(map.Height / (double)rules.Campaigns.FogCellHeight.Value),
-            (int)Math.Ceiling(map.Width / (double)FogCellWidth)));
-        _ = player.SendAsync(Opcode.PlayerMovie, new PlayerMovieMsg { MovieTargetType = MapNameMovieTarget, TargetId = 0, MovieType = MapNameMovie, Delay = 0 });
+        _ = player.SendAsync(Opcode.CampaignFog, CampaignPackets.Fog(map, rules.Campaigns.FogCellHeight.Value));
+        _ = player.SendAsync(Opcode.PlayerMovie, CampaignPackets.MapNameMovieMsg());
 
         if (scripts.Find(map.Id, start.CampDataId) is { } script && player.Campaign.TakeStep(script, CampaignTrigger.Enter) is { } step)
         {

@@ -19,7 +19,7 @@ internal static class TestCampaignNodes
     {
         var armyPackets = new ArmyPackets(TestTemplates.Catalog(), TestRules.Default);
 
-        return new CampaignScriptPackets(Default, Packets(), TestRules.Default, armyPackets, BattlePackets(armyPackets), NullLogger<CampaignScriptPackets>.Instance);
+        return new CampaignScriptPackets(Default, Packets(), TestRules.Default, armyPackets, BattlePackets(armyPackets), TestTemplates.Catalog(), NullLogger<CampaignScriptPackets>.Instance);
     }
 
     internal static CampaignPackets Packets() => new(Default);

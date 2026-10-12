@@ -111,12 +111,12 @@ public class CampaignScriptHandlersTests
         await ArriveAsync(player, 1000108);
 
         Assert.Equal(
-            [Opcode.PlayerNodeState, Opcode.RoomCreated, Opcode.CampaignNodeList, Opcode.NpcFollow, Opcode.RoomEnter, Opcode.CampaignArmy],
+            [Opcode.PlayerNodeState, Opcode.RoomCreated, Opcode.CampaignNodeList, Opcode.CampaignFog, Opcode.NpcFollow, Opcode.RoomEnter, Opcode.CampaignArmy],
             session.Sent.Select(sent => sent.Opcode));
 
         var left = Assert.IsType<PlayerNodeStateMsg>(session.Sent.ElementAt(0).Message);
         var room = Assert.IsType<RoomCreatedMsg>(session.Sent.ElementAt(1).Message);
-        var follow = Assert.IsType<NPCFollowMsg>(session.Sent.ElementAt(3).Message);
+        var follow = Assert.IsType<NPCFollowMsg>(session.Sent.ElementAt(4).Message);
 
         Assert.Equal((10001, 1000108, true, player.PlayerId), (left.MapId, left.NodeId, left.IsStand, left.ArmyId));
         Assert.Equal((3, 10002), (room.CreatedType, room.Room.campaignId));

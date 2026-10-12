@@ -1,4 +1,6 @@
 using com.road.yishi.proto.novice;
+using Game.Database.Templates;
+using Game.Database.Templates.Entities;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
@@ -13,6 +15,8 @@ namespace Game.Server.Packets.Handlers;
 public sealed class CampaignTrainingHandler(
     GameRules rules,
     CampaignPackets campaignPackets,
+    ArmyPackets armyPackets,
+    TemplateCatalog templates,
     ILogger<CampaignTrainingHandler> logger) : PlayerPacketHandler<NoviceReqMsgMsg>
 {
     protected override ValueTask HandleAsync(GameClient client, GamePlayer player, NoviceReqMsgMsg message)
@@ -39,8 +43,11 @@ public sealed class CampaignTrainingHandler(
         player.Campaign.Enter(mapId, posX, posY);
 
         _ = player.SendAsync(Opcode.RoomCreated, CampaignPackets.RoomCreated(createdType, mapId));
-        _ = player.SendAsync(Opcode.RoomEnter, CampaignPackets.RoomEnter(player, mapId, posX, posY));
+        _ = player.SendAsync(Opcode.MapUpdated, armyPackets.Updated(player, (int)ArmyState.Idle));
+        _ = player.SendAsync(Opcode.RoomEnter, CampaignPackets.RoomEnter(player, mapId, posX, posY, armyPackets.Arm(player), armyPackets.Cloth(player)));
         _ = player.SendAsync(Opcode.CampaignNodeList, campaignPackets.NodeList(mapId));
+        _ = player.SendAsync(Opcode.CampaignFog, CampaignPackets.Fog(templates.Get<MapInfo>(mapId), rules.Campaigns.FogCellHeight.Value));
+        _ = player.SendAsync(Opcode.PlayerMovie, CampaignPackets.MapNameMovieMsg());
 
         logger.LogInformation(
             "Player {PlayerId} entered the training campaign on map {MapId} at ({PosX}, {PosY})",

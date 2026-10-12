@@ -5,6 +5,7 @@ using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Network;
 using Game.Server.Packets.Handlers;
+using Game.Server.Packets.Sending;
 using Game.Server.Tests.TestSupport;
 using Microsoft.Extensions.Logging.Abstractions;
 using ProtoBuf;
@@ -22,13 +23,16 @@ public class CampaignTrainingHandlerTests
 
         var sent = session.Sent.ToArray();
 
-        Assert.Equal([Opcode.RoomCreated, Opcode.RoomEnter, Opcode.CampaignNodeList], sent.Select(packet => packet.Opcode));
+        Assert.Equal(
+            [Opcode.RoomCreated, Opcode.MapUpdated, Opcode.RoomEnter, Opcode.CampaignNodeList, Opcode.CampaignFog, Opcode.PlayerMovie],
+            sent.Select(packet => packet.Opcode));
+        Assert.Equal("08121013" + string.Concat(Enumerable.Repeat("1A13" + new string('0', 38), 18)) + "20914E", Convert.ToHexString(TestPackets.Serialize(Assert.IsType<CampaignFogMsg>(sent[4].Message))));
 
         var created = RoundTrip(Assert.IsType<RoomCreatedMsg>(sent[0].Message));
 
         Assert.Equal((1, 10001), (created.CreatedType, created.Room.campaignId));
 
-        var enter = RoundTrip(Assert.IsType<RoomEnterMsg>(sent[1].Message));
+        var enter = RoundTrip(Assert.IsType<RoomEnterMsg>(sent.Single(packet => packet.Opcode == Opcode.RoomEnter).Message));
         var self = Assert.Single(enter.Players);
 
         Assert.Equal(1, enter.Result);
@@ -49,7 +53,7 @@ public class CampaignTrainingHandlerTests
         Assert.Equal([1, 2], FieldNumbers(TestPackets.Serialize(Assert.IsType<RoomCreatedMsg>(sent[0].Message))));
         Assert.Equal([2], FieldNumbers(TestPackets.Serialize(Assert.IsType<RoomCreatedMsg>(sent[0].Message).Room)));
 
-        var self = Assert.Single(Assert.IsType<RoomEnterMsg>(sent[1].Message).Players);
+        var self = Assert.Single(Assert.IsType<RoomEnterMsg>(sent.Single(packet => packet.Opcode == Opcode.RoomEnter).Message).Players);
         int[] absent = [1, 2, 4, 9, 32, 38, 44, 45];
 
         Assert.Equal(Enumerable.Range(3, 41).Except(absent), FieldNumbers(TestPackets.Serialize(self)));
@@ -65,7 +69,7 @@ public class CampaignTrainingHandlerTests
         await HandleAsync(player, (int)NoviceRequestType.TrainingCampaign);
 
         var created = Assert.IsType<RoomCreatedMsg>(session.Sent.First().Message);
-        var self = Assert.Single(Assert.IsType<RoomEnterMsg>(session.Sent.ElementAt(1).Message).Players);
+        var self = Assert.Single(Assert.IsType<RoomEnterMsg>(session.Sent.Single(packet => packet.Opcode == Opcode.RoomEnter).Message).Players);
 
         Assert.Equal((3, 10002), (created.CreatedType, created.Room.campaignId));
         Assert.Equal((70, 68), (self.CurPosX, self.CurPosY));
@@ -83,12 +87,12 @@ public class CampaignTrainingHandlerTests
 
         await HandleAsync(player, (int)NoviceRequestType.TrainingCampaign);
 
-        var nodes = RoundTrip(Assert.IsType<CampaignNodeListMsg>(session.Sent.Last().Message)).Nodes;
+        var nodes = RoundTrip(Assert.IsType<CampaignNodeListMsg>(session.Sent.Single(packet => packet.Opcode == Opcode.CampaignNodeList).Message)).Nodes;
 
         Assert.Equal(count, nodes.Count);
         Assert.Contains(nodes, node => node.CampDataId == campDataId);
 
-        var serialized = TestPackets.Serialize(Assert.IsType<CampaignNodeListMsg>(session.Sent.Last().Message).Nodes[0]);
+        var serialized = TestPackets.Serialize(Assert.IsType<CampaignNodeListMsg>(session.Sent.Single(packet => packet.Opcode == Opcode.CampaignNodeList).Message).Nodes[0]);
         int[] absent = [23, 24];
 
         Assert.Equal(Enumerable.Range(1, 34).Except(absent), FieldNumbers(serialized));
@@ -138,7 +142,9 @@ public class CampaignTrainingHandlerTests
         GameClient client = FakeClientFactory.Create();
         client.Player = player;
 
-        await new CampaignTrainingHandler(TestRules.Default, TestCampaignNodes.Packets(), NullLogger<CampaignTrainingHandler>.Instance)
+        var templates = TestTemplates.Catalog();
+
+        await new CampaignTrainingHandler(TestRules.Default, TestCampaignNodes.Packets(), new ArmyPackets(templates, TestRules.Default), templates, NullLogger<CampaignTrainingHandler>.Instance)
             .HandleAsync(client, TestPacketHeader.For(Opcode.CampaignTraining), new NoviceReqMsgMsg { Type = type });
     }
 

@@ -1,6 +1,8 @@
 using com.road.yishi.proto.campaign;
 using com.road.yishi.proto.gameplot;
 using com.road.yishi.proto.player;
+using Game.Database.Templates;
+using Game.Database.Templates.Entities;
 using Game.Server.Enums;
 using Game.Server.GameObjects;
 using Game.Server.Infrastructure;
@@ -15,6 +17,7 @@ public sealed class CampaignScriptPackets(
     GameRules rules,
     ArmyPackets armyPackets,
     BattlePackets battlePackets,
+    TemplateCatalog templates,
     ILogger<CampaignScriptPackets> logger)
 {
     private const string CampaignScene = "CAMPAIGN_MAP_SCENE";
@@ -151,6 +154,7 @@ public sealed class CampaignScriptPackets(
 
         _ = player.SendAsync(Opcode.RoomCreated, CampaignPackets.RoomCreated(createdType, action.MapId));
         _ = player.SendAsync(Opcode.CampaignNodeList, campaignPackets.NodeList(action.MapId));
+        _ = player.SendAsync(Opcode.CampaignFog, CampaignPackets.Fog(templates.Get<MapInfo>(action.MapId), rules.Campaigns.FogCellHeight.Value));
 
         if (action.CampDataId != 0)
         {
@@ -163,7 +167,7 @@ public sealed class CampaignScriptPackets(
             });
         }
 
-        _ = player.SendAsync(Opcode.RoomEnter, CampaignPackets.RoomEnter(player, action.MapId, posX, posY));
+        _ = player.SendAsync(Opcode.RoomEnter, CampaignPackets.RoomEnter(player, action.MapId, posX, posY, armyPackets.Arm(player), armyPackets.Cloth(player)));
         _ = player.SendAsync(Opcode.CampaignArmy, ArmyPackets.CampaignPosition(player, (int)ArmyState.Idle));
     }
 
